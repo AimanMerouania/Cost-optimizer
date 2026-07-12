@@ -1,0 +1,63 @@
+classDiagram
+    class User {
+        +Long id
+        +String email
+        +String password
+        +String firstName
+        +String lastName
+        +Role role
+        +login()
+        +logout()
+    }
+
+    class Crop {
+        +Long id
+        +String name
+        +String variety
+        +Double area
+        +LocalDate plantDate
+        +LocalDate harvestDate
+        +calculateExpectedYield()
+    }
+
+    class Cost {
+        +Long id
+        +String category
+        +Double amount
+        +LocalDate date
+        +String description
+    }
+
+    class InventoryItem {
+        +Long id
+        +String name
+        +Double quantity
+        +Double unitPrice
+        +Date expirationDate
+        +checkLowStockAlert()
+    }
+
+    class LaborEntry {
+        +Long id
+        +String workerName
+        +Double hoursWorked
+        +Double hourlyRate
+        +TaskType task
+        +calculateDailyWage()
+    }
+
+    class AuditLog {
+        +Long id
+        +String action
+        +String entityName
+        +Long entityId
+        +LocalDateTime timestamp
+        +Long userId
+    }
+
+    User "1" -- "*" Crop : Gère >
+    User "1" -- "*" Cost : Ajoute >
+    User "1" -- "*" InventoryItem : Gère >
+    User "1" -- "*" LaborEntry : Saisit >
+    Crop "1" -- "*" Cost : Génère >
+    Crop "1" -- "*" LaborEntry : Nécessite >

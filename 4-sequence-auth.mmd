@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant Utilisateur
+    participant Frontend as Frontend (React)
+    participant AuthController as Controleur Auth (Spring)
+    participant JWTService as Service JWT
+    participant DB as PostgreSQL
+
+    Utilisateur->>Frontend: Saisit Email et Mot de passe
+    Frontend->>AuthController: POST /api/auth/login {email, password}
+    
+    AuthController->>DB: Cherche l'utilisateur par Email
+    DB-->>AuthController: Retourne l'utilisateur + Mdp Hashé
+    
+    alt Mot de passe INVALIDE
+        AuthController-->>Frontend: 401 Unauthorized (Erreur)
+        Frontend-->>Utilisateur: Affiche "Identifiants incorrects"
+    else Mot de passe VALIDE (Bcrypt Match)
+        AuthController->>JWTService: Génère Token pour l'Utilisateur
+        JWTService-->>AuthController: Retourne String JWT
+        AuthController-->>Frontend: 200 OK + {token, userInfos}
+        Frontend->>Frontend: Sauvegarde le Token (LocalStorage)
+        Frontend-->>Utilisateur: Redirige vers le Tableau de Bord
+    end

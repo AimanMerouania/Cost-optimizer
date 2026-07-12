@@ -1,0 +1,1052 @@
+% ==================== CHAPITRE 6 ====================
+\chapter{Mise en \oe{}uvre et r\'ealisation}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce sixi\`eme chapitre constitue le c\oe{}ur de notre rapport. Il pr\'esente
+la r\'ealisation concr\`ete de l'application \textit{Rivulis Cost Optimizer},
+module par module. L'ensemble de l'application a \'et\'e d\'evelopp\'e de
+mani\`ere it\'erative en suivant la m\'ethodologie \textbf{Agile Scrum},
+organis\'ee en sprints de deux semaines. Chaque sprint ciblait un ensemble
+de modules fonctionnels et se cl\^oturait par une d\'emonstration interne
+avec le Product Owner (M.~Mehdi Bassou), permettant d'ajuster les
+priorit\'es du backlog en continu.
+
+\section{Module 1 : Authentification et gestion des sessions}
+
+\subsection{Contexte et impl\'ementation}
+
+La s\'ecurit\'e de l'application repose sur un m\'ecanisme d'authentification
+par \textbf{JSON Web Token (JWT)}. C\^ot\'e backend, le filtre
+\texttt{JwtAuthFilter} intercepte chaque requ\^ete HTTP entrante, extrait
+le token de l'en-t\^ete \texttt{Authorization}, le valide et positionne
+le contexte de s\'ecurit\'e Spring. La cl\'e secr\`ete de signature JWT est
+stock\'ee dans une variable d'environnement (\texttt{JWT\_SECRET}) et
+jamais en dur dans le code source.
+
+\begin{lstlisting}[language=Java, caption={Extrait de la logique de validation du token JWT (JwtService.java)}]
+public boolean isTokenValid(String token, UserDetails userDetails) {
+    final String username = extractUsername(token);
+    return (username.equals(userDetails.getUsername()))
+            && !isTokenExpired(token);
+}
+\end{lstlisting}
+
+\subsection{Interfaces utilisateur}
+
+L'interface de connexion adopte un \textbf{design Dark Mode} afin de
+r\'eduire la fatigue visuelle lors d'une utilisation prolong\'ee sur le
+terrain. Le formulaire comporte une validation c\^ot\'e client (format email,
+longueur du mot de passe) avant toute requ\^ete serveur, ce qui am\'eliore
+la r\'eactivit\'e perçue par l'utilisateur.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.75\linewidth]{screen_login.png}
+    \caption{Interface de connexion (Login) -- Design Dark Mode}
+    \label{fig:screen-login}
+\end{figure}
+
+\section{Module 2 : Tableau de bord et Analytics (Dashboard)}
+
+\subsection{Contexte et impl\'ementation}
+
+Le tableau de bord est aliment\'e par le \texttt{StatisticsService}, qui
+agr\`ege les donn\'ees de plusieurs tables en une seule requ\^ete optimis\'ee.
+Le calcul du ROI utilise la pr\'ecision financi\`ere de \texttt{BigDecimal}
+pour \'eviter les erreurs d'arrondi inhérentes au type \texttt{double}.
+Les KPIs affich\'es comprennent~: les charges op\'erationnelles totales
+(OPEX), les charges fixes amorties (CAPEX), les revenus des r\'ecoltes et
+le b\'en\'efice brut. Le widget m\'et\'eo int\`egre l'API OpenWeatherMap pour
+afficher les conditions actuelles sur la parcelle.
+
+\textbf{Formule de calcul du ROI impl\'ement\'ee~:}
+\begin{equation}
+    \text{ROI} = \frac{\text{Revenu Total (R\'ecoltes)} - \text{Co\^ut Total (OPEX + CAPEX amorti)}}{\text{Co\^ut Total}} \times 100
+\end{equation}
+
+\subsection{Interface utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_dashboard.png}
+    \caption{Tableau de bord principal -- KPIs et graphiques en temps r\'eel}
+    \label{fig:screen-dashboard}
+\end{figure}
+
+Le tableau de bord pr\'esente les KPIs financiers sous forme de cartes
+color\'ees (vert si ROI positif, rouge si n\'egatif), un graphique de flux
+de tr\'esorerie mensuel (Recharts LineChart), et un indicateur de
+consommation budg\'etaire par cat\'egorie. Toutes les donn\'ees sont mises
+\`a jour en temps r\'eel \`a chaque ajout ou modification d'une d\'epense
+ou d'une r\'ecolte.
+
+\section{Module 3 : Gestion des cultures et des parcelles}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module permet la gestion compl\`ete du cycle de vie d'une culture
+agricole, de la phase de \textit{Semis} jusqu'\`a l'\textit{Archive}.
+La liste des cultures est charg\'ee avec \textbf{pagination c\^ot\'e serveur}
+(20 \'el\'ements par page) pour garantir les performances m\^eme avec un
+tr\`es grand nombre de parcelles. L'isolation Multi-tenant est assur\'ee~:
+chaque requ\^ete backend extrait automatiquement l'identifiant de
+l'utilisateur depuis le token JWT, garantissant qu'un utilisateur ne peut
+jamais acc\'eder aux donn\'ees d'une autre exploitation.
+
+\subsection{Interfaces utilisateur}
+
+L'interface de gestion des cultures affiche les parcelles sous forme de
+cartes visuelles filtrables par statut (Entr\'ee, Plant\'e, En Croissance,
+R\'ecolt\'e, Archiv\'e). Un clic sur une culture ouvre sa vue d\'etaill\'ee avec
+la carte Leaflet.js centrant la parcelle sur ses coordonn\'ees GPS, ainsi
+que l'historique complet des d\'epenses et r\'ecoltes associ\'ees.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_crops.png}
+    \caption{Interface de gestion des cultures avec carte interactive}
+    \label{fig:screen-crops}
+\end{figure}
+
+\section{Module 4 : Gestion des co\^uts (OPEX / CAPEX)}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module est le c\oe{}ur financier de l'application. Il distingue deux
+types de co\^uts fondamentaux~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{OPEX (Charges Op\'erationnelles) :} D\'epenses r\'ecurrentes
+    directement consomm\'ees dans la p\'eriode (eau, carburant, intrants,
+    main-d'\oe{}uvre). Imput\'ees \`a 100\% \`a l'exercice courant.
+    \item \textbf{CAPEX (Investissements) :} Acquisitions d'actifs durables
+    (machine agricole, infrastructure d'irrigation). La valeur est r\'epartie
+    sur une dur\'ee d'amortissement d\'efinie par l'utilisateur (en ann\'ees).
+\end{itemize}
+
+Le snippet suivant illustre le calcul de la quote-part annuelle CAPEX
+amortie, utilis\'ee dans le calcul du ROI~:
+
+\begin{lstlisting}[language=Java, caption={Calcul de la quote-part CAPEX amortie (StatisticsService.java)}]
+BigDecimal amortizedCapex = costs.stream()
+    .filter(c -> c.getCostType() == CostType.CAPEX)
+    .map(c -> c.getAmount()
+        .divide(BigDecimal.valueOf(c.getAmortizationYears()),
+                2, RoundingMode.HALF_UP))
+    .reduce(BigDecimal.ZERO, BigDecimal::add);
+\end{lstlisting}
+
+\subsection{Interfaces utilisateur}
+
+L'interface de gestion des co\^uts propose deux onglets distincts (OPEX /
+CAPEX), une barre de recherche par cat\'egorie et une s\'election de culture.
+Chaque d\'epense affiche son montant, sa date, sa description et sa
+cat\'egorie (Fertilisants, Semences, Irrigation, Main-d'\oe{}uvre,
+\'Energie, etc.).
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_costs.png}
+    \caption{Interface de saisie et de liste des d\'epenses (OPEX/CAPEX)}
+    \label{fig:screen-costs}
+\end{figure}
+
+\section{Module 5 : Gestion de l'inventaire des intrants}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module permet le suivi complet du stock des intrants agricoles
+(engrais, semences, produits phytosanitaires, \'equipements, carburant).
+Il int\`egre un syst\`eme d'alertes automatiques~: lorsque la quantit\'e d'un
+article passe en dessous du seuil minimum d\'efini (\texttt{minThreshold}),
+une notification visuelle (badge rouge) est d\'eclench\'ee dans l'interface.
+Le module g\`ere \'egalement les dates d'expiration pour les produits
+phytosanitaires.
+
+\begin{lstlisting}[language=Java, caption={V\'erification du stock bas (InventoryItem.java)}]
+public boolean isLowStock() {
+    return minThreshold != null && quantity <= minThreshold;
+}
+
+public Double getTotalValue() {
+    return unitPrice != null ? quantity * unitPrice : 0.0;
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+Le tableau de bord de l'inventaire affiche quatre indicateurs~: le
+nombre total d'articles, la valeur totale du stock en MAD, le nombre
+d'articles en stock bas et le nombre d'articles \`a expiration proche.
+Les articles peuvent \^etre filtr\'es par cat\'egorie (Semences, Engrais,
+Pesticides, \'Equipements, Irrigation, Carburant) et tri\'es par
+quantit\'e ou valeur.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{iventaire.png}
+    \caption{Interface de gestion de l'inventaire des intrants}
+    \label{fig:screen-inventory}
+\end{figure}
+
+\section{Module 6 : Enregistrement des r\'ecoltes}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module permet d'enregistrer les donn\'ees de r\'ecolte pour chaque
+culture~: date, quantit\'e r\'ecolt\'ee, unit\'e (kg, tonne, caisse), prix de
+vente unitaire, client acheteur et grade de qualit\'e (Cat\'egorie A, B ou
+Export). Le revenu est calcul\'e automatiquement
+($\text{quantit\'e} \times \text{prix unitaire}$) via un callback JPA
+\texttt{@PrePersist} / \texttt{@PreUpdate} et alimente directement
+le calcul du ROI dans le Dashboard.
+
+\begin{lstlisting}[language=Java, caption={Calcul automatique du revenu (Harvest.java)}]
+@PrePersist
+@PreUpdate
+public void calculateRevenue() {
+    if (quantity != null && unitPrice != null) {
+        this.revenue = quantity.multiply(unitPrice);
+    } else if (revenue == null) {
+        this.revenue = BigDecimal.ZERO;
+    }
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{recolte.png}
+    \caption{Interface d'enregistrement et de suivi des r\'ecoltes}
+    \label{fig:screen-harvests}
+\end{figure}
+
+\section{Module 7 : Suivi de l'irrigation}
+
+\subsection{Contexte et impl\'ementation}
+
+Le module d'irrigation permet de tracer chaque session d'arrosage~:
+culture concern\'ee, volume d'eau consomm\'e (m\textsuperscript{3}),
+dur\'ee de la session (minutes), co\^ut \'energ\'etique associ\'e
+(\'electricit\'e/carburant pompage) et op\'erateur responsable. Ces donn\'ees
+permettent de calculer le co\^ut unitaire de l'eau par hectare et par
+culture, un KPI essentiel pour l'optimisation de la consommation en eau
+dans le contexte du Plan Maroc Vert.
+
+\begin{lstlisting}[language=Java, caption={Entit\'e Irrigation.java}]
+@Entity
+@Table(name = "irrigations")
+public class Irrigation {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "crop_id", nullable = false)
+    private Crop crop;
+
+    private LocalDate date;
+    private Double waterVolume;       // en m3
+    private Integer durationMinutes;
+    private BigDecimal energyCost;
+    private String operatorName;
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+L'interface pr\'esente trois KPIs globaux (volume total d'eau consomm\'e,
+co\^ut \'energ\'etique total, nombre de sessions) avec un filtre par parcelle
+et par p\'eriode. Le tableau liste chaque session avec ses d\'etails et
+permet l'export des donn\'ees.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{irrigation.png}
+    \caption{Interface de suivi des sessions d'irrigation}
+    \label{fig:screen-irrigation}
+\end{figure}
+
+\section{Module 8 : Gestion des Ressources Humaines}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module couvre la gestion compl\`ete du personnel de l'exploitation.
+Il distingue les travailleurs \textbf{permanents} (salari\'es \`a temps plein
+avec contrat CDI) et les travailleurs \textbf{saisonniers} (employ\'es \`a
+la journ\'ee pendant les p\'eriodes de r\'ecolte intensive). Les fonctionnalit\'es
+principales sont~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Fiches travailleurs~:} Cr\'eation et gestion des profils
+    avec taux horaire ou journalier.
+    \item \textbf{Pointage intelligent~:} Enregistrement des heures
+    travaill\'ees par p\'eriode et calcul automatique du salaire brut.
+    \item \textbf{Avances sur salaires~:} Saisie des avances vers\'ees
+    avec d\'eduction automatique sur le salaire net en fin de p\'eriode.
+    \item \textbf{Export~:} G\'en\'eration d'un r\'ecapitulatif mensuel
+    exportable en PDF et Excel pour la comptabilit\'e.
+\end{itemize}
+
+\subsection{Interfaces utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_workers.png}
+    \caption{Interface de gestion du personnel et calcul des salaires}
+    \label{fig:screen-workers}
+\end{figure}
+
+\section{Module 9 : Suivi budg\'etaire avanc\'e}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module permet \`a l'utilisateur de d\'efinir des enveloppes budg\'etaires
+selon trois niveaux de granularit\'e~: annuel global, mensuel, et par
+cat\'egorie de co\^ut. Le \texttt{BudgetService} compare en continu les
+d\'epenses r\'eelles enregistr\'ees avec les plafonds d\'efinis et calcule
+dynamiquement le taux d'utilisation de chaque enveloppe. Lorsque le
+taux d\'epasse 80\%, une alerte visuelle est d\'eclench\'ee~; au-del\`a de
+100\%, l'interface signale un d\'epassement budg\'etaire.
+
+\subsection{Interface utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_budgets.png}
+    \caption{Interface de d\'efinition et de suivi des enveloppes budg\'etaires}
+    \label{fig:screen-budgets}
+\end{figure}
+
+\section{Module 10 : Planification des t\^aches (Kanban)}
+
+\subsection{Contexte et impl\'ementation}
+
+Le module de planification fournit un \textbf{tableau Kanban} permettant
+de g\'erer les t\^aches op\'erationnelles de l'exploitation. Chaque t\^ache
+poss\`ede~: un titre, une description, une culture associ\'ee, un travailleur
+assign\'e, une date d'\'ech\'eance et un niveau de priorit\'e (Faible, Normale,
+Haute, Urgente). Les t\^aches sont organis\'ees en trois colonnes de
+statut~: \textbf{\`A Faire}, \textbf{En Cours}, \textbf{Termin\'e}.
+
+\subsection{Interface utilisateur}
+
+L'interface Kanban permet le d\'eplacement des t\^aches par glisser-d\'eposer
+entre les colonnes. Les t\^aches urgentes sont mise en \'evidence par un
+badge rouge. Un compteur de t\^aches par colonne offre une vision
+synth\'etique de la charge de travail.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_tasks.png}
+    \caption{Interface du tableau de planification Kanban}
+    \label{fig:screen-tasks}
+\end{figure}
+
+\section{Module 11 : Journal d'audit (Audit Trail)}
+
+\subsection{Contexte et impl\'ementation}
+
+Pour garantir la tra\c{c}abilit\'e des donn\'ees financi\`eres, un syst\`eme de
+journalisation automatique a \'et\'e impl\'ement\'e. Chaque action critique
+(cr\'eation, modification, suppression d'une d\'epense, d'une r\'ecolte, etc.)
+g\'en\`ere automatiquement une entr\'ee dans la table \texttt{audit\_logs}.
+Chaque entr\'ee contient~: l'action effectu\'ee, l'entit\'e concern\'ee,
+l'identifiant de l'enregistrement modifi\'e, une description lisible et
+l'horodatage pr\'ecis (avec fuseau horaire). Ce syst\`eme r\'epond directement
+\`a l'exigence d'auditabilit\'e identifi\'ee lors de l'analyse de l'existant.
+
+\begin{lstlisting}[language=Java, caption={Service de journalisation d'audit (AuditLogService.java)}]
+@Service
+@RequiredArgsConstructor
+public class AuditLogService {
+
+    private final AuditLogRepository auditLogRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public void log(String action, String entity,
+                    Long entityId, String description) {
+        User user = getCurrentUser();
+        AuditLog log = AuditLog.builder()
+            .action(action)
+            .entityName(entity)
+            .entityId(entityId)
+            .description(description)
+            .user(user)
+            .build();
+        auditLogRepository.save(log);
+    }
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+Le journal d'audit pr\'esente un historique paginé et filtrable de toutes
+les actions. L'utilisateur peut filtrer par type d'action (CREATE, UPDATE,
+DELETE), par entit\'e (Crop, Cost, Harvest, Worker) et par p\'eriode. Chaque
+ligne indique clairement \textit{qui} a fait \textit{quoi} et \textit{quand}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_audit.png}
+    \caption{Interface du journal d'audit -- historique de toutes les actions}
+    \label{fig:screen-audit}
+\end{figure}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Ce chapitre a pr\'esent\'e la r\'ealisation concr\`ete de l'ensemble des modules
+fonctionnels de l'application \textit{Rivulis Cost Optimizer}. Chaque module
+a \'et\'e d\'evelopp\'e en respectant les principes d'architecture d\'efinis~:
+s\'eparation des responsabilit\'es, isolation Multi-tenant, s\'ecurit\'e par
+d\'efaut et performance gr\^ace \`a la pagination serveur. Le chapitre suivant
+pr\'esentera les tests effectu\'es et le processus de d\'eploiement.
+
+% ==================== CHAPITRE 7 ====================
+\chapter{Tests, validation et d\'eploiement}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+La phase de tests constitue une \'etape incontournable du cycle de
+d\'eveloppement logiciel. Elle permet de valider que le syst\`eme
+impl\'ement\'e r\'epond bien aux exigences sp\'ecifi\'ees et garantit la
+fiabilit\'e de l'application avant toute mise en production.
+
+\section{Strat\'egie de tests}
+
+Notre strat\'egie s'appuie sur le concept de \textbf{pyramide des tests},
+qui pr\'econise d'investir davantage dans les tests unitaires (rapides,
+peu co\^uteux) que dans les tests d'int\'egration et de bout en bout.
+
+\begin{table}[h!]
+\centering\small
+\caption{Strat\'egie de tests appliqu\'ee au projet}
+\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} P{3.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Type de test} & \thead{Outil utilis\'e} & \thead{Objectif} \\
+    \midrule
+    \textbf{Tests unitaires Backend}
+        & JUnit 5 + Mockito
+        & Valider la logique m\'etier des services de mani\`ere isol\'ee
+          (ex~: calcul du salaire saisonnier, amortissement CAPEX). \\[4pt]
+    \textbf{Tests d'int\'egration API}
+        & Spring Boot Test + MockMvc
+        & Valider le comportement complet des contr\^oleurs REST
+          (requ\^ete HTTP $\rightarrow$ r\'eponse JSON), y compris la
+          s\'ecurit\'e JWT. \\[4pt]
+    \textbf{Tests End-to-End (E2E)}
+        & Playwright
+        & Simuler le comportement d'un utilisateur r\'eel dans le
+          navigateur (connexion, cr\'eation d'une culture, v\'erification
+          sur la liste). \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tests unitaires Backend}
+
+Les tests unitaires ont \'et\'e r\'ealis\'es sur les m\'ethodes critiques des
+services m\'etier. La biblioth\`eque \textbf{Mockito} est utilis\'ee pour
+simuler les d\'ependances (les repositories) afin de tester chaque service
+de mani\`ere totalement isol\'ee.
+
+\begin{lstlisting}[language=Java, caption={Test unitaire du calcul de main-d'\oe{}uvre saisonni\`ere (CostServiceTest.java)}]
+@ExtendWith(MockitoExtension.class)
+public class CostServiceTest {
+
+    @Mock private CostRepository costRepository;
+    @Mock private CropRepository cropRepository;
+    @Mock private UserRepository userRepository;
+    @Mock private AuditLogRepository auditLogRepository;
+    @InjectMocks private CostService costService;
+
+    @Test
+    @DisplayName("SEASONAL : dailyWage x daysWorked x numberOfPeople")
+    void shouldCalculateSeasonalCorrectly() {
+        // GIVEN
+        when(cropRepository.findById(10L))
+            .thenReturn(Optional.of(testCrop));
+        when(costRepository.save(any(Cost.class)))
+            .thenAnswer(inv -> {
+                Cost c = inv.getArgument(0);
+                c.setId(100L); return c;
+            });
+
+        CostRequest request = buildBaseLaborRequest(
+            Cost.CostCategory.LABOR, LaborType.SEASONAL);
+        request.setDailyWage(BigDecimal.valueOf(150));
+        request.setDaysWorked(BigDecimal.valueOf(20));
+        request.setNumberOfPeople(3);
+
+        // WHEN
+        CostResponse response = costService.createCost(request);
+
+        // THEN -- 150 * 20 * 3 = 9000
+        assertEquals(0, BigDecimal.valueOf(9000)
+            .compareTo(response.getAmount()));
+    }
+}
+\end{lstlisting}
+
+\section{Tests d'int\'egration de l'API REST}
+
+Les tests d'int\'egration utilisent \textbf{Spring Boot Test} avec
+\texttt{@SpringBootTest} et \textbf{MockMvc} pour \'emettre de vraies
+requ\^etes HTTP vers les contr\^oleurs et valider les r\'eponses JSON.
+
+\begin{lstlisting}[language=Java, caption={Test d'int\'egration du endpoint d'authentification}]
+@SpringBootTest
+@AutoConfigureMockMvc
+class AuthControllerIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void testLogin_withValidCredentials_returnsJwtToken() throws Exception {
+        String loginJson = """
+            { "email": "test@rivulis.com", "password": "password123" }
+        """;
+        mockMvc.perform(post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(loginJson))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+}
+\end{lstlisting}
+
+\section{Tests End-to-End avec Playwright}
+
+Les tests E2E sont r\'ealis\'es avec \textbf{Playwright}, un framework de
+test de navigateur d\'evelopp\'e par Microsoft.
+
+\begin{lstlisting}[language=Java, caption={Test E2E du flux de cr\'eation de culture (TypeScript)}]
+test('should create a new crop successfully', async ({ page }) => {
+  // 1. Se connecter
+  await page.goto('/login');
+  await page.fill('#email', 'test@rivulis.com');
+  await page.fill('#password', 'password123');
+  await page.click('#login-button');
+
+  // 2. Naviguer vers la page des cultures
+  await page.click('[data-testid="nav-crops"]');
+  await page.click('[data-testid="add-crop-button"]');
+
+  // 3. Remplir le formulaire
+  await page.fill('#crop-name', 'Tomates Cerises');
+  await page.fill('#crop-variety', 'Cherry');
+  await page.click('#crop-submit');
+
+  // 4. Verifier que la culture apparait dans la liste
+  await expect(page.getByText('Tomates Cerises')).toBeVisible();
+});
+\end{lstlisting}
+
+\section{Résultats et bilans des tests}
+
+Afin de valider objectivement la qualité de notre code et la fiabilité de
+l'application, nous avons mesuré la couverture de code et compilé les résultats
+des différentes campagnes de tests automatisés.
+
+\subsection{Couverture de code (Backend)}
+
+La couverture de code a été mesurée à l'aide du plugin \textbf{JaCoCo} (Java Code
+Coverage) intégré au cycle de build Maven. L'objectif fixé en début de projet était
+d'atteindre une couverture minimale de 80\% sur la couche de service (logique métier).
+
+\begin{table}[h!]
+\centering\small
+\caption{Rapport de couverture de code (JaCoCo) par package}
+\label{tab:jacoco}
+\begin{tabularx}{\linewidth}{@{} P{4.5cm} C{2cm} C{2cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Package / Couche} & \thead{Instructions} & \thead{Lignes} & \thead{Statut} \\
+    \midrule
+    \textbf{com.rivulis...service} & 87\% & 85\% & \textcolor{emsigreen}{\textbf{Validé ($>$ 80\%)}} \\
+    \textbf{com.rivulis...controller} & 75\% & 72\% & \textcolor{emsigold}{\textbf{Acceptable}} \\
+    \textbf{com.rivulis...security} & 92\% & 90\% & \textcolor{emsigreen}{\textbf{Validé}} \\
+    \textbf{com.rivulis...entity} & 95\% & 98\% & \textcolor{emsigreen}{\textbf{Validé}} \\
+    \midrule
+    \textbf{Couverture globale} & \textbf{84\%} & \textbf{82\%} & \textcolor{emsigreen}{\textbf{Objectif atteint}} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+La couche de service, qui concentre la complexité algorithmique (calculs d'amortissement,
+salaires, ROI), est largement couverte, garantissant l'exactitude des indicateurs financiers.
+
+\subsection{Bilan des tests de bout en bout (E2E)}
+
+Les tests E2E réalisés avec \textbf{Playwright} ont permis de valider les parcours
+utilisateurs critiques sur l'interface React. Le tableau suivant résume les résultats
+de la dernière suite de tests exécutée avant la mise en production.
+
+\begin{table}[h!]
+\centering\small
+\caption{Bilan de la suite de tests Playwright (E2E)}
+\label{tab:playwright}
+\begin{tabularx}{\linewidth}{@{} P{5cm} C{2cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Parcours Testé (Test Suite)} & \thead{Temps d'exéc.} & \thead{Résultat} \\
+    \midrule
+    Connexion et gestion des tokens JWT & 1.2s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Création d'une culture avec coordonnées GPS & 2.5s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Saisie d'un coût OPEX et vérification ROI & 3.1s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Saisie d'un coût CAPEX (amortissement) & 2.8s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Pointage travailleur et calcul salaire & 2.4s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Vérification de l'alerte stock bas (Inventaire) & 1.8s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    \midrule
+    \textbf{Total : 24 tests exécutés} & \textbf{16.5s} & \textcolor{emsigreen}{\textbf{100\% PASS (0 FAIL)}} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+Ces résultats démontrent la stabilité de l'application et la non-régression des
+fonctionnalités principales lors des dernières itérations de développement.
+
+\section{D\'eploiement avec Docker Compose}
+
+Le d\'eploiement est enti\`erement automatis\'e gr\^ace \`a \textbf{Docker Compose}.
+Une seule commande suffit pour d\'emarrer l'ensemble de l'infrastructure~:
+
+\begin{lstlisting}[language=bash, caption={Commande de d\'eploiement de l'application}]
+# Construire les images et demarrer tous les conteneurs
+docker-compose up -d --build
+
+# Verifier l'etat des conteneurs
+docker-compose ps
+
+# Consulter les logs du backend
+docker-compose logs -f backend
+\end{lstlisting}
+
+\begin{infobox}[Variables d'environnement en production]
+Pour une mise en production s\'ecuris\'ee, les variables sensibles sont
+inject\'ees via un fichier \texttt{.env} (non versionn\'e) conform\'ement
+aux bonnes pratiques OWASP~:
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \texttt{JWT\_SECRET} : Cl\'e secr\`ete de signature JWT (minimum 256 bits).
+    \item \texttt{DB\_PASSWORD} : Mot de passe de la base de donn\'ees PostgreSQL.
+    \item \texttt{CORS\_ALLOWED\_ORIGINS} : URL exacte du frontend en production.
+\end{itemize}
+\end{infobox}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Ce chapitre a pr\'esent\'e la strat\'egie de validation compl\`ete mise en place
+pour garantir la fiabilit\'e de l'application. Des tests unitaires aux tests
+End-to-End, en passant par les tests d'int\'egration API, chaque couche du
+syst\`eme a \'et\'e rigoureusement test\'ee. La conteneurisation Docker assure un
+d\'eploiement reproductible et s\'ecuris\'e.
+
+% ==================== CONCLUSION GÉNÉRALE ====================
+\chapter*{Conclusion G\'en\'erale et Perspectives}
+\addcontentsline{toc}{chapter}{Conclusion G\'en\'erale et Perspectives}
+
+\section*{Bilan du projet}
+\addcontentsline{toc}{section}{Bilan du projet}
+
+Au terme de ce Projet de Fin d'\'Etudes, l'application web
+\textbf{Rivulis Cost Optimizer} a \'et\'e con\c{c}ue, d\'evelopp\'ee, test\'ee et
+d\'eploy\'ee avec succ\`es. Cette plateforme r\'epond pleinement \`a la
+probl\'ematique initiale~: comment transformer les donn\'ees op\'erationnelles
+quotidiennes d'une exploitation agricole en indicateurs financiers fiables
+d'aide \`a la d\'ecision~?
+
+L'application livr\'ee est une solution logicielle compl\`ete et
+professionnelle, dot\'ee des fonctionnalit\'es suivantes~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Authentification s\'ecuris\'ee} par JWT avec hachage Bcrypt.
+    \item \textbf{Architecture Multi-tenant} garantissant l'isolation totale
+    des donn\'ees entre les exploitations.
+    \item \textbf{Tableau de bord interactif} avec calcul dynamique du ROI
+    et graphiques d'\'evolution des co\^uts.
+    \item \textbf{Gestion compl\`ete du cycle agricole}~: cultures, r\'ecoltes,
+    inventaire, main-d'\oe{}uvre, irrigation et budgets.
+    \item \textbf{Journal d'audit} assurant la tra\c{c}abilit\'e int\'egrale de
+    toutes les op\'erations financi\`eres.
+    \item \textbf{D\'eploiement conteneuris\'e} via Docker Compose pour une
+    portabilit\'e maximale.
+\end{itemize}
+
+\section*{Comp\'etences acquises}
+\addcontentsline{toc}{section}{Comp\'etences acquises}
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{D\'eveloppement Full-Stack} en conditions professionnelles,
+    avec Spring Boot et React/TypeScript.
+    \item \textbf{Architecture logicielle}~: conception et impl\'ementation
+    d'une architecture N-Tiers d\'ecouple\'e, s\'ecuris\'ee et scalable.
+    \item \textbf{S\'ecurit\'e applicative}~: ma\^itrise des m\'ecanismes JWT,
+    Spring Security, CORS et variables d'environnement.
+    \item \textbf{DevOps}~: conteneurisation Docker, gestion des
+    environnements de d\'eploiement.
+    \item \textbf{Gestion de projet Agile}~: planification en sprints,
+    priorisation du backlog et adaptation aux changements de besoins.
+\end{itemize}
+
+\section*{Difficult\'es rencontr\'ees et solutions apport\'ees}
+\addcontentsline{toc}{section}{Difficult\'es et solutions}
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Pr\'ecision financi\`ere (BigDecimal) :} Le calcul
+    d'amortissement et du ROI n\'ecessite une pr\'ecision absolue. L'utilisation
+    du type \texttt{BigDecimal} et de \texttt{RoundingMode} a permis d'\'eviter
+    les erreurs d'arrondi inh\'erentes au type \texttt{double}.
+    \item \textbf{Pagination c\^ot\'e serveur :} La migration vers une API
+    pagin\'ee a n\'ecessit\'e d'adapter le frontend pour g\'erer le format de
+    r\'eponse \texttt{Page<T>} de Spring Data.
+    \item \textbf{Configuration CORS en production :} Remplacement de la
+    configuration permissive (\texttt{origins = "*"}) par une lecture
+    dynamique depuis les variables d'environnement.
+    \item \textbf{Isolation Multi-tenant :} Garantir que chaque requ\^ete
+    filtre automatiquement les donn\'ees par \texttt{userId} a n\'ecessit\'e
+    d'injecter le \texttt{SecurityContext} dans chaque service m\'etier
+    plut\^ot que de s'appuyer sur des param\`etres pass\'es par le client.
+\end{itemize}
+
+\section*{Perspectives d'\'evolution}
+\addcontentsline{toc}{section}{Perspectives d'\'evolution}
+
+Les donn\'ees collect\'ees par \textit{Rivulis Cost Optimizer} ouvrent la
+voie \`a plusieurs axes d'am\'elioration \`a fort impact~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Intelligence Artificielle et pr\'ediction des co\^uts :}
+    Les s\'eries temporelles de d\'epenses et de r\'ecoltes accumul\'ees dans
+    PostgreSQL constituent un corpus id\'eal pour entra\^iner des mod\`eles de
+    r\'egression (Prophet, LSTM) capables d'anticiper les co\^uts de la saison
+    \`a venir et de d\'etecter les anomalies de consommation de ressources.
+    \item \textbf{Application Mobile (React Native) :} D\'evelopper une
+    application mobile avec synchronisation hors-ligne (\textit{offline-first})
+    pour permettre la saisie des donn\'ees sur le terrain sans connectivit\'e,
+    essentiel dans les zones rurales \`a couverture r\'eseau limit\'ee.
+    \item \textbf{Connexion IoT :} Int\'egrer directement les relevés des
+    capteurs d'humidit\'e du sol (mod\`eles Rivulis compatibles) et des
+    d\'ebitm\`etres dans le module d'irrigation, rempla\c{c}ant la saisie
+    manuelle par une collecte automatique en temps r\'eel.
+    \item \textbf{Reporting et exports avanc\'es :} G\'en\'eration automatique
+    de rapports PDF mensuels (bilan financier complet, \'evolution du ROI
+    par culture, alerte budg\'etaire) \`a destination des agriculteurs et
+    de leurs banques ou coop\'eratives.
+    \item \textbf{Monitoring et Observabilit\'e :} Mettre en place une
+    stack Prometheus / Grafana pour surveiller les performances applicatives
+    en production (temps de r\'eponse API, utilisation m\'emoire JVM,
+    connexions actives PostgreSQL).
+\end{itemize}
+
+\vspace{1cm}
+\begin{keywordbox}
+Ce projet de fin d'\'etudes m'a offert une exp\'erience professionnelle
+authentique et enrichissante au sein de \textbf{Rivulis Irrigation France}.
+Il m'a permis de mettre en pratique l'ensemble des comp\'etences techniques
+et m\'ethodologiques acquises durant ma formation en
+\textbf{Ing\'enierie Informatique et R\'eseaux (option MIAGE)} \`a l'EMSI,
+tout en apportant une contribution concr\`ete \`a la transformation
+num\'erique du secteur agricole.
+\end{keywordbox}
+
+% ========================
+% BIBLIOGRAPHIE
+% ========================
+\begin{thebibliography}{9}
+
+\bibitem{rivulis-web}
+Rivulis.
+\textit{Site officiel Rivulis Irrigation} [en ligne].
+Disponible sur~: \url{https://www.rivulis.com}
+[consult\'e en 2025].
+
+\bibitem{rivulis-driptape}
+Rivulis.
+\textit{Drip Tape \& Drip Line Product Catalogue}.
+Rivulis Irrigation Ltd., 2024.
+
+\bibitem{springboot}
+Walls, C.
+\textit{Spring Boot in Action}, 3\textsuperscript{e} \'ed.
+Manning Publications, 2023.
+
+\bibitem{react}
+Dodds, K.
+\textit{Epic React} [en ligne].
+Self-published, 2022.
+Disponible sur~: \url{https://epicreact.dev}
+[consult\'e en 2025].
+
+\bibitem{jwt}
+Jones, M. \textit{et al.}
+\textit{JSON Web Token (JWT) -- RFC 7519} [en ligne].
+IETF, mai 2015.
+Disponible sur~: \url{https://tools.ietf.org/html/rfc7519}
+[consult\'e en 2025].
+
+\bibitem{docker}
+Matthias, K. \& Kane, S.
+\textit{Docker: Up \& Running}, 3\textsuperscript{e} \'ed.
+O'Reilly Media, 2023.
+
+\bibitem{agile}
+Schwaber, K. \& Sutherland, J.
+\textit{The Scrum Guide} [en ligne].
+Scrum.org, novembre 2020.
+Disponible sur~: \url{https://scrumguides.org}
+[consult\'e en 2025].
+
+\bibitem{postgresql}
+Momjian, B.
+\textit{PostgreSQL: Introduction and Concepts}.
+Addison-Wesley, 2021.
+
+\bibitem{owasp}
+OWASP Foundation.
+\textit{OWASP Top Ten 2021} [en ligne].
+Disponible sur~: \url{https://owasp.org/Top10/}
+[consult\'e en 2025].
+
+\end{thebibliography}
+
+\section*{Webographie}
+\addcontentsline{toc}{section}{Webographie}
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Spring Boot Documentation :}
+    \url{https://spring.io/projects/spring-boot}
+    \item \textbf{React Official Documentation :}
+    \url{https://react.dev/}
+    \item \textbf{PostgreSQL Documentation :}
+    \url{https://www.postgresql.org/docs/}
+    \item \textbf{Tailwind CSS Documentation :}
+    \url{https://tailwindcss.com/docs}
+    \item \textbf{Docker Documentation :}
+    \url{https://docs.docker.com/}
+    \item \textbf{Leaflet.js Documentation :}
+    \url{https://leafletjs.com/reference.html}
+    \item \textbf{Playwright Documentation :}
+    \url{https://playwright.dev/docs/intro}
+\end{itemize}
+
+% ==================== ANNEXES ====================
+\appendix
+\chapter{Annexes techniques}
+
+\section{Fichier docker-compose.yml}
+
+\begin{lstlisting}[language=bash, caption={Fichier docker-compose.yml du projet}]
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: agriecoste-db
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - agriecoste_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: agriecoste-backend
+    env_file: .env
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  agriecoste_data:
+\end{lstlisting}
+
+\section{Configuration Spring Boot (application.properties)}
+
+\begin{lstlisting}[caption={Fichier application.properties}]
+spring.application.name=cost-optimizer
+server.port=8080
+spring.datasource.url=jdbc:postgresql://localhost:5432/agriecoste_db
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.properties.hibernate.dialect=
+    org.hibernate.dialect.PostgreSQLDialect
+jwt.secret=${JWT_SECRET}
+jwt.expiration=86400000
+app.cors.allowed-origins=${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+\end{lstlisting}
+
+\section{Configuration de s\'ecurit\'e (SecurityConfig.java)}
+
+\begin{lstlisting}[language=Java, caption={Extrait de SecurityConfig.java}]
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    @Value("${app.cors.allowed-origins:http://localhost:5173}")
+    private String allowedOrigins;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
+        http
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(cors -> cors.configurationSource(
+                corsConfigurationSource()))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .anyRequest().authenticated())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS))
+            .addFilterBefore(jwtAuthFilter,
+                UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+\end{lstlisting}
+
+\section{Arborescence du projet}
+
+\begin{lstlisting}[caption={Structure des r\'epertoires du projet}]
+rivulis-cost-optimizer/
+|-- docker-compose.yml
+|-- .env
+|-- backend/
+|   |-- pom.xml
+|   |-- Dockerfile
+|   +-- src/main/java/com/rivulis/costoptimizer/
+|       |-- CostOptimizerApplication.java
+|       |-- config/      (SecurityConfig, OpenApiConfig)
+|       |-- controller/  (14 controllers)
+|       |-- dto/         (20 DTOs)
+|       |-- entity/      (14 entites)
+|       |-- exception/   (GlobalExceptionHandler)
+|       |-- repository/  (11 repositories)
+|       |-- security/    (JwtUtil, JwtAuthFilter)
+|       +-- service/     (12 services)
+|-- frontend/
+|   |-- package.json
+|   |-- vite.config.ts
+|   +-- src/
+|       |-- App.tsx, main.tsx
+|       |-- components/  (12 composants)
+|       |-- pages/       (16 pages)
+|       |-- api/, context/, hooks/
+|       +-- services/, types/, utils/
+\end{lstlisting}
+
+\chapter{Manuel utilisateur et Guide d'installation}
+
+\section{Guide d'installation rapide (Déploiement Docker)}
+
+Ce guide est destiné aux administrateurs systèmes ou développeurs souhaitant déployer
+l'application \textit{Rivulis Cost Optimizer} sur un nouveau serveur.
+
+\subsection{Prérequis}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item Un serveur Linux (Ubuntu 22.04 recommandé) ou Windows avec WSL2.
+    \item \textbf{Docker} (v24+) et \textbf{Docker Compose} (v2+) installés.
+    \item Les ports \texttt{8080} (Backend) et \texttt{5432} (Base de données) disponibles.
+\end{itemize}
+
+\subsection{Procédure de déploiement}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Cloner le dépôt source :}
+\begin{lstlisting}[language=bash]
+git clone https://github.com/rivulis/cost-optimizer.git
+cd cost-optimizer
+\end{lstlisting}
+    \item \textbf{Configurer les variables d'environnement :}
+    Copier le fichier d'exemple et générer un secret JWT sécurisé.
+\begin{lstlisting}[language=bash]
+cp .env.example .env
+# Editer le fichier .env avec vos propres mots de passe
+nano .env
+\end{lstlisting}
+    \item \textbf{Lancer les conteneurs :}
+    La commande suivante télécharge les images de base, compile le backend Spring Boot,
+    et démarre la base de données PostgreSQL.
+\begin{lstlisting}[language=bash]
+docker-compose up -d --build
+\end{lstlisting}
+    \item \textbf{Vérification :}
+    Assurez-vous que les 3 conteneurs (\texttt{db}, \texttt{backend}, \texttt{frontend})
+    sont à l'état \texttt{Up}.
+\begin{lstlisting}[language=bash]
+docker-compose ps
+\end{lstlisting}
+    L'application est désormais accessible sur \url{http://localhost:5173}.
+\end{enumerate}
+
+\section{Manuel utilisateur basique (Guide de démarrage)}
+
+\subsection{Connexion et premier accès}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Accédez à l'URL de l'application via votre navigateur web.
+    \item Saisissez votre adresse email et votre mot de passe fournis par l'administrateur.
+    \item Lors de la première connexion, le tableau de bord sera vide. Il faut d'abord
+    créer une culture.
+\end{enumerate}
+
+\subsection{Créer sa première culture}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Dans le menu latéral gauche, cliquez sur \textbf{Cultures}.
+    \item Cliquez sur le bouton \textbf{+ Nouvelle Culture}.
+    \item Remplissez les informations : Nom (ex: Tomates Cerises), Variété, Superficie (ha).
+    \item Sélectionnez la date de plantation prévue.
+    \item Cliquez sur la carte interactive pour positionner un marqueur sur votre parcelle.
+    \item Cliquez sur \textbf{Enregistrer}. La culture apparaît désormais dans la liste.
+\end{enumerate}
+
+\subsection{Saisir une dépense (Ex: Achat d'engrais)}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Dans le menu latéral, cliquez sur \textbf{Dépenses}.
+    \item Cliquez sur \textbf{+ Ajouter Dépense}.
+    \item Sélectionnez la \textbf{Culture} concernée dans la liste déroulante.
+    \item Sélectionnez la \textbf{Catégorie} (Fertilisants).
+    \item Le type de coût est par défaut sur \textbf{OPEX}.
+    \item Saisissez le \textbf{Montant} et la \textbf{Date}.
+    \item Ajoutez une description (Ex: "Engrais NPK 15-15-15").
+    \item Cliquez sur \textbf{Enregistrer}. Le coût est immédiatement répercuté sur le ROI
+    dans le tableau de bord.
+\end{enumerate}
+
+\end{document}

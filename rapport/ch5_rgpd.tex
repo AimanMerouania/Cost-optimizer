@@ -1,0 +1,50 @@
+% ============================================================
+% CONSIDÉRATIONS RGPD — Ch5
+% ============================================================
+
+\section{Consid\'erations RGPD et protection des donn\'ees}
+
+S'agissant d'une application \textbf{SaaS} g\'erant des informations relatives au
+personnel (ressources humaines) et aux op\'erations financi\`eres d'entreprises agricoles,
+le respect du \textbf{R\`eglement G\'en\'eral sur la Protection des Donn\'ees (RGPD)}
+a \'et\'e int\'egr\'e d\`es la phase de conception (\textit{Privacy by Design}).
+
+\subsection{Donn\'ees \`a caract\`ere personnel trait\'ees}
+L'application collecte les donn\'ees suivantes~:
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Utilisateurs (G\'erants) :} Adresse e-mail, nom, pr\'enom.
+    \item \textbf{Travailleurs agricoles :} Nom, pr\'enom, type de contrat, taux horaire.
+\end{itemize}
+
+La \textbf{base l\'egale} du traitement de ces donn\'ees repose sur
+l'ex\'ecution d'un contrat (utilisation du service SaaS) pour les g\'erants, et sur
+l'obligation l\'egale de suivi administratif et social (fiches de paie, CNSS) pour
+les travailleurs.
+
+\subsection{Mesures techniques et organisationnelles}
+
+Pour garantir la s\'ecurit\'e et la confidentialit\'e de ces donn\'ees, les principes
+suivants ont \'et\'e impl\'ement\'es~:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Isolation des donn\'ees (Multi-tenant) :} L'architecture assure
+    une stricte s\'eparation logicielle. Un \texttt{user\_id} est requ\'is pour chaque
+    op\'eration de lecture/\'ecriture, emp\^echant techniquement un agriculteur d'acc\'eder
+    aux employ\'es ou aux bilans d'un autre agriculteur.
+    \item \textbf{Chiffrement des mots de passe :} Tous les mots de passe sont
+    hach\'es via l'algorithme fort \textbf{Bcrypt} avec un co\^ut algorithmique adapt\'e,
+    rendant la r\'etro-ing\'enierie virtuellement impossible m\^eme en cas de fuite de la base.
+    \item \textbf{Tra\c{c}abilit\'e responsable :} Le module d'Audit Trail enregistre
+    les modifications, mais ne conserve pas l'ancien mot de passe en clair ou d'autres
+    informations ultrasensibles.
+    \item \textbf{Purge des donn\'ees :} Bien que non explicitement demand\'e pour ce MVP,
+    l'architecture relationnelle permet d'ex\'ecuter des proc\'edures de suppression en cascade
+    (\texttt{ON DELETE CASCADE}) garantissant qu'en cas de r\'esiliation d'un compte,
+    toutes les donn\'ees li\'ees (cultures, travailleurs, logs) soient d\'efinitivement effac\'ees
+    des serveurs.
+\end{enumerate}
+
+Le respect de ces normes assure que la plateforme \textit{Rivulis Cost Optimizer}
+pourra \^etre d\'eploy\'ee commercialement sur le territoire europ\'een et marocain
+(conformit\'e \`a la loi 09-08 relative \`a la protection des personnes physiques
+\`a l'\'egard du traitement des donn\'ees \`a caract\`ere personnel).

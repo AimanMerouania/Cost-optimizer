@@ -1,0 +1,115 @@
+@startuml Diagramme_Deploiement
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam roundcorner 8
+
+skinparam node {
+    BackgroundColor #FEFECE
+    BorderColor #A08000
+    FontColor #333333
+    FontStyle bold
+}
+
+skinparam artifact {
+    BackgroundColor #DAE8FC
+    BorderColor #6C8EBF
+}
+
+skinparam database {
+    BackgroundColor #D5E8D4
+    BorderColor #82B366
+    FontStyle bold
+}
+
+title
+<b>Rivulis Cost Optimizer</b>
+<i>Diagramme de Déploiement</i>
+end title
+
+node "<<device>>\nPoste Client\n(Navigateur Web)" as Client #E3F2FD {
+    artifact "Application React 19\n(SPA)" as ReactApp {
+        artifact "Vite Dev Server\nhttp://localhost:5173" as Vite
+    }
+    artifact "Leaflet.js\n(Cartographie)" as Leaflet
+    artifact "Recharts\n(Graphiques)" as Charts
+    artifact "localStorage\n(Token JWT)" as Storage
+}
+
+node "<<execution environment>>\nDocker Engine" as DockerHost #FFF3E0 {
+    
+    node "<<container>>\nagriecoste-backend\n(Java 17 / JRE)" as BackendContainer #FFE6CC {
+        artifact "cost-optimizer.jar\n(Spring Boot 3.2.1)" as SpringApp {
+            artifact "Tomcat Embarqué\nPort 8081" as Tomcat
+            artifact "Spring Security\n+ JWT Filter" as SpringSec
+            artifact "Hibernate ORM 6.4\n(JPA)" as Hibernate
+            artifact "Swagger UI\n(springdoc-openapi)" as Swagger
+        }
+    }
+
+    node "<<container>>\nagriecoste-db\n(PostgreSQL 15 Alpine)" as DBContainer #D5E8D4 {
+        database "agriecoste_db\nPort 5432" as PostgresDB {
+            artifact "users / user_roles" as TblUsers
+            artifact "crops" as TblCrops
+            artifact "costs" as TblCosts
+            artifact "harvests" as TblHarvests
+            artifact "budgets" as TblBudgets
+            artifact "inventory_items" as TblInventory
+            artifact "irrigations" as TblIrrigations
+            artifact "tasks" as TblTasks
+            artifact "workers" as TblWorkers
+            artifact "audit_logs" as TblAudit
+            artifact "advances" as TblAdvances
+        }
+    }
+}
+
+node "<<external>>\nServices Externes" as External #F8CECC {
+    artifact "ArcGIS / OpenStreetMap\n(Tuiles Satellite)" as MapTiles
+    artifact "Leaflet CDN\n(Marqueurs & Icônes)" as LeafletCDN
+}
+
+' ═══════════════════════════════════════════════════
+'  CONNEXIONS
+' ═══════════════════════════════════════════════════
+
+Client -down-> BackendContainer : <<HTTP/REST>>\nJSON + JWT Bearer\nPort 8081
+Client -right-> External : <<HTTPS>>\nTuiles cartographiques
+
+BackendContainer -down-> DBContainer : <<JDBC>>\njdbc:postgresql://db:5432\n/agriecoste_db
+
+' Notes de déploiement
+note right of DockerHost
+  <b>docker-compose.yml</b>
+  • Volume persistant : agriecoste_data
+  • Healthcheck PostgreSQL : pg_isready
+  • Dépendance : backend → db (healthy)
+  • Variables d'environnement via .env
+end note
+
+note right of SpringApp
+  <b>Configuration :</b>
+  • server.port = 8081
+  • CORS : http://localhost:5173
+  • JWT expiration : 24h
+  • ddl-auto : update
+end note
+
+note bottom of PostgresDB
+  <b>Données persistées</b>
+  via Docker Volume
+  (agriecoste_data)
+end note
+
+legend bottom right
+  |= Protocole |= Utilisation |
+  | HTTP/REST | Frontend ↔ Backend (JSON) |
+  | JDBC | Backend → PostgreSQL |
+  | HTTPS | Frontend → Tuiles cartes |
+  | JWT Bearer | Authentification stateless |
+endlegend
+
+footer <i>Rivulis Cost Optimizer — Diagramme de Déploiement — %date("yyyy-MM-dd")</i>
+@enduml

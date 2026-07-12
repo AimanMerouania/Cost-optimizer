@@ -1,0 +1,33 @@
+# Environment secrets — never commit
+.env
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build outputs
+frontend/dist/
+backend/target/
+
+# IDE
+.vscode/settings.json
+*.iml
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+backend_*.txt
+build_*.txt
+
+# LaTeX temp files
+*.aux
+*.lof
+*.log
+*.lot
+*.out
+*.toc
+*.tex~

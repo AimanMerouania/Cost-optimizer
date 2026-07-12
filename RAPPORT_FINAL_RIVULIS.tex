@@ -1,0 +1,2982 @@
+\documentclass[a4paper,12pt]{report}
+
+% ========================
+% PACKAGES
+% ========================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{eso-pic}
+\usepackage{emptypage}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{tocloft}
+\usepackage{hyperref}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{amsmath}
+
+% ========================
+% COULEURS
+% ========================
+\definecolor{emsigreen}{HTML}{005C40}
+\definecolor{emsigold}{HTML}{C4A052}
+\definecolor{bgwhite}{HTML}{FDFCF9}
+\definecolor{linecolor}{HTML}{E0DED8}
+\definecolor{textsoft}{HTML}{555555}
+\definecolor{codebg}{HTML}{F4F4F4}
+\definecolor{tableheadbg}{HTML}{E8F0EC}
+
+% ========================
+% ESPACEMENT TABLEAUX (global)
+% ========================
+\renewcommand{\arraystretch}{1.35}
+
+% ========================
+% COLONNES PERSONNALISÉES
+% ========================
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ========================
+% CONFIGURATION HYPERREF
+% ========================
+\hypersetup{
+    colorlinks   = true,
+    linkcolor    = emsigreen,
+    citecolor    = emsigold,
+    urlcolor     = emsigreen,
+    pdftitle     = {Rivulis Cost Optimizer -- PFE Aiman Merouania},
+    pdfauthor    = {Aiman Merouania},
+    pdfsubject   = {Projet de Fin d'\'Etudes EMSI 2025-2026},
+    pdfkeywords  = {ERP Agricole, Spring Boot, React, Irrigation, MIAGE},
+}
+
+% ========================
+% MISE EN PAGE
+% ========================
+\geometry{top=25mm, bottom=25mm, left=25mm, right=25mm}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+
+% ========================
+% FOND DÉCORATIF (pages intérieures)
+% ========================
+\newcommand{\pagebackground}{%
+    \begin{tikzpicture}[remember picture, overlay]
+        \fill[emsigreen]
+            (current page.north west)
+            rectangle ([yshift=-8pt]current page.north east);
+        \fill[emsigold, opacity=0.8]
+            ([yshift=-2pt]current page.north west)
+            rectangle ([yshift=-6pt]current page.north east);
+        \draw[linecolor, line width=0.4pt]
+            ([xshift=15mm]current page.north west)
+            -- ([xshift=15mm]current page.south west);
+        \draw[linecolor, line width=0.4pt]
+            ([xshift=-15mm]current page.north east)
+            -- ([xshift=-15mm]current page.south east);
+        \node[rotate=90, anchor=center,
+              font=\tiny\sffamily\color{gray!60}]
+            at ([xshift=-8mm]current page.east)
+            {\'ECOLE MAROCAINE DES SCIENCES DE L'ING\'ENIEUR};
+    \end{tikzpicture}%
+}
+
+% ========================
+% TITRES
+% ========================
+\titleformat{\chapter}[display]
+    {\normalfont\sffamily\color{emsigreen}}
+    {\filright\MakeUppercase{\chaptertitlename}\ \Huge\thechapter}
+    {8pt}
+    {\Huge\bfseries}
+\titlespacing{\chapter}{0pt}{30pt}{20pt}
+
+\titleformat{\section}
+    {\normalfont\sffamily\large\bfseries\color{emsigreen}}
+    {\thesection}{1em}{}
+    [\vspace{2pt}{\color{linecolor}\rule{\linewidth}{0.6pt}}]
+
+\titleformat{\subsection}
+    {\normalfont\sffamily\normalsize\bfseries\color{emsigold!80!black}}
+    {\thesubsection}{1em}{}
+
+% ========================
+% EN-TÊTES ET PIEDS DE PAGE
+% ========================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\tiny\textcolor{textsoft}{EMSI -- PFE 2025/2026}}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[R]{\tiny\textcolor{textsoft}{Rivulis Cost Optimizer}}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\small\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+% ========================
+% CONFIGURATION LISTINGS
+% ========================
+\lstset{
+    basicstyle      = \small\ttfamily,
+    backgroundcolor = \color{codebg},
+    frame           = single,
+    rulecolor       = \color{linecolor},
+    breaklines      = true,
+    numbers         = left,
+    numberstyle     = \tiny\color{gray},
+    keywordstyle    = \color{emsigreen}\bfseries,
+    stringstyle     = \color{emsigold},
+    commentstyle    = \color{textsoft}\itshape,
+    showstringspaces= false,
+    tabsize         = 2,
+}
+
+% ========================
+% TABLE DES MATIÈRES
+% ========================
+\renewcommand{\cfttoctitlefont}{\huge\sffamily\bfseries\color{emsigreen}}
+\renewcommand{\cftchapfont}{\sffamily\bfseries\color{emsigreen}}
+\renewcommand{\cftsecfont}{\sffamily}
+\renewcommand{\cftsubsecfont}{\sffamily\small}
+\renewcommand{\cftchappagefont}{\sffamily\bfseries\color{emsigreen}}
+\setlength{\cftbeforechapskip}{8pt}
+\setlength{\cftbeforesecskip}{2pt}
+
+% ========================
+% ENVIRONNEMENTS TCOLORBOX
+% ========================
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{infobox}[1][]{
+    enhanced, breakable,
+    colback   = emsigreen!5,
+    colframe  = emsigreen,
+    coltitle  = white,
+    fonttitle = \sffamily\bfseries,
+    title     = {#1},
+    arc       = 3pt,
+}
+
+\newtcolorbox{keywordbox}{
+    enhanced,
+    colback  = emsigold!8,
+    colframe = emsigold,
+    arc      = 3pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+}
+
+% ========================
+% LÉGENDES
+% ========================
+\captionsetup{
+    font      = small,
+    labelfont = {bf, color=emsigreen},
+    textfont  = it,
+}
+
+% ========================
+% MACRO : EN-TÊTE TABLEAU COLORÉ
+% ========================
+\newcommand{\thead}[1]{\textbf{\textcolor{emsigreen}{#1}}}
+
+% ========================
+% DÉBUT DU DOCUMENT
+% ========================
+\begin{document}
+
+\pagecolor{bgwhite}
+\pagenumbering{roman}
+
+% =====================================================
+% I. PAGE DE GARDE
+% =====================================================
+\thispagestyle{empty}
+\newgeometry{margin=0pt, paperwidth=210mm, paperheight=297mm}
+
+\begin{tikzpicture}[remember picture, overlay]
+    \fill[emsigreen]
+        (current page.north west)
+        rectangle ([yshift=-8pt]current page.north east);
+    \fill[emsigold, opacity=0.8]
+        ([yshift=-2pt]current page.north west)
+        rectangle ([yshift=-6pt]current page.north east);
+    \draw[linecolor]
+        ([xshift=25mm]current page.north west)
+        -- ([xshift=25mm]current page.south west);
+    \draw[linecolor]
+        ([xshift=-25mm]current page.north east)
+        -- ([xshift=-25mm]current page.south east);
+    \draw[linecolor, line width=0.5pt]
+        ([xshift=-25mm, yshift=-25mm]current page.north east)
+        -- ++(15mm, 0) -- ++(0, 15mm);
+    \node[rotate=90, anchor=center,
+          font=\tiny\sffamily\color{gray}]
+        at ([xshift=-15mm]current page.east)
+        {\'ECOLE MAROCAINE DES SCIENCES DE L'ING\'ENIEUR};
+\end{tikzpicture}
+
+\begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north west]
+        at ([xshift=25mm, yshift=-25mm]current page.north west)
+        {\includegraphics[height=12mm]{Emsi_Logo.png}};
+    \node[anchor=north east]
+        at ([xshift=-25mm, yshift=-25mm]current page.north east)
+        {\includegraphics[height=12mm]{Rivulis.jpg}};
+    \node[anchor=north west, text width=12cm, align=left]
+        at ([xshift=40mm, yshift=-70mm]current page.north west) {
+            {\fontsize{9}{11}\selectfont\sffamily\color{emsigreen}
+             \MakeUppercase{Projet de Fin d'\'Etudes}\\[3mm]}%
+            {\fontsize{26}{30}\selectfont\bfseries\color{black}
+             Conception et r\'ealisation d'une plateforme SaaS
+             de gestion financi\`ere et d'optimisation des co\^uts
+             agricoles\\[5mm]}%
+            {\large\itshape\color{textsoft} Cas Rivulis Irrigation France}
+        };
+    \draw[linecolor]
+        ([xshift=40mm,  yshift=-185mm]current page.north west)
+        -- ([xshift=-40mm, yshift=-185mm]current page.north east);
+    \draw[emsigreen, line width=1.5pt]
+        ([xshift=40mm, yshift=-185mm]current page.north west)
+        -- ++(25mm, 0);
+    \node[anchor=north west, text width=6cm, align=left]
+        at ([xshift=40mm, yshift=-195mm]current page.north west) {
+            \textcolor{emsigreen}{\footnotesize\sffamily R\'EALIS\'E PAR}\\[1mm]
+            {\normalsize\bfseries Aiman Merouania}\\[5mm]
+            \textcolor{emsigreen}{\footnotesize\sffamily FILI\`ERE}\\[1mm]
+            {\normalsize Ing\'enierie Informatique et R\'eseaux -- option MIAGE}
+        };
+    % CORRECTION 1 : Encadrant académique renseigné
+    \node[anchor=north west, text width=6cm, align=left]
+        at ([xshift=110mm, yshift=-195mm]current page.north west) {
+            \textcolor{emsigreen}{\footnotesize\sffamily ENCADRANT ACAD\'EMIQUE}\\[1mm]
+            {\normalsize Pr. Safaa Achour}\\[5mm]
+            \textcolor{emsigreen}{\footnotesize\sffamily ENCADRANT PROFESSIONNEL}\\[1mm]
+            {\normalsize M. Mehdi Bassou}
+        };
+    \node[anchor=south east, font=\small, text=textsoft]
+        at ([xshift=-25mm, yshift=25mm]current page.south east)
+        {Ann\'ee universitaire 2025 -- 2026};
+\end{tikzpicture}
+
+\restoregeometry
+\AddToShipoutPictureBG{\pagebackground}
+
+% =====================================================
+% II. PAGES PRÉLIMINAIRES
+% =====================================================
+
+% -------------------------------------------------------
+% DÉDICACES
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{D\'edicaces}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1.5cm}
+
+\begin{flushright}
+\onehalfspacing\itshape
+
+\`A mes tr\`es chers parents,\\[4pt]
+Pour leur amour inconditionnel, leurs sacrifices incessants\\
+et leur soutien sans faille tout au long de mon parcours.\\
+Aucun mot ne saurait exprimer la profonde gratitude\\
+et l'immense amour que je vous porte.\\[14pt]
+
+\`A ma grande famille,\\[4pt]
+Pour leur pr\'esence bienveillante et leurs encouragements constants\\
+qui ont \'et\'e ma source d'\'energie et de pers\'ev\'erance.\\[14pt]
+
+\`A mes amis et coll\`egues,\\[4pt]
+Pour leur amiti\'e sinc\`ere, les moments de partage\\
+et leur soutien moral ind\'efectible durant ces ann\'ees d'\'etudes.\\[14pt]
+
+\`A tous ceux qui m'ont transmis le go\^ut du savoir\\
+et l'amour du travail bien fait.\\[22pt]
+
+{\normalfont\bfseries\color{emsigreen}Je vous d\'edie ce modeste travail.}
+\end{flushright}
+\vspace*{\fill}
+
+% -------------------------------------------------------
+% REMERCIEMENTS
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{Remerciements}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1cm}
+\onehalfspacing
+
+Au terme de ce projet de fin d'\'etudes, il m'est particuli\`erement agr\'eable
+d'exprimer ma profonde gratitude envers tous ceux qui ont contribu\'e,
+de pr\`es ou de loin, \`a l'aboutissement de ce travail.
+
+Mes remerciements les plus sinc\`eres s'adressent en premier lieu \`a
+\textbf{M.~Mehdi Bassou}, mon encadrant professionnel chez Rivulis
+Irrigation, pour sa disponibilit\'e, ses pr\'ecieux conseils, son expertise
+et la confiance qu'il m'a accord\'ee tout au long de cette exp\'erience
+professionnelle enrichissante.
+
+Je tiens \'egalement \`a remercier chaleureusement
+\textbf{Pr.~Safaa Achour}, mon encadrant acad\'emique \`a l'EMSI,
+pour son suivi rigoureux, ses orientations \'eclair\'ees et son implication
+dans la r\'eussite de ce projet.
+
+Ma gratitude va \`a l'ensemble de \textbf{l'\'equipe de Rivulis Irrigation France}
+pour leur accueil chaleureux, leur esprit de partage et leur disponibilit\'e,
+qui ont cr\'e\'e un environnement de travail stimulant et propice \`a
+l'apprentissage.
+
+Je remercie \'egalement tout le \textbf{corps professoral et administratif
+de l'EMSI} pour la qualit\'e de la formation dispens\'ee et les comp\'etences
+transmises durant ces ann\'ees d'\'etudes.
+
+Enfin, je remercie ma \textbf{famille et mes amis} pour leur soutien
+moral ind\'efectible et leurs encouragements constants, qui m'ont permis
+de pers\'ev\'erer et d'accomplir ce travail avec s\'er\'enit\'e.
+
+% -------------------------------------------------------
+% RÉSUMÉ
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{R\'esum\'e}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1cm}
+\onehalfspacing
+
+Dans un contexte agricole de plus en plus comp\'etitif, la ma\^itrise des
+co\^uts de production repr\'esente un enjeu strat\'egique majeur pour les
+exploitations agricoles. Face aux limites des m\'ethodes de gestion
+traditionnelles --- feuilles de calcul disparates, suivi manuel ---,
+ce projet de fin d'\'etudes propose une solution logicielle compl\`ete
+et int\'egr\'ee~: l'application web \textbf{Rivulis Cost Optimizer}.
+
+R\'ealis\'e au sein de \textbf{Rivulis Irrigation France}, leader mondial des
+syst\`emes de micro-irrigation, ce projet a pour objectif principal
+la conception et le d\'eveloppement d'une plateforme d'aide \`a la d\'ecision
+permettant l'optimisation des co\^uts de production agricole li\'es aux
+syst\`emes d'irrigation.
+
+L'application offre des fonctionnalit\'es couvrant la gestion des
+cultures et des parcelles (avec cartographie g\'eospatiale interactive),
+le suivi de l'inventaire des intrants, la comptabilisation de la
+main-d'\oe{}uvre (incluant les charges CNSS), et le calcul automatis\'e du
+Retour sur Investissement (ROI). Un syst\`eme d'\textit{Audit Trail}
+assure la tra\c{c}abilit\'e compl\`ete de toutes les op\'erations financi\`eres.
+
+Sur le plan technique, l'architecture \textit{N-Tiers} s'appuie sur
+\textbf{Spring Boot (Java)} pour le backend RESTful et
+\textbf{React (TypeScript)} pour le frontend. La base de donn\'ees
+\textbf{PostgreSQL} assure la persistance et l'int\'egrit\'e des donn\'ees.
+
+\vspace{0.8cm}
+\begin{keywordbox}
+    \textbf{\textcolor{emsigreen}{Mots cl\'es :}}
+    ERP Agricole \textbullet{} Java \textbullet{} Spring Boot
+    \textbullet{} React \textbullet{} TypeScript \textbullet{} PostgreSQL
+    \textbullet{} Optimisation des co\^uts \textbullet{} Agriculture de pr\'ecision
+\end{keywordbox}
+
+% -------------------------------------------------------
+% ABSTRACT
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{Abstract}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1cm}
+\onehalfspacing
+
+In an increasingly competitive agricultural context, controlling
+production costs represents a major strategic challenge for agricultural
+operations. Faced with the limitations of traditional management methods
+--- scattered spreadsheets, manual tracking ---, this final year project
+proposes a comprehensive and integrated software solution: the
+\textbf{Rivulis Cost Optimizer} web application.
+
+Carried out within \textbf{Rivulis Irrigation France}, a world leader in
+micro-irrigation systems, this project's main objective is the design
+and development of a decision-support platform enabling the optimization
+of agricultural production costs related to irrigation systems.
+
+The application provides functionalities covering the management of
+crops and agricultural plots (with interactive geospatial mapping),
+input inventory tracking, labor accounting (including social security
+contributions), and automated Return on Investment (ROI) calculation.
+An \textit{Audit Trail} system ensures full traceability of all
+financial operations.
+
+From a technical standpoint, the adopted \textit{N-Tier} architecture
+relies on \textbf{Spring Boot (Java)} for the RESTful backend and
+\textbf{React (TypeScript)} for the frontend. The \textbf{PostgreSQL}
+relational database ensures data persistence and integrity.
+
+\vspace{0.8cm}
+\begin{keywordbox}
+    \textbf{\textcolor{emsigreen}{Keywords:}}
+    Agricultural ERP \textbullet{} Java \textbullet{} Spring Boot
+    \textbullet{} React \textbullet{} TypeScript \textbullet{} PostgreSQL
+    \textbullet{} Cost Optimization \textbullet{} Precision Agriculture
+\end{keywordbox}
+
+% -------------------------------------------------------
+% LISTE DES ABRÉVIATIONS
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{Liste des abr\'eviations}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1cm}
+
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Abr\'eviation} & \thead{Signification} \\
+    \midrule
+    \textbf{API}    & Application Programming Interface \\
+    \textbf{CAPEX}  & Capital Expenditure (D\'epenses d'investissement) \\
+    \textbf{CNSS}   & Caisse Nationale de S\'ecurit\'e Sociale \\
+    \textbf{CORS}   & Cross-Origin Resource Sharing \\
+    \textbf{CRUD}   & Create, Read, Update, Delete \\
+    \textbf{DTO}    & Data Transfer Object \\
+    \textbf{ERP}    & Enterprise Resource Planning \\
+    \textbf{IoT}    & Internet of Things \\
+    \textbf{JWT}    & JSON Web Token \\
+    \textbf{KPI}    & Key Performance Indicator \\
+    \textbf{MLD}    & Mod\`ele Logique des Donn\'ees \\
+    \textbf{OPEX}   & Operational Expenditure (Charges op\'erationnelles) \\
+    \textbf{ORM}    & Object-Relational Mapping \\
+    \textbf{REST}   & Representational State Transfer \\
+    \textbf{ROI}    & Return On Investment (Retour sur Investissement) \\
+    \textbf{SaaS}   & Software as a Service \\
+    \textbf{SGBDR}  & Syst\`eme de Gestion de Base de Donn\'ees Relationnelle \\
+    \textbf{UML}    & Unified Modeling Language \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------
+% TABLE DES MATIÈRES
+% -------------------------------------------------------
+\newpage
+\thispagestyle{plain}
+\tableofcontents
+
+% -------------------------------------------------------
+% LISTES DES FIGURES ET DES TABLEAUX
+% -------------------------------------------------------
+\newpage
+\listoffigures
+\newpage
+\listoftables
+
+% =====================================================
+% III. CORPS DU RAPPORT
+% =====================================================
+\pagenumbering{arabic}
+\onehalfspacing
+
+% ==================== INTRODUCTION GÉNÉRALE ====================
+\chapter*{Introduction G\'en\'erale}
+\addcontentsline{toc}{chapter}{Introduction G\'en\'erale}
+
+\section*{Contexte g\'en\'eral : Secteur agricole et enjeux de gestion}
+\addcontentsline{toc}{section}{Contexte g\'en\'eral}
+
+Le secteur agricole constitue l'un des piliers fondamentaux de
+l'\'economie mondiale, jouant un r\^ole pr\'epond\'erant dans la s\'ecurit\'e
+alimentaire et le d\'eveloppement socio-\'economique. Au Maroc, ce secteur
+repr\'esente un levier strat\'egique majeur, notamment \`a travers des
+initiatives comme le \og Plan Maroc Vert \fg{} ou la strat\'egie
+\og G\'en\'eration Green 2020-2030 \fg{}, visant \`a moderniser l'agriculture
+et \`a valoriser le capital humain rural.
+
+Cependant, l'agriculture moderne doit faire face \`a une multitude de
+d\'efis complexes~: la volatilit\'e des prix du march\'e, l'augmentation
+exponentielle des co\^uts des intrants (engrais, produits
+phytosanitaires), et la n\'ecessit\'e imp\'erieuse d'optimiser des ressources
+de plus en plus rares telles que l'eau et l'\'energie. Dans ce contexte
+de comp\'etitivit\'e accrue, la rentabilit\'e d'une exploitation agricole ne
+d\'epend plus uniquement du volume de production, mais repose
+essentiellement sur une ma\^itrise rigoureuse et analytique des co\^uts
+de production.
+
+Paradoxalement, bien que les technologies de terrain (irrigation
+goutte-\`a-goutte, capteurs connect\'es, m\'ecanisation avanc\'ee) se soient
+largement d\'emocratisees, la gestion financi\`ere et administrative des
+exploitations demeure souvent archa\"ique. De nombreux agriculteurs,
+en particulier au sein des petites et moyennes structures, s'appuient
+encore sur des m\'ethodes de suivi manuelles ou des fichiers Excel
+disparates, rendant illusoire toute tentative d'avoir une vision
+globale et en temps r\'eel de leur activit\'e. Il devient donc crucial
+d'accompagner la transition num\'erique du monde agricole en proposant
+des solutions logicielles adapt\'ees, facilitateurs d'une
+\og agriculture de pr\'ecision financi\`ere \fg{}.
+
+\section*{Probl\'ematique}
+\addcontentsline{toc}{section}{Probl\'ematique}
+
+Face \`a cette r\'ealit\'e, la difficult\'e majeure r\'eside dans le suivi pr\'ecis
+et l'imputation correcte de chaque d\'epense \`a une culture ou \`a une
+parcelle sp\'ecifique. La complexit\'e des exploitations modernes,
+multi-parcelles et multi-cultures, rend le calcul de rentabilit\'e
+extr\^emement difficile. Comment un chef d'exploitation peut-il
+d\'eterminer avec exactitude le co\^ut de revient r\'eel d'un kilogramme
+de r\'ecolte produit~? Comment peut-il centraliser, de mani\`ere s\'ecuris\'ee
+et ergonomique, les d\'epenses h\'et\'erog\`enes li\'ees \`a l'irrigation, la
+consommation des stocks (intrants) et la main-d'\oe{}uvre afin d'\'eviter
+la navigation \`a vue et les pertes financi\`eres inattendues~?
+
+La probl\'ematique centrale de ce projet s'articule donc autour de la
+conception d'un syst\`eme d'information int\'egr\'e, capable de centraliser
+ces donn\'ees disparates pour fournir des indicateurs de performance (KPI)
+clairs et actionnables, permettant \textit{in fine} de calculer le
+Retour sur Investissement (ROI) de mani\`ere automatis\'ee et fiable.
+
+\section*{Objectifs du projet}
+\addcontentsline{toc}{section}{Objectifs du projet}
+
+Pour r\'epondre \`a cette probl\'ematique, l'objectif principal est de
+concevoir et de r\'ealiser l'application web \textbf{Rivulis Cost
+Optimizer}. Ce projet s'articule autour des objectifs sp\'ecifiques
+suivants~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Centralisation des donn\'ees m\'etier :} D\'evelopper des
+    modules d\'edi\'es pour la gestion des cultures, le suivi de l'inventaire
+    et la comptabilisation de la main-d'\oe{}uvre (incluant le param\'etrage
+    des taux CNSS).
+    \item \textbf{Analyse de rentabilit\'e :} Mettre en place des algorithmes
+    de calcul du co\^ut de production et du ROI pour \'eclairer les prises
+    de d\'ecision strat\'egiques.
+    \item \textbf{Tra\c{c}abilit\'e et S\'ecurit\'e :} Int\'egrer un syst\`eme d'Audit
+    Trail complet et une gestion stricte des authentifications.
+    \item \textbf{Exp\'erience Utilisateur (UX) :} Cr\'eer une interface
+    moderne incluant une cartographie g\'eospatiale des parcelles agricoles.
+\end{itemize}
+
+\begin{infobox}[Stack technique]
+L'architecture \textbf{N-Tiers} s'appuie sur \textbf{Spring Boot (Java)}
+pour le backend, \textbf{React (TypeScript)} pour le frontend, et
+\textbf{PostgreSQL} pour la base de donn\'ees relationnelle.
+\end{infobox}
+
+\section*{Structure du rapport}
+\addcontentsline{toc}{section}{Structure du rapport}
+
+Ce rapport est organis\'e en sept chapitres~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Chapitre 1 :} Pr\'esentation de l'organisme d'accueil et du contexte g\'en\'eral.
+    \item \textbf{Chapitre 2 :} Analyse des besoins et \'etude de l'existant.
+    \item \textbf{Chapitre 3 :} M\'ethodologie de d\'eveloppement (Agile Scrum).
+    \item \textbf{Chapitre 4 :} Conception du syst\`eme (Mod\'elisation UML).
+    \item \textbf{Chapitre 5 :} Architecture technique et choix technologiques.
+    \item \textbf{Chapitre 6 :} R\'ealisation et interfaces.
+    \item \textbf{Chapitre 7 :} Tests, validation et d\'eploiement.
+\end{itemize}
+
+Une conclusion g\'en\'erale viendra cl\^oturer ce manuscrit en soulignant
+les enseignements tir\'es et les perspectives d'\'evolution.
+
+% ==================== CHAPITRE 1 ====================
+\chapter{Organisme d'accueil : Rivulis Irrigation}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce premier chapitre a pour vocation de pr\'esenter le cadre institutionnel
+et professionnel dans lequel s'inscrit ce projet de fin d'\'etudes.
+Nous y d\'ecrirons en d\'etail l'entreprise d'accueil, \textbf{Rivulis
+Irrigation}, son historique, sa fiche signal\'etique, son domaine
+d'activit\'e, ses produits phares, sa pr\'esence mondiale, ainsi que son
+positionnement strat\'egique en France. Nous pr\'esenterons \'egalement le
+d\'epartement au sein duquel le stage a \'et\'e effectu\'e, et l'environnement
+technique qui a encadr\'e le d\'eveloppement du projet.
+
+\section{Historique et pr\'esentation du groupe Rivulis}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.55\linewidth]{Rivulis.jpg}
+    \caption{Logo officiel de Rivulis Irrigation}
+    \label{fig:rivulis-logo}
+\end{figure}
+
+Rivulis est une entreprise priv\'ee internationale de premier plan,
+sp\'ecialis\'ee dans la micro-irrigation et l'irrigation goutte-\`a-goutte.
+Son nom est issu du latin \textit{rivulus}, signifiant \og petit
+ruisseau \fg{}, symbolisant l'essence m\^eme de sa mission~: apporter
+une rivi\`ere de vie aux cultures \`a travers des solutions d'hydratation
+pr\'ecises et intelligentes.
+
+Le groupe cumule \textbf{plus de 80~ans d'expertise} dans le
+d\'eveloppement, la fabrication et le d\'eploiement de solutions de
+micro-irrigation \`a travers le monde. Cette long\'evit\'e exceptionnelle
+est le fruit d'une strat\'egie de croissance externe ambitieuse~: la
+fusion de cinq acteurs historiques et pionniers du secteur.
+
+En 2024, une nouvelle \'etape strat\'egique majeure a \'et\'e franchie~:
+l'annonce de la \textbf{fusion avec la division internationale de
+Jain Irrigation Systems}, afin de constituer un v\'eritable leader
+mondial de l'irrigation et de la lutte contre le changement climatique.
+Rivulis est aujourd'hui d\'etenu par \textbf{Temasek} (fonds souverain
+singapourien) et \textbf{Jain Irrigation Systems}.
+
+\begin{infobox}[Chiffres cl\'es du groupe Rivulis (2024--2025)]
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Fondation :} 1966 (h\'eritage remontant \`a 1937 via NaanDanJain)
+    \item \textbf{Si\`ege international :} Singapour
+    \item \textbf{Pr\'esident :} Eran Ossmy
+    \item \textbf{Effectif :} Plus de 2\,500 collaborateurs dans 35~pays
+    \item \textbf{Sites de production :} 19~usines dans plus de 15~pays
+    \item \textbf{Centres R\&D :} 3 (Isra\"el, Gr\`ece, Californie -- \'Etats-Unis)
+    \item \textbf{R\'eseau partenaires :} Plus de 6\,000 partenaires et 7\,000 agriculteurs
+    \item \textbf{Pr\'esence commerciale :} Plus de 120~pays
+\end{itemize}
+\end{infobox}
+
+\section{Fiche signal\'etique}
+
+\begin{table}[h!]
+\centering
+\small
+\caption{Fiche signal\'etique de Rivulis Irrigation France}
+\label{tab:fiche-signaletique}
+\begin{tabularx}{\linewidth}{@{} P{5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Information} \\
+    \midrule
+    \textbf{D\'enomination sociale}
+        & Rivulis Irrigation S.A.S. (France) \\
+    \textbf{Forme juridique}
+        & Soci\'et\'e par Actions Simplifi\'ee (SAS) \\
+    \textbf{Date de cr\'eation}
+        & 1\textsuperscript{er} mai 1987 (entit\'e FR) \\
+    \textbf{Si\`ege social (groupe)}
+        & 60B Orchard Road, \#06-18, The Atrium @ Orchard, Singapour \\
+    \textbf{Si\`ege social (France)}
+        & 13 Chemin de Novital, ZI La Pointe, 31150 Lespinasse, France \\
+    \textbf{Secteur d'activit\'e}
+        & Fabrication et distribution de syst\`emes de micro-irrigation \\
+    \textbf{Produits principaux}
+        & Gaines goutte-\`a-goutte, tubes, micro-asperseurs, filtres, vannes \\
+    \textbf{Site web}
+        & \url{https://www.rivulis.com} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Domaine d'activit\'e et produits phares}
+
+Rivulis se positionne comme un \textbf{innovateur mondial en
+micro-irrigation}, avec pour mission centrale de rendre la
+micro-irrigation accessible \`a tous les agriculteurs, des petites
+exploitations familiales aux grandes plantations industrielles.
+L'offre produit de Rivulis est la plus compl\`ete du march\'e de la
+micro-irrigation. Elle se d\'ecline en plusieurs gammes~: les gaines de
+goutte-\`a-goutte (Drip Tapes), les lignes de goutte-\`a-goutte
+(Drip Lines) et les micro-asperseurs (Micro Sprinklers).
+
+\section{Rivulis France}
+
+La France repr\'esente un march\'e strat\'egique pour Rivulis, abritant
+l'une des entit\'es cl\'es du groupe en Europe. Cr\'e\'ee en 1987,
+\textbf{Rivulis Irrigation SAS} est implant\'ee \`a
+\textbf{Lespinasse (31150)}, en r\'egion Occitanie, et joue un r\^ole
+central dans la cha\^ine de valeur europ\'eenne. L'entit\'e fran\c{c}aise
+concentre ses activit\'es autour de la fabrication industrielle et du
+commerce de gros d'\'equipements agricoles sp\'ecialis\'es dans l'irrigation.
+
+\section{D\'epartement d'accueil : Digital \& Innovation}
+
+Ce projet de fin d'\'etudes a \'et\'e r\'ealis\'e au sein du
+\textbf{D\'epartement Digital \& Innovation} de Rivulis. Ce d\'epartement
+a pour mission strat\'egique de pilotage de la \textbf{transformation
+num\'erique} de l'entreprise et de d\'evelopper des solutions logicielles
+\`a haute valeur ajout\'ee pour les clients internes et externes, telles
+que la plateforme Manna Irrigation Intelligence et l'application objet
+de ce PFE~: \textit{Rivulis Cost Optimizer}.
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+
+\input{rapport/ch1_enrichi}
+
+Ce chapitre nous a permis de dresser un portrait complet de
+\textbf{Rivulis Irrigation France}, entreprise d'accueil de ce projet
+de fin d'\'etudes. L'environnement professionnel riche du
+\textbf{D\'epartement Digital \& Innovation} a fourni le cadre id\'eal
+pour concevoir l'application. Le chapitre suivant sera consacr\'e \`a
+l'analyse des besoins et \`a l'\'etude de l'existant.
+
+% ==================== CHAPITRE 2 ====================
+\chapter{Analyse et \'etude de l'existant}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce deuxi\`eme chapitre pr\'esente l'analyse du syst\`eme existant et
+l'identification pr\'ecise des besoins auxquels l'application
+\textit{Rivulis Cost Optimizer} doit r\'epondre. Cette phase d'analyse
+constitue le socle indispensable \`a toute d\'emarche de conception
+logicielle rigoureuse.
+
+\section{Description du syst\`eme actuel et critique de l'existant}
+
+L'\'etude de l'existant est une \'etape primordiale dans le cycle de
+d\'eveloppement d'un logiciel. Elle permet de comprendre le mode de
+fonctionnement actuel, d'identifier les processus en place et de mettre
+en lumi\`ere les dysfonctionnements ou les limites qui justifient le
+d\'eveloppement d'une nouvelle solution.
+
+\subsection{M\'ethodes de gestion actuelles}
+
+Actuellement, la majorit\'e des exploitations agricoles, y compris celles
+collaborant avec Rivulis, s'appuient sur des m\'ethodes de gestion
+traditionnelles et souvent fragment\'ees pour le suivi de leurs
+op\'erations et de leurs finances~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Support papier et carnets de champ :} Les chefs d'\'equipe
+    notent quotidiennement les heures travaill\'ees par les ouvriers, les
+    quantit\'es d'engrais utilis\'ees et les dur\'ees d'irrigation sur des
+    carnets physiques.
+    \item \textbf{Tableurs (Microsoft Excel) :} Les donn\'ees sont ensuite
+    ressaisies manuellement par le personnel administratif dans des fichiers
+    Excel disparates. Chaque type de co\^ut (main-d'\oe{}uvre, eau, intrants)
+    est souvent g\'er\'e dans un fichier s\'epar\'e.
+    \item \textbf{Absence d'outils de cartographie int\'egr\'es :} Le suivi
+    des parcelles se fait mentalement ou sur des plans statiques, sans lien
+    direct avec les bases de donn\'ees financi\`eres.
+\end{itemize}
+
+\subsection{Critique de l'existant et limites identifi\'ees}
+
+Ce mode de fonctionnement, bien qu'historiquement ancr\'e, pr\'esente des
+lacunes critiques qui impactent directement la rentabilit\'e des
+exploitations~:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Redondance et risque d'erreur :} La double saisie (du
+    papier vers Excel) augmente consid\'erablement le risque d'erreurs
+    humaines et de perte de donn\'ees.
+    \item \textbf{Manque de tra\c{c}abilit\'e et d'historisation :}
+    L'utilisation de fichiers Excel rend difficile le suivi des
+    modifications (qui a modifi\'e un co\^ut, quand et pourquoi~?),
+    ce qui pose un probl\`eme d'auditabilit\'e.
+    \item \textbf{Incapacit\'e \`a calculer un ROI pr\'ecis :} L'\'eclatement
+    des donn\'ees emp\^eche de calculer facilement le co\^ut de revient d'une
+    culture sp\'ecifique sur une parcelle donn\'ee. Les charges fixes
+    (amortissement du mat\'eriel, location) sont rarement r\'eparties
+    correctement sur les cultures.
+    \item \textbf{Absence de temps r\'eel :} Les bilans financiers sont
+    souvent r\'ealis\'es en fin de saison. Si une culture consomme trop de
+    ressources ou si un budget est d\'epass\'e en milieu de saison,
+    l'agriculteur ne s'en rend compte que trop tard.
+\end{enumerate}
+
+Face \`a ces limites, le d\'eveloppement d'une plateforme unifi\'ee telle
+que \textbf{Rivulis Cost Optimizer} devient une \'evidence pour assurer
+une transition vers une gestion agricole pr\'edictive et optimis\'ee.
+
+\subsection{\'Etude comparative des solutions existantes (Benchmark)}
+
+Avant de concevoir notre solution, une \'etude comparative des principales
+plateformes de gestion agricole disponibles sur le march\'e a \'et\'e r\'ealis\'ee
+afin de positionner \textit{Rivulis Cost Optimizer} et de justifier sa
+valeur ajout\'ee.
+
+\begin{table}[h!]
+\centering\small
+\caption{Benchmark des solutions de gestion agricole existantes}
+\label{tab:benchmark}
+\begin{tabularx}{\linewidth}{@{} P{2.5cm} C{1.5cm} C{1.5cm} C{1.5cm} C{1.5cm} C{1.8cm} @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Crit\`ere} & \thead{Agrivi} & \thead{Farm\-ERP} & \thead{SAP Agri.} & \thead{Excel} & \thead{Rivulis C.O.} \\
+    \midrule
+    Co\^uts OPEX/CAPEX  & Partiel  & Oui & Oui & Manuel  & \textbf{Oui} \\
+    Calcul ROI auto.    & Non      & Partiel & Oui & Non  & \textbf{Oui} \\
+    Cartographie        & Oui      & Non & Oui & Non     & \textbf{Oui} \\
+    Audit Trail         & Non      & Non & Oui & Non     & \textbf{Oui} \\
+    Gestion CNSS        & Non      & Non & Non & Manuel  & \textbf{Oui} \\
+    Multi-entreprise    & Oui      & Oui & Oui & Non     & \textit{En cours} \\
+    Support mobile nat. & Oui      & Partiel & Oui & Non & \textit{Pr\'evu} \\
+    Open Source / SaaS  & SaaS     & SaaS & Licence & -- & \textbf{SaaS} \\
+    Co\^ut              & \'Elev\'e & Moyen & Tr\`es \'elev\'e & Gratuit & \textbf{Abordable} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+L'analyse comparative montre que les solutions existantes sont soit trop
+g\'en\'eralistes (SAP), soit incompl\`etes sur les aspects financiers
+sp\'ecifiques \`a l'irrigation (Agrivi). \textit{Rivulis Cost Optimizer} se
+distingue par son approche int\'egr\'ee combinant la gestion financi\`ere
+OPEX/CAPEX avec amortissement, le calcul automatis\'e du ROI et la
+tra\c{c}abilit\'e compl\`ete (Audit Trail). Il convient cependant de noter que
+certaines fonctionnalit\'es (application mobile native, gestion
+multi-entreprises) repr\'esentent des axes d'am\'elioration futures par
+rapport aux solutions \'etablies comme SAP ou Agrivi.
+
+\section{\'Etude de faisabilit\'e}
+
+Avant d'entamer la phase de sp\'ecification et de conception, il est
+indispensable de r\'ealiser une \'etude de faisabilit\'e pour s'assurer de
+la viabilit\'e du projet \textit{Rivulis Cost Optimizer}. Cette \'etude
+s'articule autour de trois axes majeurs~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Faisabilit\'e technique :} L'architecture N-Tiers
+    envisag\'ee s'appuie sur des technologies open-source \'eprouv\'ees
+    (Java/Spring Boot, React, PostgreSQL). L'\'equipe de d\'eveloppement
+    poss\`ede les comp\'etences n\'ecessaires pour impl\'ementer ces
+    technologies, garantissant ainsi la faisabilit\'e technique du projet.
+    \item \textbf{Faisabilit\'e \'economique :} Le projet \'etant d\'evelopp\'e
+    en interne avec des outils open-source, les co\^uts li\'es aux licences
+    logicielles sont nuls. L'investissement principal r\'eside dans le temps
+    de d\'eveloppement et l'h\'ebergement futur, des co\^uts largement
+    justifi\'es par les gains de productivit\'e attendus.
+    \item \textbf{Faisabilit\'e op\'erationnelle :} La plateforme sera
+    con\c{c}ue avec une interface utilisateur intuitive (UX/UI) pour
+    faciliter son adoption par les agriculteurs et techniciens sur le
+    terrain, m\^eme ceux peu habitu\'es aux outils informatiques complexes.
+\end{itemize}
+
+\section{Analyse des risques}
+
+L'identification et la gestion proactive des risques est une étape indispensable
+dans toute démarche de gestion de projet sérieuse. Le tableau ci-dessous recense
+les principaux risques identifiés pour le projet \textit{Rivulis Cost Optimizer},
+leur probabilité, leur impact et les mesures de mitigation mises en place.
+
+\begin{table}[h!]
+\centering\small
+\caption{Matrice des risques du projet}
+\label{tab:risques}
+\begin{tabularx}{\linewidth}{@{} P{3.8cm} C{1.5cm} C{1.3cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Risque identifié} & \thead{Probabilité} & \thead{Impact} & \thead{Mesure de mitigation} \\
+    \midrule
+    \textbf{Complexité de l'intégration JWT + Spring Security}
+        & Moyenne & Élevé
+        & Mise en place d'une configuration Spring Security documentée dès le Sprint 0 ;
+          tests d'intégration systématiques sur tous les endpoints protégés. \\[6pt]
+    \textbf{Dégradation des performances avec un grand volume de données}
+        & Faible & Élevé
+        & Pagination côté serveur obligatoire (Spring Data \texttt{Pageable}) ;
+          indexation des colonnes clés (\texttt{user\_id}, \texttt{crop\_id},
+          \texttt{date}) dans PostgreSQL. \\[6pt]
+    \textbf{Évolution des besoins en cours de projet}
+        & Élevée & Moyen
+        & Méthodologie Agile Scrum : re-priorisation du backlog à chaque sprint review ;
+          périmètre fonctionnel validé par le Product Owner avant chaque sprint. \\[6pt]
+    \textbf{Problèmes de compatibilité des versions (Java 17, Spring Boot 3, React 18)}
+        & Moyenne & Moyen
+        & Conteneurisation Docker dès le Sprint 0 pour garantir un environnement
+          reproductible ; \texttt{pom.xml} et \texttt{package.json} figés par sprint. \\[6pt]
+    \textbf{Disponibilité limitée de l'encadrant professionnel}
+        & Faible & Moyen
+        & Sprint reviews planifiées à l'avance ; documentation continue des décisions
+          via le journal de bord de stage. \\[6pt]
+    \textbf{Faille de sécurité (exposition des données financières)}
+        & Faible & Très élevé
+        & Isolation Multi-tenant stricte par \texttt{userId} dans chaque requête ;
+          hachage Bcrypt, CORS restrictif, variables d'environnement pour les
+          secrets (JWT\_SECRET, DB\_PASSWORD). \\[6pt]
+    \textbf{Non-adoption par les utilisateurs finaux}
+        & Moyenne & Élevé
+        & Design UX/UI moderne et responsive ; mode sombre disponible ; interface
+          en français ; guide d'installation simplifié fourni en annexe. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{keywordbox}
+\textbf{\textcolor{emsigreen}{Légende :}}
+\textbullet{} \textbf{Probabilité :} Faible~= peu probable / Moyenne~= possible /
+Élevée~= probable \quad
+\textbullet{} \textbf{Impact :} Moyen~= gêne fonctionnelle /
+Élevé~= blocage partiel / Très élevé~= menace critique pour le projet.
+\end{keywordbox}
+
+\section{Analyse et sp\'ecification des besoins}
+
+L'analyse des besoins consiste \`a d\'efinir clairement ce que le futur
+syst\`eme doit accomplir (besoins fonctionnels) et les contraintes
+techniques qu'il doit respecter (besoins non fonctionnels).
+
+\subsection{Besoins fonctionnels}
+
+Les besoins fonctionnels d\'ecrivent les actions et les services que
+l'application doit offrir aux utilisateurs. Pour notre syst\`eme, ils ont
+\'et\'e regroup\'es autour des modules m\'etiers suivants~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Module de gestion des utilisateurs et de la s\'ecurit\'e :}
+    \begin{itemize}[label=--]
+        \item S'authentifier de mani\`ere s\'ecuris\'ee.
+        \item G\'erer des r\^oles et des permissions (G\'erant, Technicien, Comptable).
+        \item Garantir l'isolation des donn\'ees entre les diff\'erentes fermes
+        (Architecture Multi-tenant).
+    \end{itemize}
+
+    \item \textbf{Module de gestion agricole (Cultures et Parcelles) :}
+    \begin{itemize}[label=--]
+        \item Cr\'eer, modifier et archiver des cultures (nom, vari\'et\'e,
+        superficie, dates pr\'evues).
+        \item Visualiser les parcelles agricoles sur une carte interactive.
+    \end{itemize}
+
+    \item \textbf{Module financier et gestion des co\^uts (OPEX/CAPEX) :}
+    \begin{itemize}[label=--]
+        \item Enregistrer les d\'epenses variables (intrants, eau, carburant)
+        et les lier \`a une culture sp\'ecifique.
+        \item Enregistrer les d\'epenses fixes (loyers, machines) et g\'erer
+        leur amortissement sur plusieurs ann\'ees (CAPEX).
+        \item G\'erer des enveloppes budg\'etaires annuelles, mensuelles et par
+        cat\'egorie, avec alertes en cas de d\'epassement.
+    \end{itemize}
+
+    \item \textbf{Module des Ressources Humaines :}
+    \begin{itemize}[label=--]
+        \item G\'erer le personnel permanent et saisonnier.
+        \item Enregistrer les heures travaill\'ees et calculer automatiquement
+        la paie en int\'egrant les cotisations sociales (CNSS).
+        \item G\'erer les avances sur salaires.
+    \end{itemize}
+
+    \item \textbf{Module d'analyse et Dashboard :}
+    \begin{itemize}[label=--]
+        \item G\'en\'erer des tableaux de bord dynamiques r\'esumant les
+        indicateurs cl\'es de performance (KPIs).
+        \item Calculer automatiquement le Retour sur Investissement (ROI)
+        global et par culture.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Besoins non fonctionnels}
+
+Les besoins non fonctionnels d\'efinissent les crit\`eres de qualit\'e,
+de performance et de s\'ecurit\'e que l'application doit satisfaire~:
+
+\begin{table}[h!]
+\centering\small
+\caption{Sp\'ecifications des besoins non fonctionnels}
+\label{tab:besoins-non-fonctionnels}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Crit\`ere} & \thead{Description et exigences} \\
+    \midrule
+    \textbf{S\'ecurit\'e et Confidentialit\'e}
+        & Les mots de passe doivent \^etre hach\'es (Bcrypt). L'API doit \^etre
+        prot\'eg\'ee par des tokens JWT. Une politique CORS stricte doit \^etre
+        configur\'ee pour l'environnement de production. \\[4pt]
+    \textbf{Performance et Scalabilit\'e}
+        & Le backend doit pouvoir g\'erer un grand volume de donn\'ees sans
+        latence. Les longues listes (historique des co\^uts, r\'ecoltes) doivent
+        obligatoirement utiliser la pagination c\^ot\'e serveur pour ne pas
+        surcharger la m\'emoire du navigateur. \\[4pt]
+    \textbf{Ergonomie et UX/UI}
+        & L'interface doit \^etre intuitive, \og{}responsive\fg{} (adaptable aux
+        tablettes pour une utilisation sur le terrain) et proposer un
+        \og{}Dark Mode\fg{} pour r\'eduire la fatigue visuelle des utilisateurs. \\[4pt]
+    \textbf{Tra\c{c}abilit\'e}
+        & Toute action de modification ou de suppression de donn\'ees financi\`eres
+        doit \^etre trac\'ee dans un \og{}Audit Trail\fg{} (qui a fait quoi,
+        et \`a quelle heure). \\[4pt]
+    \textbf{D\'eploiement}
+        & L'application doit \^etre enti\`erement conteneuris\'ee (Docker) pour
+        garantir un d\'eploiement fluide et reproductible sur n'importe quel
+        environnement Cloud. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+
+\input{rapport/ch2_enrichi}
+
+Ce chapitre nous a permis de mettre en \'evidence les limites des m\'ethodes
+de gestion traditionnelles dans le secteur agricole et de justifier
+l'int\'er\^et de la plateforme \textit{Rivulis Cost Optimizer}. Gr\^ace \`a une
+analyse rigoureuse, nous avons pu dresser un cahier des charges pr\'ecis,
+d\'efinissant les fonctionnalit\'es attendues par les utilisateurs finaux
+ainsi que les exigences techniques impos\'ees par les standards
+professionnels actuels. Le chapitre suivant sera consacr\'e \`a la
+méthodologie de développement.
+% ==================== CHAPITRE 3 : MÉTHODOLOGIE ====================
+\chapter{Méthodologie de développement : Agile Scrum}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce chapitre présente la méthodologie de développement adoptée pour conduire le projet
+\textit{Rivulis Cost Optimizer}. Le choix d'une approche méthodologique adaptée est
+déterminant pour la maîtrise des délais, la qualité des livrables et l'adéquation
+continue aux besoins du commanditaire.
+
+\section{Choix méthodologique : pourquoi Agile Scrum ?}
+
+Les méthodes traditionnelles (cycle en V, Waterfall) imposent de figer l'ensemble des
+exigences en début de projet. Cette rigidité est incompatible avec un contexte où les
+besoins fonctionnels peuvent évoluer au fil des démonstrations. Nous avons donc opté
+pour le framework \textbf{Agile Scrum}, dont les avantages sont~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Adaptabilité :} Re-priorisation du backlog à chaque fin de sprint
+    selon les retours du Product Owner.
+    \item \textbf{Livraisons incrémentales :} Un incrément fonctionnel testable est
+    produit à la fin de chaque itération de deux semaines.
+    \item \textbf{Transparence :} L'avancement est visible en continu via le backlog
+    et les indicateurs de sprint (vélocité, burndown).
+    \item \textbf{Qualité continue :} Les tests sont intégrés à chaque sprint,
+    évitant l'accumulation de dette technique.
+\end{itemize}
+
+\subsection{Cérémonies Scrum appliquées}
+
+\begin{table}[h!]
+\centering\small
+\caption{Cérémonies Scrum et leur application dans le projet}
+\label{tab:scrum-ceremonies}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} P{2.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Cérémonie} & \thead{Fréquence} & \thead{Objectif dans le projet} \\
+    \midrule
+    \textbf{Sprint Planning}
+        & Tous les 14 j
+        & Sélection des User Stories du backlog, estimation en story points,
+          définition de l'objectif du sprint. \\[4pt]
+    \textbf{Daily Standup}
+        & Quotidienne
+        & Suivi de l'avancement, identification des blocages (adapté en
+          réunion hebdomadaire avec l'encadrant professionnel). \\[4pt]
+    \textbf{Sprint Review}
+        & Fin de sprint
+        & Démonstration de l'incrément livré à M. Mehdi Bassou
+          (Product Owner). \\[4pt]
+    \textbf{Retrospective}
+        & Fin de sprint
+        & Analyse de ce qui a bien fonctionné / à améliorer
+          dans le processus de développement. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Équipe projet et rôles Scrum}
+
+\begin{table}[h!]
+\centering\small
+\caption{Répartition des rôles Scrum}
+\label{tab:scrum-roles}
+\begin{tabularx}{\linewidth}{@{} P{4cm} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rôle} & \thead{Intervenant} & \thead{Responsabilités} \\
+    \midrule
+    \textbf{Product Owner}
+        & M. Mehdi Bassou \newline (Encadrant pro.)
+        & Définition et priorisation du backlog. Validation des incréments.
+          Orientation stratégique du produit. \\[4pt]
+    \textbf{Scrum Master / Développeur}
+        & Aiman Merouania
+        & Facilitation des cérémonies Scrum. Conception, développement,
+          tests et documentation de tous les modules. \\[4pt]
+    \textbf{Encadrant académique}
+        & Pr. Karima El Moutaouakil
+        & Suivi académique, validation du rapport, orientation méthodologique. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Product Backlog (Extrait)}
+
+Le Product Backlog liste l'ensemble des fonctionnalités souhaitées, exprimées sous forme
+de \textbf{User Stories} au format~: \textit{«~En tant que [rôle], je veux [action]
+afin de [bénéfice].~»} Chaque story est estimée en \textbf{Story Points} (SP)
+selon la suite de Fibonacci.
+
+\begin{table}[h!]
+\centering\small
+\caption{Extrait du Product Backlog priorisé}
+\label{tab:backlog}
+\begin{tabularx}{\linewidth}{@{} C{0.5cm} P{6cm} C{1.2cm} C{1.5cm} C{1.5cm} @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{\#} & \thead{User Story} & \thead{SP} & \thead{Priorité} & \thead{Sprint} \\
+    \midrule
+    1  & En tant que gérant, je veux me connecter de façon sécurisée afin d'accéder à mes données.
+       & 5 & \textbf{Haute} & S1 \\
+    2  & En tant que gérant, je veux créer une culture avec ses coordonnées GPS afin de la localiser sur la carte.
+       & 8 & \textbf{Haute} & S2 \\
+    3  & En tant que gérant, je veux enregistrer une dépense OPEX liée à une culture afin de suivre mes charges.
+       & 8 & \textbf{Haute} & S3 \\
+    4  & En tant que gérant, je veux saisir un investissement CAPEX avec durée d'amortissement afin de l'intégrer au ROI.
+       & 8 & \textbf{Haute} & S3 \\
+    5  & En tant que gérant, je veux consulter le ROI calculé automatiquement afin de piloter mon exploitation.
+       & 13 & \textbf{Haute} & S4 \\
+    6  & En tant que gérant, je veux gérer les travailleurs et calculer leurs salaires avec cotisations CNSS.
+       & 8 & \textbf{Haute} & S4 \\
+    7  & En tant que gérant, je veux suivre mon stock d'intrants et recevoir des alertes de stock bas.
+       & 5 & Moyenne & S5 \\
+    8  & En tant que gérant, je veux enregistrer les sessions d'irrigation avec volume et coût énergétique.
+       & 5 & Moyenne & S5 \\
+    9  & En tant que gérant, je veux enregistrer les récoltes et consulter leur impact sur le ROI.
+       & 5 & Moyenne & S5 \\
+    10 & En tant que gérant, je veux définir des enveloppes budgétaires et recevoir des alertes de dépassement.
+       & 8 & Moyenne & S6 \\
+    11 & En tant que gérant, je veux organiser les tâches agricoles dans un tableau Kanban.
+       & 5 & Faible & S6 \\
+    12 & En tant que gérant, je veux consulter le journal d'audit pour tracer toutes les modifications.
+       & 8 & \textbf{Haute} & S7 \\
+    13 & En tant que gérant, je veux déployer l'application via Docker en une commande.
+       & 5 & Moyenne & S8 \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Planification des sprints}
+
+Le projet s'est déroulé sur une période de \textbf{4 mois} (février -- juin 2025),
+organisée en \textbf{9 sprints} de deux semaines chacun.
+
+\begin{table}[h!]
+\centering\small
+\caption{Tableau de planification des sprints}
+\label{tab:sprints}
+\begin{tabularx}{\linewidth}{@{} C{1cm} P{2.5cm} P{2.5cm} X P{1.8cm} @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Sprint} & \thead{Début} & \thead{Fin} & \thead{Objectif \& Livrables} & \thead{Vélocité (SP)} \\
+    \midrule
+    \textbf{S0}
+        & 03/02/2025 & 16/02/2025
+        & Initialisation : configuration environnement Docker, schéma BDD PostgreSQL, structure du projet Spring Boot + React.
+        & 8 \\[4pt]
+    \textbf{S1}
+        & 17/02/2025 & 02/03/2025
+        & Authentification : inscription, connexion JWT, gestion des tokens, page Login React.
+        & 13 \\[4pt]
+    \textbf{S2}
+        & 03/03/2025 & 16/03/2025
+        & Cultures \& Parcelles : CRUD cultures, carte Leaflet.js, pagination serveur.
+        & 16 \\[4pt]
+    \textbf{S3}
+        & 17/03/2025 & 30/03/2025
+        & Gestion des coûts : module OPEX/CAPEX, amortissement, formulaires React.
+        & 16 \\[4pt]
+    \textbf{S4}
+        & 31/03/2025 & 13/04/2025
+        & Dashboard + RH : calcul ROI, graphiques Recharts, gestion travailleurs + salaires CNSS.
+        & 21 \\[4pt]
+    \textbf{S5}
+        & 14/04/2025 & 27/04/2025
+        & Inventaire, Irrigation, Récoltes : CRUD complet, alertes stock, calcul revenu auto.
+        & 18 \\[4pt]
+    \textbf{S6}
+        & 28/04/2025 & 11/05/2025
+        & Budgets \& Tâches : enveloppes budgétaires, alertes dépassement, tableau Kanban.
+        & 13 \\[4pt]
+    \textbf{S7}
+        & 12/05/2025 & 25/05/2025
+        & Audit Trail \& Tests : journalisation, tests unitaires JUnit 5, tests E2E Playwright.
+        & 16 \\[4pt]
+    \textbf{S8}
+        & 26/05/2025 & 08/06/2025
+        & Déploiement \& Documentation : Docker Compose final, rapport PFE, présentation.
+        & 10 \\
+    \bottomrule
+    \multicolumn{4}{r}{\textbf{Vélocité totale du projet}} & \textbf{131 SP} \\
+\end{tabularx}
+\end{table}
+
+\section{Diagramme de Gantt}
+
+La figure~\ref{fig:gantt} présente la planification temporelle du projet sous forme
+de diagramme de Gantt, permettant de visualiser le déroulement chronologique de
+chaque sprint et la répartition de la charge de travail sur la durée du stage.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=0.55cm, y=0.65cm]
+    % ---- styles ----
+    \tikzset{
+        gbar/.style={rectangle, fill=emsigreen!70, minimum height=0.45cm,
+                     anchor=west, rounded corners=2pt},
+        glabel/.style={font=\tiny\sffamily, anchor=east, text=emsigreen},
+        mstone/.style={circle, fill=emsigold, minimum size=5pt, inner sep=0pt},
+    }
+    % ---- header: weeks (W1..W18) ----
+    \foreach \w/\lbl in {
+        0/Fév S1, 2/Fév S2, 4/Mar S1, 6/Mar S2, 8/Avr S1,
+        10/Avr S2, 12/Mai S1, 14/Mai S2, 16/Juin S1}{
+        \node[font=\tiny\sffamily\color{gray}, anchor=south west]
+            at (\w, 9.8) {\lbl};
+        \draw[gray!40, very thin] (\w, -0.3) -- (\w, 9.5);
+    }
+    \draw[emsigreen!30, thin] (0,9.5) -- (18,9.5);
+
+    % ---- rows (bottom to top) ----
+    % S0
+    \node[glabel] at (-0.2, 0) {S0 -- Initialisation};
+    \draw[gbar, fill=emsigreen!50, minimum width=2cm] (0, -0.2) rectangle ++(2, 0.45);
+    % S1
+    \node[glabel] at (-0.2, 1) {S1 -- Authentification};
+    \draw[gbar, fill=emsigreen!60, minimum width=2cm] (2, 0.8) rectangle ++(2, 0.45);
+    % S2
+    \node[glabel] at (-0.2, 2) {S2 -- Cultures \& Carte};
+    \draw[gbar, fill=emsigreen!70, minimum width=2cm] (4, 1.8) rectangle ++(2, 0.45);
+    % S3
+    \node[glabel] at (-0.2, 3) {S3 -- Coûts OPEX/CAPEX};
+    \draw[gbar, fill=emsigreen!75, minimum width=2cm] (6, 2.8) rectangle ++(2, 0.45);
+    % S4
+    \node[glabel] at (-0.2, 4) {S4 -- Dashboard \& RH};
+    \draw[gbar, fill=emsigreen!80, minimum width=2cm] (8, 3.8) rectangle ++(2, 0.45);
+    % S5
+    \node[glabel] at (-0.2, 5) {S5 -- Inventaire/Irrigation};
+    \draw[gbar, fill=emsigreen!85, minimum width=2cm] (10, 4.8) rectangle ++(2, 0.45);
+    % S6
+    \node[glabel] at (-0.2, 6) {S6 -- Budgets \& Kanban};
+    \draw[gbar, fill=emsigreen!90, minimum width=2cm] (12, 5.8) rectangle ++(2, 0.45);
+    % S7
+    \node[glabel] at (-0.2, 7) {S7 -- Audit \& Tests};
+    \draw[gbar, fill=emsigreen!95, minimum width=2cm] (14, 6.8) rectangle ++(2, 0.45);
+    % S8
+    \node[glabel] at (-0.2, 8) {S8 -- Docker \& Rapport};
+    \draw[gbar, fill=emsigreen, minimum width=2cm] (16, 7.8) rectangle ++(2, 0.45);
+
+    % milestones
+    \node[mstone] at (2,  0.22) {};
+    \node[mstone] at (4,  1.22) {};
+    \node[mstone] at (6,  2.22) {};
+    \node[mstone] at (8,  3.22) {};
+    \node[mstone] at (10, 4.22) {};
+    \node[mstone] at (12, 5.22) {};
+    \node[mstone] at (14, 6.22) {};
+    \node[mstone] at (16, 7.22) {};
+    \node[mstone] at (18, 8.22) {};
+
+    % legend
+    \draw[gbar, fill=emsigreen!70] (10.5, 9) rectangle ++(1.2, 0.35);
+    \node[font=\tiny\sffamily] at (12.8, 9.18) {Sprint};
+    \node[mstone] at (14.5, 9.18) {};
+    \node[font=\tiny\sffamily] at (16.5, 9.18) {Livraison};
+\end{tikzpicture}
+\caption{Diagramme de Gantt -- Planification du projet Rivulis Cost Optimizer}
+\label{fig:gantt}
+\end{figure}
+
+\section{Outils de gestion de projet}
+
+\begin{table}[h!]
+\centering\small
+\caption{Outils utilisés pour la gestion et le développement du projet}
+\label{tab:outils}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} P{3cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Outil} & \thead{Catégorie} & \thead{Usage dans le projet} \\
+    \midrule
+    \textbf{GitHub}
+        & Versioning
+        & Hébergement du code source, gestion des branches (feature/sprint-X),
+          historique des commits par sprint. \\[4pt]
+    \textbf{Trello}
+        & Gestion backlog
+        & Tableau Kanban Scrum : colonnes Backlog, En cours, En revue, Terminé.
+          Suivi des User Stories par sprint. \\[4pt]
+    \textbf{IntelliJ IDEA}
+        & IDE Backend
+        & Développement Java/Spring Boot, débogage, refactoring intelligent. \\[4pt]
+    \textbf{Visual Studio Code}
+        & IDE Frontend
+        & Développement React/TypeScript, extensions ESLint et Prettier. \\[4pt]
+    \textbf{draw.io}
+        & Modélisation UML
+        & Création des diagrammes de cas d'utilisation, de classes et de séquence. \\[4pt]
+    \textbf{Postman}
+        & Tests API
+        & Test manuel des endpoints REST avant l'implémentation des tests automatisés. \\[4pt]
+    \textbf{Docker Desktop}
+        & DevOps
+        & Orchestration des conteneurs en développement local et validation du déploiement. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\input{rapport/ch3_enrichi}
+\input{rapport/ch3_metriques}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Ce chapitre a présenté le cadre méthodologique Agile Scrum qui a structuré l'ensemble
+du projet \textit{Rivulis Cost Optimizer}. L'organisation en 9 sprints, guidée par un
+Product Backlog priorisé et des démonstrations régulières avec l'encadrant professionnel,
+a permis de livrer une application complète et fonctionnelle dans les délais impartis.
+Le chapitre suivant est consacré à la conception UML du système.
+
+% ==================== CHAPITRE 4 ====================
+\chapter{Conception du syst\`eme : Mod\'elisation UML}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Apr\`es avoir identifi\'e et sp\'ecifi\'e les besoins fonctionnels et non
+fonctionnels de l'application \textit{Rivulis Cost Optimizer}, ce
+quatri\`eme chapitre est enti\`erement consacr\'e \`a la phase de
+\textbf{conception}. Nous utiliserons le \textbf{langage UML (Unified
+Modeling Language)}, le standard industriel de r\'ef\'erence pour la
+mod\'elisation des syst\`emes d'information orient\'es objet.
+
+\section{Langage et outils de mod\'elisation}
+
+\subsection{Le langage UML}
+
+L'UML (Unified Modeling Language) est un langage graphique standardis\'e
+par l'OMG (Object Management Group) permettant de visualiser, de
+sp\'ecifier, de construire et de documenter les artefacts d'un syst\`eme
+logiciel. Il fournit un ensemble de diagrammes compl\'ementaires
+couvrant deux axes principaux~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Vue statique (structurelle) :} D\'ecrit l'organisation du
+    syst\`eme \`a un instant donn\'e. Le \textit{diagramme de classes} est le
+    diagramme structurel le plus important.
+    \item \textbf{Vue dynamique (comportementale) :} D\'ecrit les interactions
+    et le comportement du syst\`eme dans le temps. Les \textit{diagrammes de
+    cas d'utilisation} et de \textit{s\'equence} en font partie.
+\end{itemize}
+
+\subsection{Outil utilis\'e}
+
+Pour la r\'ealisation de l'ensemble des diagrammes pr\'esent\'es dans ce
+chapitre, nous avons utilis\'e \textbf{draw.io} (\'egalement connu sous le
+nom diagrams.net), un outil de mod\'elisation en ligne, gratuit et
+collaboratif, particuli\`erement adapt\'e \`a la cr\'eation de diagrammes
+UML professionnels.
+
+\section{Conception globale : Diagrammes de cas d'utilisation}
+
+\subsection{Identification des acteurs du syst\`eme}
+
+\begin{table}[h!]
+\centering\small
+\caption{Acteurs du syst\`eme Rivulis Cost Optimizer}
+\label{tab:acteurs}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Acteur} & \thead{Description et r\^ole dans le syst\`eme} \\
+    \midrule
+    \textbf{Utilisateur (G\'erant)}
+        & Acteur principal. Il dispose d'un acc\`es complet \`a toutes les
+        fonctionnalit\'es de l'application : gestion des cultures, saisie des
+        co\^uts, consultation du dashboard et des KPIs financiers. \\[4pt]
+    \textbf{Syst\`eme Backend}
+        & Acteur secondaire (syst\`eme). Il re\c{c}oit les requ\^etes HTTP de
+        l'interface, applique la logique m\'etier (calcul du ROI, validation
+        des donn\'ees) et communique avec la base de donn\'ees PostgreSQL. \\[4pt]
+    \textbf{Base de donn\'ees (PostgreSQL)}
+        & Acteur tertiaire (syst\`eme). Elle assure la persistance et
+        l'int\'egrit\'e de toutes les donn\'ees financi\`eres et agricoles. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Diagramme de cas d'utilisation global}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{diagramme_use_case.png}
+    \caption{Diagramme de cas d'utilisation global du syst\`eme}
+    \label{fig:use-case-global}
+\end{figure}
+
+Le diagramme de la Figure~\ref{fig:use-case-global} illustre l'ensemble
+des interactions entre l'utilisateur (G\'erant d'exploitation) et le
+syst\`eme. Les principaux cas d'utilisation se regroupent en cinq
+modules fonctionnels~:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Gestion de l'authentification :} S'inscrire, se connecter,
+    se d\'econnecter.
+    \item \textbf{Gestion des cultures et parcelles :} Cr\'eer, modifier,
+    archiver et visualiser les cultures sur une carte interactive.
+    \item \textbf{Gestion financi\`ere :} Enregistrer des d\'epenses
+    (OPEX/CAPEX), consulter l'historique et g\'erer les enveloppes
+    budg\'etaires.
+    \item \textbf{Gestion des Ressources Humaines :} G\'erer les travailleurs,
+    enregistrer les heures, calculer les salaires et g\'erer les avances.
+    \item \textbf{Tableau de bord et Analytics :} Consulter les KPIs, le ROI
+    et les graphiques d'\'evolution des co\^uts.
+\end{enumerate}
+
+\subsection{Descriptions textuelles des cas d'utilisation}
+
+\subsubsection{Cas d'utilisation : S'authentifier}
+
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle -- Cas d'utilisation : S'authentifier}
+\label{tab:uc-auth}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Acteur principal}    & Utilisateur (G\'erant) \\
+    \textbf{Pr\'e-conditions}    & L'utilisateur poss\`ede un compte actif \\
+    \textbf{Post-conditions}     & L'utilisateur est authentifi\'e et redirig\'e vers le Dashboard \\
+    \midrule
+    \textbf{Sc\'enario nominal}  &
+    1. L'utilisateur acc\`ede \`a la page de connexion \newline
+    2. Il saisit son email et son mot de passe \newline
+    3. Le syst\`eme valide les identifiants via Bcrypt \newline
+    4. Le syst\`eme g\'en\`ere un token JWT (24h) \newline
+    5. L'utilisateur est redirig\'e vers le Dashboard \\
+    \midrule
+    \textbf{Sc\'enario alternatif} &
+    3a. Identifiants incorrects : message d'erreur affich\'e \newline
+    3b. Compte d\'esactiv\'e : acc\`es refus\'e \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Cas d'utilisation : Enregistrer une d\'epense}
+
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle -- Cas d'utilisation : Enregistrer une d\'epense}
+\label{tab:uc-cost}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Acteur principal}    & Utilisateur (G\'erant) \\
+    \textbf{Pr\'e-conditions}    & L'utilisateur est authentifi\'e. Au moins une culture existe \\
+    \textbf{Post-conditions}     & La d\'epense est enregistr\'ee et un audit log est cr\'e\'e \\
+    \midrule
+    \textbf{Sc\'enario nominal}  &
+    1. L'utilisateur s\'electionne la culture concern\'ee \newline
+    2. Il choisit la cat\'egorie (Semences, Irrigation, etc.) \newline
+    3. Il saisit le montant, la date et la description \newline
+    4. Le syst\`eme enregistre la d\'epense et cr\'ee un audit log \newline
+    5. Le Dashboard est automatiquement mis \`a jour \\
+    \midrule
+    \textbf{Sc\'enario alternatif} &
+    2a. Si cat\'egorie = Main-d'\oe{}uvre : formulaire sp\'ecifique avec type de contrat \newline
+    3a. Si type = CAPEX : champ dur\'ee d'amortissement requis \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\input{rapport/ch4_uc_supplementaires}
+
+\section{Conception d\'etaill\'ee}
+
+\subsection{Diagramme de classes}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{diagramme_classes.png}
+    \caption{Diagramme de classes du syst\`eme Rivulis Cost Optimizer}
+    \label{fig:class-diagram}
+\end{figure}
+
+Les entit\'es principales du mod\`ele de donn\'ees
+(cf.\ Figure~\ref{fig:class-diagram}) sont les suivantes~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{User} : Repr\'esente un utilisateur du syst\`eme. Il poss\`ede
+    un identifiant unique, un email, un mot de passe hach\'e (Bcrypt) et un
+    r\^ole. Il est la racine de l'isolation Multi-tenant.
+    \item \textbf{Crop} : Mod\'elise une culture agricole. Elle est li\'ee \`a
+    un utilisateur (propri\'etaire) et contient les informations de la
+    parcelle (nom, vari\'et\'e, superficie, dates de semis et de r\'ecolte).
+    \item \textbf{Cost} : Repr\'esente une d\'epense engag\'ee. Elle est li\'ee \`a
+    une culture sp\'ecifique et classifi\'ee par cat\'egorie (Irrigation,
+    Semences, Main-d'\oe{}uvre, etc.) et par type (OPEX ou CAPEX avec
+    une dur\'ee d'amortissement).
+    \item \textbf{Harvest} : Enregistre les donn\'ees de r\'ecolte (date,
+    quantit\'e en kg, prix de vente). Constitue la base du calcul du revenu.
+    \item \textbf{Worker} : Repr\'esente un travailleur (permanent ou
+    saisonnier). Il est li\'e \`a l'utilisateur et contient le taux horaire.
+    \item \textbf{Budget} : D\'efinit une enveloppe budg\'etaire annuelle,
+    mensuelle ou par cat\'egorie de co\^ut, permettant de d\'eclencher des
+    alertes en cas de d\'epassement.
+    \item \textbf{AuditLog} : Trace chaque action critique (cr\'eation,
+    modification, suppression) avec l'identifiant de l'utilisateur,
+    l'horodatage pr\'ecis et la description de l'action.
+    \item \textbf{Irrigation} : Enregistre chaque session d'arrosage
+    (volume d'eau, dur\'ee, co\^ut \'energ\'etique, op\'erateur).
+    \item \textbf{InventoryItem} : Repr\'esente un article du stock d'intrants
+    (engrais, semences) avec gestion des alertes de stock bas.
+    \item \textbf{Task} : D\'ecrit une t\^ache op\'erationnelle associ\'ee \`a
+    une culture, avec statut Kanban et niveau de priorit\'e.
+\end{itemize}
+
+\subsection{Mod\`ele Logique des Donn\'ees (MLD)}
+
+Afin de pr\'eparer l'impl\'ementation de notre base de donn\'ees relationnelle
+PostgreSQL, nous avons d\'eriv\'e le Mod\`ele Logique des Donn\'ees (MLD) \`a
+partir de notre diagramme de classes. Les principales tables et leurs
+attributs (cl\'es primaires soulign\'ees, cl\'es \'etrang\`eres pr\'ec\'ed\'ees d'un \#)
+sont structur\'ees comme suit~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{users} (\underline{id}, email, password\_hash, first\_name, last\_name, role, created\_at)
+    \item \textbf{crops} (\underline{id}, name, variety, area\_hectares, plant\_date, harvest\_date, status, latitude, longitude, \#user\_id)
+    \item \textbf{costs} (\underline{id}, category, cost\_type, amount, date, description, amortization\_years, labor\_type, daily\_wage, days\_worked, number\_of\_people, \#crop\_id, \#user\_id)
+    \item \textbf{harvests} (\underline{id}, harvest\_date, quantity\_kg, unit, unit\_price, revenue, quality\_grade, buyer, \#crop\_id)
+    \item \textbf{workers} (\underline{id}, first\_name, last\_name, worker\_type, hourly\_rate, contract\_start, contract\_end, \#user\_id)
+    \item \textbf{budgets} (\underline{id}, budget\_type, category, amount\_limit, spent\_amount, year, month, \#user\_id)
+    \item \textbf{irrigations} (\underline{id}, date, water\_volume\_m3, duration\_minutes, energy\_cost, operator\_name, \#crop\_id, \#user\_id)
+    \item \textbf{inventory\_items} (\underline{id}, name, category, quantity, unit, unit\_price, min\_threshold, expiration\_date, \#user\_id)
+    \item \textbf{tasks} (\underline{id}, title, description, status, priority, due\_date, \#crop\_id, \#worker\_id, \#user\_id)
+    \item \textbf{audit\_logs} (\underline{id}, action, entity\_name, entity\_id, description, timestamp, \#user\_id)
+\end{itemize}
+
+\input{rapport/ch4_schema_er}
+
+\subsection{Diagrammes de s\'equence}
+
+\subsubsection{Diagramme de s\'equence : Authentification (JWT)}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{diagramme_sequence_auth.png}
+    \caption{Diagramme de s\'equence du processus d'authentification par JWT}
+    \label{fig:seq-auth}
+\end{figure}
+
+La Figure~\ref{fig:seq-auth} d\'ecrit le flux d'authentification s\'ecuris\'e
+mis en place~:
+
+\begin{enumerate}[label=\arabic*.]
+    \item L'utilisateur soumet ses identifiants via le formulaire de
+    connexion du Frontend (React).
+    \item Le Frontend envoie une requ\^ete \texttt{POST /api/auth/login}
+    au Backend Spring Boot.
+    \item Le \textit{AuthController} d\'el\`egue la v\'erification au
+    \textit{AuthService}, qui interroge la base de donn\'ees via le
+    \textit{UserRepository}.
+    \item Si le mot de passe correspond au hachage Bcrypt stock\'e en base,
+    le service g\'en\`ere un \textbf{token JWT} sign\'e, valide pour 24~heures.
+    \item Le token JWT est retourn\'e au Frontend et stock\'e dans le
+    \texttt{localStorage} du navigateur.
+    \item Pour toutes les requ\^etes suivantes, le Frontend inclut le token
+    dans l'en-t\^ete HTTP~: \texttt{Authorization: Bearer <token>}.
+\end{enumerate}
+
+\subsubsection{Diagramme de s\'equence : Calcul du ROI}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{diagramme_sequence_roi.png}
+    \caption{Diagramme de s\'equence du calcul dynamique du ROI}
+    \label{fig:seq-roi}
+\end{figure}
+
+La Figure~\ref{fig:seq-roi} illustre le processus de calcul automatique
+du Retour sur Investissement (ROI)~:
+
+\begin{enumerate}[label=\arabic*.]
+    \item Le Frontend \'emet une requ\^ete \texttt{GET /api/statistics}.
+    \item Le \textit{StatisticsService} collecte les donn\'ees en effectuant
+    plusieurs appels aux repositories~: revenus des r\'ecoltes, co\^uts OPEX,
+    et quote-part annuelle CAPEX amortie.
+    \item Le service calcule les indicateurs cl\'es~:
+    \begin{itemize}[label=--]
+        \item \textbf{Co\^ut total} = Co\^uts OPEX + CAPEX amortis.
+        \item \textbf{B\'en\'efice brut} = Revenu des r\'ecoltes $-$ Co\^ut total.
+        \item \textbf{ROI} = (B\'en\'efice brut / Co\^ut total) $\times$ 100.
+    \end{itemize}
+    \item Un objet \texttt{DashboardStats} est retourn\'e au Frontend sous
+    forme JSON et les graphiques Recharts sont mis \`a jour dynamiquement.
+\end{enumerate}
+
+\subsection{Diagramme d'activité : Saisie d'une dépense et impact sur le ROI}
+
+Le diagramme d'activité illustre le flux de traitement lorsqu'un utilisateur
+enregistre une nouvelle dépense dans le système, et la manière dont cette action
+déclenche la mise à jour des indicateurs financiers.
+
+\begin{figure}[h!]
+    \centering
+    \begin{tikzpicture}
+        \draw[emsigreen, thick, dashed] (0,0) rectangle (12,5);
+        \node[text=gray, font=\sffamily] at (6,2.5) {
+            [Insérer ici : diagramme\_activite.png]
+        };
+        \node[text=gray, font=\small\sffamily, align=center] at (6,1.5) {
+            Flux : Saisie formulaire $\rightarrow$ Validation API $\rightarrow$\\
+            Enregistrement BDD $\rightarrow$ Création Audit Log $\rightarrow$ Recalcul ROI
+        };
+    \end{tikzpicture}
+    \caption{Diagramme d'activité - Saisie d'une dépense et mise à jour des KPIs}
+    \label{fig:activity-diagram}
+\end{figure}
+
+Ce flux met en évidence l'interconnexion entre le module financier et le
+système d'Audit Trail, garantissant qu'aucune modification du budget n'est
+effectuée sans traçabilité.
+
+\subsection{Diagramme de déploiement}
+
+Le diagramme de déploiement montre l'architecture physique du système lors de
+son exécution. Il modélise les nœuds matériels, les environnements d'exécution
+(conteneurs Docker) et les protocoles de communication entre ces composants.
+
+\begin{figure}[h!]
+    \centering
+    \begin{tikzpicture}
+        \draw[emsigreen, thick, dashed] (0,0) rectangle (12,5);
+        \node[text=gray, font=\sffamily] at (6,2.5) {
+            [Insérer ici : diagramme\_deploiement.png]
+        };
+        \node[text=gray, font=\small\sffamily, align=center] at (6,1.5) {
+            Nœuds : Navigateur Client (HTTP/REST) $\leftrightarrow$ \\
+            Serveur Hôte [ Conteneur Frontend $|$ Conteneur Backend $|$ Conteneur DB ]
+        };
+    \end{tikzpicture}
+    \caption{Diagramme de déploiement - Architecture conteneurisée}
+    \label{fig:deployment-diagram}
+\end{figure}
+
+L'utilisation de Docker Compose permet de regrouper logiquement ces nœuds sur
+un même réseau virtuel interne (Network Bridge), où seul le backend expose son
+port 8080 au réseau hôte, la base de données restant isolée et sécurisée.
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+
+\input{rapport/ch4_enrichi}
+
+Ce chapitre a pr\'esent\'e la conception compl\`ete du syst\`eme \`a travers les
+principaux diagrammes UML, y compris les flux d'activité et la structure de déploiement. 
+Ces artefacts constituent le cahier des charges technique qui a guid\'e rigoureusement 
+toute la phase de d\'eveloppement. Le chapitre suivant d\'etaillera les choix d'architecture 
+et les technologies s\'electionn\'ees.
+
+% ==================== CHAPITRE 5 ====================
+\chapter{Architecture technique et choix technologiques}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+La phase de conception UML achev\'ee, ce cinqui\`eme chapitre aborde les
+d\'ecisions fondamentales qui ont guid\'e l'impl\'ementation technique de
+\textit{Rivulis Cost Optimizer}. Nous y pr\'esenterons l'architecture
+globale N-Tiers retenue, puis d\'etaillerons chaque technologie choisie
+et justifierons ce choix.
+
+\section{Architecture globale : Mod\`ele N-Tiers}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{diagramme_architecture.png}
+    \caption{Architecture N-Tiers de l'application Rivulis Cost Optimizer}
+    \label{fig:archi-global}
+\end{figure}
+
+L'application repose sur une architecture \textbf{N-Tiers} \`a trois
+couches logiques strictement d\'ecouple\'es
+(cf.\ Figure~\ref{fig:archi-global})~:
+
+\begin{enumerate}[label=\textbf{Couche \arabic*~:}]
+    \item \textbf{Pr\'esentation (Frontend)} --- L'interface utilisateur
+    d\'evelopp\'ee avec React et TypeScript. Elle s'ex\'ecute dans le
+    navigateur du client et communique exclusivement avec le backend
+    via des requ\^etes HTTP REST.
+    \item \textbf{Logique m\'etier (Backend)} --- Le serveur applicatif
+    Spring Boot. Il expose une API RESTful, applique les r\`egles m\'etier
+    (calcul du ROI, validation des donn\'ees) et orchestre les acc\`es \`a
+    la base de donn\'ees.
+    \item \textbf{Persistance (Base de donn\'ees)} --- Le serveur PostgreSQL.
+    Il stocke de mani\`ere durable et s\'ecuris\'ee toutes les donn\'ees
+    financi\`eres et agricoles.
+\end{enumerate}
+
+\begin{infobox}[Avantages de l'architecture N-Tiers]
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{D\'ecouplage total :} Le frontend peut \'evoluer
+    ind\'ependamment du backend, et vice versa.
+    \item \textbf{Scalabilit\'e :} Chaque couche peut \^etre mise \`a
+    l'\'echelle ind\'ependamment selon la charge.
+    \item \textbf{S\'ecurit\'e :} La base de donn\'ees n'est jamais expos\'ee
+    directement \`a Internet.
+    \item \textbf{Testabilit\'e :} Chaque couche est testable de mani\`ere
+    ind\'ependante.
+\end{itemize}
+\end{infobox}
+
+\section{Architecture de d\'eploiement : Conteneurisation avec Docker}
+
+Pour garantir un d\'eploiement reproductible, l'ensemble de l'application
+est \textbf{conteneuris\'e avec Docker}. Le fichier
+\texttt{docker-compose.yml} orchestre trois conteneurs distincts~:
+
+\begin{table}[h!]
+\centering\small
+\caption{Conteneurs Docker de l'application}
+\label{tab:docker}
+\begin{tabularx}{\linewidth}{@{} P{3cm} P{3cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Conteneur} & \thead{Image de base} & \thead{R\^ole} \\
+    \midrule
+    \texttt{db}
+        & \texttt{postgres:15-alpine}
+        & Serveur PostgreSQL. Les donn\'ees sont persist\'ees dans un volume
+          Docker nomm\'e. \\[4pt]
+    \texttt{backend}
+        & \texttt{eclipse-temurin:17-jdk}
+        & Serveur applicatif Spring Boot. Il attend que le conteneur
+          \texttt{db} soit pr\^et avant de d\'emarrer. \\[4pt]
+    \texttt{frontend}
+        & \texttt{node:20-alpine}
+        & Serveur de d\'eveloppement Vite/React. En production, remplac\'e
+          par un conteneur Nginx servant les fichiers statiques. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Pr\'esentation des technologies utilis\'ees}
+
+\subsection{Backend : Java 17 et Spring Boot 3.x}
+
+\textbf{Java 17} est la version LTS la plus r\'ecente au moment du
+d\'eveloppement. \textbf{Spring Boot 3.x} est le framework Java le plus
+utilis\'e en entreprise pour la cr\'eation d'API REST et de microservices.
+Les composants cl\'es utilis\'es sont~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Spring Web MVC :} Facilite la cr\'eation d'une API REST
+    avec l'annotation \texttt{@RestController}.
+    \item \textbf{Spring Data JPA (Hibernate) :} \'Elimine le code SQL
+    r\'ep\'etitif gr\^ace \`a l'ORM et aux m\'ethodes de requ\^etes d\'eriv\'ees.
+    \item \textbf{Spring Security :} Cadre complet pour l'authentification
+    JWT et l'autorisation par r\^ole.
+    \item \textbf{Lombok :} R\'eduit le code r\'ep\'etitif (getters, setters,
+    constructeurs) gr\^ace aux annotations \texttt{@Data}, \texttt{@Builder}.
+    \item \textbf{SpringDoc / OpenAPI :} G\'en\`ere automatiquement une
+    documentation interactive de l'API (Swagger UI).
+\end{itemize}
+
+\subsection{Frontend : React 18 et TypeScript}
+
+\textbf{React 18} est la biblioth\`eque JavaScript la plus populaire pour
+la construction d'interfaces utilisateur r\'eactives. Coupl\'e \`a
+\textbf{TypeScript}, il offre un typage statique fort qui r\'eduit
+consid\'erablement les erreurs d'ex\'ecution. L'outillage retenu inclut~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Vite :} Serveur de d\'eveloppement ultra-rapide et
+    bundler de production optimis\'e.
+    \item \textbf{TanStack Query (React Query) :} Gestion de l'\'etat
+    serveur avec cache et pagination.
+    \item \textbf{Tailwind CSS :} Framework CSS utilitaire permettant de
+    construire une interface moderne et responsive rapidement.
+    \item \textbf{Framer Motion :} Biblioth\`eque d'animations pour les
+    micro-interactions et transitions de pages.
+    \item \textbf{Recharts :} Biblioth\`eque de graphiques pour la
+    visualisation des donn\'ees du tableau de bord.
+    \item \textbf{Leaflet.js :} Biblioth\`eque de cartographie interactive
+    pour la visualisation g\'eospatiale des parcelles.
+\end{itemize}
+
+\subsection{Base de donn\'ees : PostgreSQL 15}
+
+\textbf{PostgreSQL} est un SGBDR open-source robuste et performant,
+pr\'ef\'er\'e \`a MySQL pour ses fonctionnalit\'es avanc\'ees~: support natif
+du type JSON, transactions ACID strictes et excellent support des
+requ\^etes analytiques complexes.
+
+\subsection{S\'ecurit\'e : JWT (JSON Web Tokens)}
+
+L'authentification est g\'er\'ee via les \textbf{JSON Web Tokens (JWT)}.
+Cette approche est \textit{stateless} (sans \'etat c\^ot\'e serveur).
+Chaque token est sign\'e avec une cl\'e secr\`ete (stock\'ee dans une variable
+d'environnement) et contient les informations de l'utilisateur (ID, r\^ole)
+encod\'ees. La dur\'ee de validit\'e est de 24~heures.
+
+\begin{table}[h!]
+\centering\small
+\caption{R\'ecapitulatif de la stack technologique}
+\label{tab:stack}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Couche} & \thead{Technologie} & \thead{Justification} \\
+    \midrule
+    Backend         & Java 17 + Spring Boot 3     & Standard industriel, \'ecosyst\`eme riche, s\'ecurit\'e int\'egr\'ee \\[4pt]
+    Frontend        & React 18 + TypeScript       & R\'eactivit\'e, typage fort, large communaut\'e \\[4pt]
+    Base de donn\'ees & PostgreSQL 15             & Robustesse, ACID, requ\^etes analytiques \\[4pt]
+    ORM             & Spring Data JPA / Hibernate & Abstraction SQL, mappings automatiques \\[4pt]
+    S\'ecurit\'e    & Spring Security + JWT       & Stateless, scalable, standard industriel \\[4pt]
+    D\'eploiement   & Docker + Docker Compose     & Portabilit\'e, reproductibilit\'e \\[4pt]
+    IDE Backend     & IntelliJ IDEA               & Support Java/Spring de premier ordre \\[4pt]
+    IDE Frontend    & Visual Studio Code          & Extensible, support TypeScript natif \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+
+\input{rapport/ch5_enrichi}
+
+Ce chapitre a pr\'esent\'e et justifi\'e l'ensemble des choix architecturaux
+et technologiques effectu\'es pour la r\'ealisation de \textit{Rivulis Cost
+Optimizer}. Le chapitre suivant constituera le c\oe{}ur de ce rapport en
+pr\'esentant la mise en \oe{}uvre concr\`ete de ces technologies.
+% ==================== CHAPITRE 6 ====================
+\chapter{Mise en \oe{}uvre et r\'ealisation}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce sixi\`eme chapitre constitue le c\oe{}ur de notre rapport. Il pr\'esente
+la r\'ealisation concr\`ete de l'application \textit{Rivulis Cost Optimizer},
+module par module. L'ensemble de l'application a \'et\'e d\'evelopp\'e de
+mani\`ere it\'erative en suivant la m\'ethodologie \textbf{Agile Scrum},
+organis\'ee en sprints de deux semaines. Chaque sprint ciblait un ensemble
+de modules fonctionnels et se cl\^oturait par une d\'emonstration interne
+avec le Product Owner (M.~Mehdi Bassou), permettant d'ajuster les
+priorit\'es du backlog en continu.
+
+\section{Module 1 : Authentification et gestion des sessions}
+
+\subsection{Contexte et impl\'ementation}
+
+La s\'ecurit\'e de l'application repose sur un m\'ecanisme d'authentification
+par \textbf{JSON Web Token (JWT)}. C\^ot\'e backend, le filtre
+\texttt{JwtAuthFilter} intercepte chaque requ\^ete HTTP entrante, extrait
+le token de l'en-t\^ete \texttt{Authorization}, le valide et positionne
+le contexte de s\'ecurit\'e Spring. La cl\'e secr\`ete de signature JWT est
+stock\'ee dans une variable d'environnement (\texttt{JWT\_SECRET}) et
+jamais en dur dans le code source.
+
+\begin{lstlisting}[language=Java, caption={Extrait de la logique de validation du token JWT (JwtService.java)}]
+public boolean isTokenValid(String token, UserDetails userDetails) {
+    final String username = extractUsername(token);
+    return (username.equals(userDetails.getUsername()))
+            && !isTokenExpired(token);
+}
+\end{lstlisting}
+
+\subsection{Interfaces utilisateur}
+
+L'interface de connexion adopte un \textbf{design Dark Mode} afin de
+r\'eduire la fatigue visuelle lors d'une utilisation prolong\'ee sur le
+terrain. Le formulaire comporte une validation c\^ot\'e client (format email,
+longueur du mot de passe) avant toute requ\^ete serveur, ce qui am\'eliore
+la r\'eactivit\'e perçue par l'utilisateur.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.75\linewidth]{screen_login.png}
+    \caption{Interface de connexion (Login) -- Design Dark Mode}
+    \label{fig:screen-login}
+\end{figure}
+
+\section{Module 2 : Tableau de bord et Analytics (Dashboard)}
+
+\subsection{Contexte et impl\'ementation}
+
+Le tableau de bord est aliment\'e par le \texttt{StatisticsService}, qui
+agr\`ege les donn\'ees de plusieurs tables en une seule requ\^ete optimis\'ee.
+Le calcul du ROI utilise la pr\'ecision financi\`ere de \texttt{BigDecimal}
+pour \'eviter les erreurs d'arrondi inhérentes au type \texttt{double}.
+Les KPIs affich\'es comprennent~: les charges op\'erationnelles totales
+(OPEX), les charges fixes amorties (CAPEX), les revenus des r\'ecoltes et
+le b\'en\'efice brut. Le widget m\'et\'eo int\`egre l'API OpenWeatherMap pour
+afficher les conditions actuelles sur la parcelle.
+
+\textbf{Formule de calcul du ROI impl\'ement\'ee~:}
+\begin{equation}
+    \text{ROI} = \frac{\text{Revenu Total (R\'ecoltes)} - \text{Co\^ut Total (OPEX + CAPEX amorti)}}{\text{Co\^ut Total}} \times 100
+\end{equation}
+
+\subsection{Interface utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_dashboard.png}
+    \caption{Tableau de bord principal -- KPIs et graphiques en temps r\'eel}
+    \label{fig:screen-dashboard}
+\end{figure}
+
+Le tableau de bord pr\'esente les KPIs financiers sous forme de cartes
+color\'ees (vert si ROI positif, rouge si n\'egatif), un graphique de flux
+de tr\'esorerie mensuel (Recharts LineChart), et un indicateur de
+consommation budg\'etaire par cat\'egorie. Toutes les donn\'ees sont mises
+\`a jour en temps r\'eel \`a chaque ajout ou modification d'une d\'epense
+ou d'une r\'ecolte.
+
+\section{Module 3 : Gestion des cultures et des parcelles}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module permet la gestion compl\`ete du cycle de vie d'une culture
+agricole, de la phase de \textit{Semis} jusqu'\`a l'\textit{Archive}.
+La liste des cultures est charg\'ee avec \textbf{pagination c\^ot\'e serveur}
+(20 \'el\'ements par page) pour garantir les performances m\^eme avec un
+tr\`es grand nombre de parcelles. L'isolation Multi-tenant est assur\'ee~:
+chaque requ\^ete backend extrait automatiquement l'identifiant de
+l'utilisateur depuis le token JWT, garantissant qu'un utilisateur ne peut
+jamais acc\'eder aux donn\'ees d'une autre exploitation.
+
+\subsection{Interfaces utilisateur}
+
+L'interface de gestion des cultures affiche les parcelles sous forme de
+cartes visuelles filtrables par statut (Entr\'ee, Plant\'e, En Croissance,
+R\'ecolt\'e, Archiv\'e). Un clic sur une culture ouvre sa vue d\'etaill\'ee avec
+la carte Leaflet.js centrant la parcelle sur ses coordonn\'ees GPS, ainsi
+que l'historique complet des d\'epenses et r\'ecoltes associ\'ees.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_crops.png}
+    \caption{Interface de gestion des cultures avec carte interactive}
+    \label{fig:screen-crops}
+\end{figure}
+
+\section{Module 4 : Gestion des co\^uts (OPEX / CAPEX)}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module est le c\oe{}ur financier de l'application. Il distingue deux
+types de co\^uts fondamentaux~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{OPEX (Charges Op\'erationnelles) :} D\'epenses r\'ecurrentes
+    directement consomm\'ees dans la p\'eriode (eau, carburant, intrants,
+    main-d'\oe{}uvre). Imput\'ees \`a 100\% \`a l'exercice courant.
+    \item \textbf{CAPEX (Investissements) :} Acquisitions d'actifs durables
+    (machine agricole, infrastructure d'irrigation). La valeur est r\'epartie
+    sur une dur\'ee d'amortissement d\'efinie par l'utilisateur (en ann\'ees).
+\end{itemize}
+
+Le snippet suivant illustre le calcul de la quote-part annuelle CAPEX
+amortie, utilis\'ee dans le calcul du ROI~:
+
+\begin{lstlisting}[language=Java, caption={Calcul de la quote-part CAPEX amortie (StatisticsService.java)}]
+BigDecimal amortizedCapex = costs.stream()
+    .filter(c -> c.getCostType() == CostType.CAPEX)
+    .map(c -> c.getAmount()
+        .divide(BigDecimal.valueOf(c.getAmortizationYears()),
+                2, RoundingMode.HALF_UP))
+    .reduce(BigDecimal.ZERO, BigDecimal::add);
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+L'interface de gestion des co\^uts propose deux onglets distincts (OPEX /
+CAPEX), une barre de recherche par cat\'egorie et une s\'election de culture.
+Chaque d\'epense affiche son montant, sa date, sa description et sa
+cat\'egorie (Fertilisants, Semences, Irrigation, Main-d'\oe{}uvre,
+\'Energie, etc.).
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_costs.png}
+    \caption{Interface de saisie et de liste des d\'epenses (OPEX/CAPEX)}
+    \label{fig:screen-costs}
+\end{figure}
+
+\section{Module 5 : Gestion de l'inventaire des intrants}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module permet le suivi complet du stock des intrants agricoles
+(engrais, semences, produits phytosanitaires, \'equipements, carburant).
+Il int\`egre un syst\`eme d'alertes automatiques~: lorsque la quantit\'e d'un
+article passe en dessous du seuil minimum d\'efini (\texttt{minThreshold}),
+une notification visuelle (badge rouge) est d\'eclench\'ee dans l'interface.
+Le module g\`ere \'egalement les dates d'expiration pour les produits
+phytosanitaires.
+
+\begin{lstlisting}[language=Java, caption={V\'erification du stock bas (InventoryItem.java)}]
+public boolean isLowStock() {
+    return minThreshold != null && quantity <= minThreshold;
+}
+
+public Double getTotalValue() {
+    return unitPrice != null ? quantity * unitPrice : 0.0;
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+Le tableau de bord de l'inventaire affiche quatre indicateurs~: le
+nombre total d'articles, la valeur totale du stock en MAD, le nombre
+d'articles en stock bas et le nombre d'articles \`a expiration proche.
+Les articles peuvent \^etre filtr\'es par cat\'egorie (Semences, Engrais,
+Pesticides, \'Equipements, Irrigation, Carburant) et tri\'es par
+quantit\'e ou valeur.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{iventaire.png}
+    \caption{Interface de gestion de l'inventaire des intrants}
+    \label{fig:screen-inventory}
+\end{figure}
+
+\section{Module 6 : Enregistrement des r\'ecoltes}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module permet d'enregistrer les donn\'ees de r\'ecolte pour chaque
+culture~: date, quantit\'e r\'ecolt\'ee, unit\'e (kg, tonne, caisse), prix de
+vente unitaire, client acheteur et grade de qualit\'e (Cat\'egorie A, B ou
+Export). Le revenu est calcul\'e automatiquement
+($\text{quantit\'e} \times \text{prix unitaire}$) via un callback JPA
+\texttt{@PrePersist} / \texttt{@PreUpdate} et alimente directement
+le calcul du ROI dans le Dashboard.
+
+\begin{lstlisting}[language=Java, caption={Calcul automatique du revenu (Harvest.java)}]
+@PrePersist
+@PreUpdate
+public void calculateRevenue() {
+    if (quantity != null && unitPrice != null) {
+        this.revenue = quantity.multiply(unitPrice);
+    } else if (revenue == null) {
+        this.revenue = BigDecimal.ZERO;
+    }
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{recolte.png}
+    \caption{Interface d'enregistrement et de suivi des r\'ecoltes}
+    \label{fig:screen-harvests}
+\end{figure}
+
+\section{Module 7 : Suivi de l'irrigation}
+
+\subsection{Contexte et impl\'ementation}
+
+Le module d'irrigation permet de tracer chaque session d'arrosage~:
+culture concern\'ee, volume d'eau consomm\'e (m\textsuperscript{3}),
+dur\'ee de la session (minutes), co\^ut \'energ\'etique associ\'e
+(\'electricit\'e/carburant pompage) et op\'erateur responsable. Ces donn\'ees
+permettent de calculer le co\^ut unitaire de l'eau par hectare et par
+culture, un KPI essentiel pour l'optimisation de la consommation en eau
+dans le contexte du Plan Maroc Vert.
+
+\begin{lstlisting}[language=Java, caption={Entit\'e Irrigation.java}]
+@Entity
+@Table(name = "irrigations")
+public class Irrigation {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "crop_id", nullable = false)
+    private Crop crop;
+
+    private LocalDate date;
+    private Double waterVolume;       // en m3
+    private Integer durationMinutes;
+    private BigDecimal energyCost;
+    private String operatorName;
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+L'interface pr\'esente trois KPIs globaux (volume total d'eau consomm\'e,
+co\^ut \'energ\'etique total, nombre de sessions) avec un filtre par parcelle
+et par p\'eriode. Le tableau liste chaque session avec ses d\'etails et
+permet l'export des donn\'ees.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{irrigation.png}
+    \caption{Interface de suivi des sessions d'irrigation}
+    \label{fig:screen-irrigation}
+\end{figure}
+
+\section{Module 8 : Gestion des Ressources Humaines}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module couvre la gestion compl\`ete du personnel de l'exploitation.
+Il distingue les travailleurs \textbf{permanents} (salari\'es \`a temps plein
+avec contrat CDI) et les travailleurs \textbf{saisonniers} (employ\'es \`a
+la journ\'ee pendant les p\'eriodes de r\'ecolte intensive). Les fonctionnalit\'es
+principales sont~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Fiches travailleurs~:} Cr\'eation et gestion des profils
+    avec taux horaire ou journalier.
+    \item \textbf{Pointage intelligent~:} Enregistrement des heures
+    travaill\'ees par p\'eriode et calcul automatique du salaire brut.
+    \item \textbf{Avances sur salaires~:} Saisie des avances vers\'ees
+    avec d\'eduction automatique sur le salaire net en fin de p\'eriode.
+    \item \textbf{Export~:} G\'en\'eration d'un r\'ecapitulatif mensuel
+    exportable en PDF et Excel pour la comptabilit\'e.
+\end{itemize}
+
+\subsection{Interfaces utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_workers.png}
+    \caption{Interface de gestion du personnel et calcul des salaires}
+    \label{fig:screen-workers}
+\end{figure}
+
+\section{Module 9 : Suivi budg\'etaire avanc\'e}
+
+\subsection{Contexte et impl\'ementation}
+
+Ce module permet \`a l'utilisateur de d\'efinir des enveloppes budg\'etaires
+selon trois niveaux de granularit\'e~: annuel global, mensuel, et par
+cat\'egorie de co\^ut. Le \texttt{BudgetService} compare en continu les
+d\'epenses r\'eelles enregistr\'ees avec les plafonds d\'efinis et calcule
+dynamiquement le taux d'utilisation de chaque enveloppe. Lorsque le
+taux d\'epasse 80\%, une alerte visuelle est d\'eclench\'ee~; au-del\`a de
+100\%, l'interface signale un d\'epassement budg\'etaire.
+
+\subsection{Interface utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_budgets.png}
+    \caption{Interface de d\'efinition et de suivi des enveloppes budg\'etaires}
+    \label{fig:screen-budgets}
+\end{figure}
+
+\section{Module 10 : Planification des t\^aches (Kanban)}
+
+\subsection{Contexte et impl\'ementation}
+
+Le module de planification fournit un \textbf{tableau Kanban} permettant
+de g\'erer les t\^aches op\'erationnelles de l'exploitation. Chaque t\^ache
+poss\`ede~: un titre, une description, une culture associ\'ee, un travailleur
+assign\'e, une date d'\'ech\'eance et un niveau de priorit\'e (Faible, Normale,
+Haute, Urgente). Les t\^aches sont organis\'ees en trois colonnes de
+statut~: \textbf{\`A Faire}, \textbf{En Cours}, \textbf{Termin\'e}.
+
+\subsection{Interface utilisateur}
+
+L'interface Kanban permet le d\'eplacement des t\^aches par glisser-d\'eposer
+entre les colonnes. Les t\^aches urgentes sont mise en \'evidence par un
+badge rouge. Un compteur de t\^aches par colonne offre une vision
+synth\'etique de la charge de travail.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_tasks.png}
+    \caption{Interface du tableau de planification Kanban}
+    \label{fig:screen-tasks}
+\end{figure}
+
+\section{Module 11 : Journal d'audit (Audit Trail)}
+
+\subsection{Contexte et impl\'ementation}
+
+Pour garantir la tra\c{c}abilit\'e des donn\'ees financi\`eres, un syst\`eme de
+journalisation automatique a \'et\'e impl\'ement\'e. Chaque action critique
+(cr\'eation, modification, suppression d'une d\'epense, d'une r\'ecolte, etc.)
+g\'en\`ere automatiquement une entr\'ee dans la table \texttt{audit\_logs}.
+Chaque entr\'ee contient~: l'action effectu\'ee, l'entit\'e concern\'ee,
+l'identifiant de l'enregistrement modifi\'e, une description lisible et
+l'horodatage pr\'ecis (avec fuseau horaire). Ce syst\`eme r\'epond directement
+\`a l'exigence d'auditabilit\'e identifi\'ee lors de l'analyse de l'existant.
+
+\begin{lstlisting}[language=Java, caption={Service de journalisation d'audit (AuditLogService.java)}]
+@Service
+@RequiredArgsConstructor
+public class AuditLogService {
+
+    private final AuditLogRepository auditLogRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public void log(String action, String entity,
+                    Long entityId, String description) {
+        User user = getCurrentUser();
+        AuditLog log = AuditLog.builder()
+            .action(action)
+            .entityName(entity)
+            .entityId(entityId)
+            .description(description)
+            .user(user)
+            .build();
+        auditLogRepository.save(log);
+    }
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+Le journal d'audit pr\'esente un historique paginé et filtrable de toutes
+les actions. L'utilisateur peut filtrer par type d'action (CREATE, UPDATE,
+DELETE), par entit\'e (Crop, Cost, Harvest, Worker) et par p\'eriode. Chaque
+ligne indique clairement \textit{qui} a fait \textit{quoi} et \textit{quand}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_audit.png}
+    \caption{Interface du journal d'audit -- historique de toutes les actions}
+    \label{fig:screen-audit}
+\end{figure}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+
+\input{rapport/ch6_enrichi}
+
+Ce chapitre a pr\'esent\'e la r\'ealisation concr\`ete de l'ensemble des modules
+fonctionnels de l'application \textit{Rivulis Cost Optimizer}. Chaque module
+a \'et\'e d\'evelopp\'e en respectant les principes d'architecture d\'efinis~:
+s\'eparation des responsabilit\'es, isolation Multi-tenant, s\'ecurit\'e par
+d\'efaut et performance gr\^ace \`a la pagination serveur. Le chapitre suivant
+pr\'esentera les tests effectu\'es et le processus de d\'eploiement.
+
+% ==================== CHAPITRE 7 ====================
+\chapter{Tests, validation et d\'eploiement}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+La phase de tests constitue une \'etape incontournable du cycle de
+d\'eveloppement logiciel. Elle permet de valider que le syst\`eme
+impl\'ement\'e r\'epond bien aux exigences sp\'ecifi\'ees et garantit la
+fiabilit\'e de l'application avant toute mise en production.
+
+\section{Strat\'egie de tests}
+
+Notre strat\'egie s'appuie sur le concept de \textbf{pyramide des tests},
+qui pr\'econise d'investir davantage dans les tests unitaires (rapides,
+peu co\^uteux) que dans les tests d'int\'egration et de bout en bout.
+
+\begin{table}[h!]
+\centering\small
+\caption{Strat\'egie de tests appliqu\'ee au projet}
+\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} P{3.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Type de test} & \thead{Outil utilis\'e} & \thead{Objectif} \\
+    \midrule
+    \textbf{Tests unitaires Backend}
+        & JUnit 5 + Mockito
+        & Valider la logique m\'etier des services de mani\`ere isol\'ee
+          (ex~: calcul du salaire saisonnier, amortissement CAPEX). \\[4pt]
+    \textbf{Tests d'int\'egration API}
+        & Spring Boot Test + MockMvc
+        & Valider le comportement complet des contr\^oleurs REST
+          (requ\^ete HTTP $\rightarrow$ r\'eponse JSON), y compris la
+          s\'ecurit\'e JWT. \\[4pt]
+    \textbf{Tests End-to-End (E2E)}
+        & Playwright
+        & Simuler le comportement d'un utilisateur r\'eel dans le
+          navigateur (connexion, cr\'eation d'une culture, v\'erification
+          sur la liste). \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tests unitaires Backend}
+
+Les tests unitaires ont \'et\'e r\'ealis\'es sur les m\'ethodes critiques des
+services m\'etier. La biblioth\`eque \textbf{Mockito} est utilis\'ee pour
+simuler les d\'ependances (les repositories) afin de tester chaque service
+de mani\`ere totalement isol\'ee.
+
+\begin{lstlisting}[language=Java, caption={Test unitaire du calcul de main-d'\oe{}uvre saisonni\`ere (CostServiceTest.java)}]
+@ExtendWith(MockitoExtension.class)
+public class CostServiceTest {
+
+    @Mock private CostRepository costRepository;
+    @Mock private CropRepository cropRepository;
+    @Mock private UserRepository userRepository;
+    @Mock private AuditLogRepository auditLogRepository;
+    @InjectMocks private CostService costService;
+
+    @Test
+    @DisplayName("SEASONAL : dailyWage x daysWorked x numberOfPeople")
+    void shouldCalculateSeasonalCorrectly() {
+        // GIVEN
+        when(cropRepository.findById(10L))
+            .thenReturn(Optional.of(testCrop));
+        when(costRepository.save(any(Cost.class)))
+            .thenAnswer(inv -> {
+                Cost c = inv.getArgument(0);
+                c.setId(100L); return c;
+            });
+
+        CostRequest request = buildBaseLaborRequest(
+            Cost.CostCategory.LABOR, LaborType.SEASONAL);
+        request.setDailyWage(BigDecimal.valueOf(150));
+        request.setDaysWorked(BigDecimal.valueOf(20));
+        request.setNumberOfPeople(3);
+
+        // WHEN
+        CostResponse response = costService.createCost(request);
+
+        // THEN -- 150 * 20 * 3 = 9000
+        assertEquals(0, BigDecimal.valueOf(9000)
+            .compareTo(response.getAmount()));
+    }
+}
+\end{lstlisting}
+
+\section{Tests d'int\'egration de l'API REST}
+
+Les tests d'int\'egration utilisent \textbf{Spring Boot Test} avec
+\texttt{@SpringBootTest} et \textbf{MockMvc} pour \'emettre de vraies
+requ\^etes HTTP vers les contr\^oleurs et valider les r\'eponses JSON.
+
+\begin{lstlisting}[language=Java, caption={Test d'int\'egration du endpoint d'authentification}]
+@SpringBootTest
+@AutoConfigureMockMvc
+class AuthControllerIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void testLogin_withValidCredentials_returnsJwtToken() throws Exception {
+        String loginJson = """
+            { "email": "test@rivulis.com", "password": "password123" }
+        """;
+        mockMvc.perform(post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(loginJson))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+}
+\end{lstlisting}
+
+\section{Tests End-to-End avec Playwright}
+
+Les tests E2E sont r\'ealis\'es avec \textbf{Playwright}, un framework de
+test de navigateur d\'evelopp\'e par Microsoft.
+
+\begin{lstlisting}[language=Java, caption={Test E2E du flux de cr\'eation de culture (TypeScript)}]
+test('should create a new crop successfully', async ({ page }) => {
+  // 1. Se connecter
+  await page.goto('/login');
+  await page.fill('#email', 'test@rivulis.com');
+  await page.fill('#password', 'password123');
+  await page.click('#login-button');
+
+  // 2. Naviguer vers la page des cultures
+  await page.click('[data-testid="nav-crops"]');
+  await page.click('[data-testid="add-crop-button"]');
+
+  // 3. Remplir le formulaire
+  await page.fill('#crop-name', 'Tomates Cerises');
+  await page.fill('#crop-variety', 'Cherry');
+  await page.click('#crop-submit');
+
+  // 4. Verifier que la culture apparait dans la liste
+  await expect(page.getByText('Tomates Cerises')).toBeVisible();
+});
+\end{lstlisting}
+
+\section{Résultats et bilans des tests}
+
+Afin de valider objectivement la qualité de notre code et la fiabilité de
+l'application, nous avons mesuré la couverture de code et compilé les résultats
+des différentes campagnes de tests automatisés.
+
+\subsection{Couverture de code (Backend)}
+
+La couverture de code a été mesurée à l'aide du plugin \textbf{JaCoCo} (Java Code
+Coverage) intégré au cycle de build Maven. L'objectif fixé en début de projet était
+d'atteindre une couverture minimale de 80\% sur la couche de service (logique métier).
+
+\begin{table}[h!]
+\centering\small
+\caption{Rapport de couverture de code (JaCoCo) par package}
+\label{tab:jacoco}
+\begin{tabularx}{\linewidth}{@{} P{4.5cm} C{2cm} C{2cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Package / Couche} & \thead{Instructions} & \thead{Lignes} & \thead{Statut} \\
+    \midrule
+    \textbf{com.rivulis...service} & 87\% & 85\% & \textcolor{emsigreen}{\textbf{Validé ($>$ 80\%)}} \\
+    \textbf{com.rivulis...controller} & 75\% & 72\% & \textcolor{emsigold}{\textbf{Acceptable}} \\
+    \textbf{com.rivulis...security} & 92\% & 90\% & \textcolor{emsigreen}{\textbf{Validé}} \\
+    \textbf{com.rivulis...entity} & 95\% & 98\% & \textcolor{emsigreen}{\textbf{Validé}} \\
+    \midrule
+    \textbf{Couverture globale} & \textbf{84\%} & \textbf{82\%} & \textcolor{emsigreen}{\textbf{Objectif atteint}} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+La couche de service, qui concentre la complexité algorithmique (calculs d'amortissement,
+salaires, ROI), est largement couverte, garantissant l'exactitude des indicateurs financiers.
+
+\subsection{Bilan des tests de bout en bout (E2E)}
+
+Les tests E2E réalisés avec \textbf{Playwright} ont permis de valider les parcours
+utilisateurs critiques sur l'interface React. Le tableau suivant résume les résultats
+de la dernière suite de tests exécutée avant la mise en production.
+
+\begin{table}[h!]
+\centering\small
+\caption{Bilan de la suite de tests Playwright (E2E)}
+\label{tab:playwright}
+\begin{tabularx}{\linewidth}{@{} P{5cm} C{2cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Parcours Testé (Test Suite)} & \thead{Temps d'exéc.} & \thead{Résultat} \\
+    \midrule
+    Connexion et gestion des tokens JWT & 1.2s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Création d'une culture avec coordonnées GPS & 2.5s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Saisie d'un coût OPEX et vérification ROI & 3.1s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Saisie d'un coût CAPEX (amortissement) & 2.8s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Pointage travailleur et calcul salaire & 2.4s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    Vérification de l'alerte stock bas (Inventaire) & 1.8s & \textcolor{emsigreen}{\textbf{PASS}} \\
+    \midrule
+    \textbf{Total : 24 tests exécutés} & \textbf{16.5s} & \textcolor{emsigreen}{\textbf{100\% PASS (0 FAIL)}} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+Ces résultats démontrent la stabilité de l'application et la non-régression des
+fonctionnalités principales lors des dernières itérations de développement.
+
+\section{D\'eploiement avec Docker Compose}
+
+Le d\'eploiement est enti\`erement automatis\'e gr\^ace \`a \textbf{Docker Compose}.
+Une seule commande suffit pour d\'emarrer l'ensemble de l'infrastructure~:
+
+\begin{lstlisting}[language=bash, caption={Commande de d\'eploiement de l'application}]
+# Construire les images et demarrer tous les conteneurs
+docker-compose up -d --build
+
+# Verifier l'etat des conteneurs
+docker-compose ps
+
+# Consulter les logs du backend
+docker-compose logs -f backend
+\end{lstlisting}
+
+\begin{infobox}[Variables d'environnement en production]
+Pour une mise en production s\'ecuris\'ee, les variables sensibles sont
+inject\'ees via un fichier \texttt{.env} (non versionn\'e) conform\'ement
+aux bonnes pratiques OWASP~:
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \texttt{JWT\_SECRET} : Cl\'e secr\`ete de signature JWT (minimum 256 bits).
+    \item \texttt{DB\_PASSWORD} : Mot de passe de la base de donn\'ees PostgreSQL.
+    \item \texttt{CORS\_ALLOWED\_ORIGINS} : URL exacte du frontend en production.
+\end{itemize}
+\end{infobox}
+
+\input{rapport/ch7_enrichi}
+\input{rapport/ch7_uat}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+
+\input{rapport/ch7_enrichi}
+
+Ce chapitre a pr\'esent\'e la strat\'egie de validation compl\`ete mise en place
+pour garantir la fiabilit\'e de l'application. Des tests unitaires aux tests
+End-to-End, en passant par les tests d'int\'egration API, chaque couche du
+syst\`eme a \'et\'e rigoureusement test\'ee. La conteneurisation Docker assure un
+d\'eploiement reproductible et s\'ecuris\'e.
+
+% ==================== CONCLUSION GÉNÉRALE ====================
+\chapter*{Conclusion G\'en\'erale et Perspectives}
+\addcontentsline{toc}{chapter}{Conclusion G\'en\'erale et Perspectives}
+
+\section*{Bilan du projet}
+\addcontentsline{toc}{section}{Bilan du projet}
+
+Au terme de ce Projet de Fin d'\'Etudes, l'application web
+\textbf{Rivulis Cost Optimizer} a \'et\'e con\c{c}ue, d\'evelopp\'ee, test\'ee et
+d\'eploy\'ee avec succ\`es. Cette plateforme r\'epond pleinement \`a la
+probl\'ematique initiale~: comment transformer les donn\'ees op\'erationnelles
+quotidiennes d'une exploitation agricole en indicateurs financiers fiables
+d'aide \`a la d\'ecision~?
+
+L'application livr\'ee est une solution logicielle compl\`ete et
+professionnelle, dot\'ee des fonctionnalit\'es suivantes~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Authentification s\'ecuris\'ee} par JWT avec hachage Bcrypt.
+    \item \textbf{Architecture Multi-tenant} garantissant l'isolation totale
+    des donn\'ees entre les exploitations.
+    \item \textbf{Tableau de bord interactif} avec calcul dynamique du ROI
+    et graphiques d'\'evolution des co\^uts.
+    \item \textbf{Gestion compl\`ete du cycle agricole}~: cultures, r\'ecoltes,
+    inventaire, main-d'\oe{}uvre, irrigation et budgets.
+    \item \textbf{Journal d'audit} assurant la tra\c{c}abilit\'e int\'egrale de
+    toutes les op\'erations financi\`eres.
+    \item \textbf{D\'eploiement conteneuris\'e} via Docker Compose pour une
+    portabilit\'e maximale.
+\end{itemize}
+
+\section*{Comp\'etences acquises}
+\addcontentsline{toc}{section}{Comp\'etences acquises}
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{D\'eveloppement Full-Stack} en conditions professionnelles,
+    avec Spring Boot et React/TypeScript.
+    \item \textbf{Architecture logicielle}~: conception et impl\'ementation
+    d'une architecture N-Tiers d\'ecouple\'e, s\'ecuris\'ee et scalable.
+    \item \textbf{S\'ecurit\'e applicative}~: ma\^itrise des m\'ecanismes JWT,
+    Spring Security, CORS et variables d'environnement.
+    \item \textbf{DevOps}~: conteneurisation Docker, gestion des
+    environnements de d\'eploiement.
+    \item \textbf{Gestion de projet Agile}~: planification en sprints,
+    priorisation du backlog et adaptation aux changements de besoins.
+\end{itemize}
+
+\section*{Difficult\'es rencontr\'ees et solutions apport\'ees}
+\addcontentsline{toc}{section}{Difficult\'es et solutions}
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Pr\'ecision financi\`ere (BigDecimal) :} Le calcul
+    d'amortissement et du ROI n\'ecessite une pr\'ecision absolue. L'utilisation
+    du type \texttt{BigDecimal} et de \texttt{RoundingMode} a permis d'\'eviter
+    les erreurs d'arrondi inh\'erentes au type \texttt{double}.
+    \item \textbf{Pagination c\^ot\'e serveur :} La migration vers une API
+    pagin\'ee a n\'ecessit\'e d'adapter le frontend pour g\'erer le format de
+    r\'eponse \texttt{Page<T>} de Spring Data.
+    \item \textbf{Configuration CORS en production :} Remplacement de la
+    configuration permissive (\texttt{origins = "*"}) par une lecture
+    dynamique depuis les variables d'environnement.
+    \item \textbf{Isolation Multi-tenant :} Garantir que chaque requ\^ete
+    filtre automatiquement les donn\'ees par \texttt{userId} a n\'ecessit\'e
+    d'injecter le \texttt{SecurityContext} dans chaque service m\'etier
+    plut\^ot que de s'appuyer sur des param\`etres pass\'es par le client.
+\end{itemize}
+
+\section*{Perspectives d'\'evolution}
+\addcontentsline{toc}{section}{Perspectives d'\'evolution}
+
+Les donn\'ees collect\'ees par \textit{Rivulis Cost Optimizer} ouvrent la
+voie \`a plusieurs axes d'am\'elioration \`a fort impact~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Intelligence Artificielle et pr\'ediction des co\^uts :}
+    Les s\'eries temporelles de d\'epenses et de r\'ecoltes accumul\'ees dans
+    PostgreSQL constituent un corpus id\'eal pour entra\^iner des mod\`eles de
+    r\'egression (Prophet, LSTM) capables d'anticiper les co\^uts de la saison
+    \`a venir et de d\'etecter les anomalies de consommation de ressources.
+    \item \textbf{Application Mobile (React Native) :} D\'evelopper une
+    application mobile avec synchronisation hors-ligne (\textit{offline-first})
+    pour permettre la saisie des donn\'ees sur le terrain sans connectivit\'e,
+    essentiel dans les zones rurales \`a couverture r\'eseau limit\'ee.
+    \item \textbf{Connexion IoT :} Int\'egrer directement les relevés des
+    capteurs d'humidit\'e du sol (mod\`eles Rivulis compatibles) et des
+    d\'ebitm\`etres dans le module d'irrigation, rempla\c{c}ant la saisie
+    manuelle par une collecte automatique en temps r\'eel.
+    \item \textbf{Reporting et exports avanc\'es :} G\'en\'eration automatique
+    de rapports PDF mensuels (bilan financier complet, \'evolution du ROI
+    par culture, alerte budg\'etaire) \`a destination des agriculteurs et
+    de leurs banques ou coop\'eratives.
+    \item \textbf{Monitoring et Observabilit\'e :} Mettre en place une
+    stack Prometheus / Grafana pour surveiller les performances applicatives
+    en production (temps de r\'eponse API, utilisation m\'emoire JVM,
+    connexions actives PostgreSQL).
+\end{itemize}
+
+\vspace{1cm}
+\begin{keywordbox}
+Ce projet de fin d'\'etudes m'a offert une exp\'erience professionnelle
+authentique et enrichissante au sein de \textbf{Rivulis Irrigation France}.
+Il m'a permis de mettre en pratique l'ensemble des comp\'etences techniques
+et m\'ethodologiques acquises durant ma formation en
+\textbf{Ing\'enierie Informatique et R\'eseaux (option MIAGE)} \`a l'EMSI,
+tout en apportant une contribution concr\`ete \`a la transformation
+num\'erique du secteur agricole.
+\end{keywordbox}
+
+% ========================
+% BIBLIOGRAPHIE
+% ========================
+\begin{thebibliography}{9}
+
+\bibitem{rivulis-web}
+Rivulis.
+\textit{Site officiel Rivulis Irrigation} [en ligne].
+Disponible sur~: \url{https://www.rivulis.com}
+[consult\'e en 2025].
+
+\bibitem{rivulis-driptape}
+Rivulis.
+\textit{Drip Tape \& Drip Line Product Catalogue}.
+Rivulis Irrigation Ltd., 2024.
+
+\bibitem{springboot}
+Walls, C.
+\textit{Spring Boot in Action}, 3\textsuperscript{e} \'ed.
+Manning Publications, 2023.
+
+\bibitem{react}
+Dodds, K.
+\textit{Epic React} [en ligne].
+Self-published, 2022.
+Disponible sur~: \url{https://epicreact.dev}
+[consult\'e en 2025].
+
+\bibitem{jwt}
+Jones, M. \textit{et al.}
+\textit{JSON Web Token (JWT) -- RFC 7519} [en ligne].
+IETF, mai 2015.
+Disponible sur~: \url{https://tools.ietf.org/html/rfc7519}
+[consult\'e en 2025].
+
+\bibitem{docker}
+Matthias, K. \& Kane, S.
+\textit{Docker: Up \& Running}, 3\textsuperscript{e} \'ed.
+O'Reilly Media, 2023.
+
+\bibitem{agile}
+Schwaber, K. \& Sutherland, J.
+\textit{The Scrum Guide} [en ligne].
+Scrum.org, novembre 2020.
+Disponible sur~: \url{https://scrumguides.org}
+[consult\'e en 2025].
+
+\bibitem{postgresql}
+Momjian, B.
+\textit{PostgreSQL: Introduction and Concepts}.
+Addison-Wesley, 2021.
+
+\bibitem{owasp}
+OWASP Foundation.
+\textit{OWASP Top Ten 2021} [en ligne].
+Disponible sur~: \url{https://owasp.org/Top10/}
+[consult\'e en 2025].
+
+\end{thebibliography}
+
+\section*{Webographie}
+\addcontentsline{toc}{section}{Webographie}
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Spring Boot Documentation :}
+    \url{https://spring.io/projects/spring-boot}
+    \item \textbf{React Official Documentation :}
+    \url{https://react.dev/}
+    \item \textbf{PostgreSQL Documentation :}
+    \url{https://www.postgresql.org/docs/}
+    \item \textbf{Tailwind CSS Documentation :}
+    \url{https://tailwindcss.com/docs}
+    \item \textbf{Docker Documentation :}
+    \url{https://docs.docker.com/}
+    \item \textbf{Leaflet.js Documentation :}
+    \url{https://leafletjs.com/reference.html}
+    \item \textbf{Playwright Documentation :}
+    \url{https://playwright.dev/docs/intro}
+\end{itemize}
+
+\input{rapport/glossaire}
+
+% ==================== ANNEXES ====================
+\appendix
+\chapter{Annexes techniques}
+
+\section{Fichier docker-compose.yml}
+
+\begin{lstlisting}[language=bash, caption={Fichier docker-compose.yml du projet}]
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: agriecoste-db
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - agriecoste_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: agriecoste-backend
+    env_file: .env
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  agriecoste_data:
+\end{lstlisting}
+
+\section{Configuration Spring Boot (application.properties)}
+
+\begin{lstlisting}[caption={Fichier application.properties}]
+spring.application.name=cost-optimizer
+server.port=8080
+spring.datasource.url=jdbc:postgresql://localhost:5432/agriecoste_db
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.properties.hibernate.dialect=
+    org.hibernate.dialect.PostgreSQLDialect
+jwt.secret=${JWT_SECRET}
+jwt.expiration=86400000
+app.cors.allowed-origins=${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+\end{lstlisting}
+
+\section{Configuration de s\'ecurit\'e (SecurityConfig.java)}
+
+\begin{lstlisting}[language=Java, caption={Extrait de SecurityConfig.java}]
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    @Value("${app.cors.allowed-origins:http://localhost:5173}")
+    private String allowedOrigins;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
+        http
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(cors -> cors.configurationSource(
+                corsConfigurationSource()))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .anyRequest().authenticated())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS))
+            .addFilterBefore(jwtAuthFilter,
+                UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+\end{lstlisting}
+
+\section{Arborescence du projet}
+
+\begin{lstlisting}[caption={Structure des r\'epertoires du projet}]
+rivulis-cost-optimizer/
+|-- docker-compose.yml
+|-- .env
+|-- backend/
+|   |-- pom.xml
+|   |-- Dockerfile
+|   +-- src/main/java/com/rivulis/costoptimizer/
+|       |-- CostOptimizerApplication.java
+|       |-- config/      (SecurityConfig, OpenApiConfig)
+|       |-- controller/  (14 controllers)
+|       |-- dto/         (20 DTOs)
+|       |-- entity/      (14 entites)
+|       |-- exception/   (GlobalExceptionHandler)
+|       |-- repository/  (11 repositories)
+|       |-- security/    (JwtUtil, JwtAuthFilter)
+|       +-- service/     (12 services)
+|-- frontend/
+|   |-- package.json
+|   |-- vite.config.ts
+|   +-- src/
+|       |-- App.tsx, main.tsx
+|       |-- components/  (12 composants)
+|       |-- pages/       (16 pages)
+|       |-- api/, context/, hooks/
+|       +-- services/, types/, utils/
+\end{lstlisting}
+
+\chapter{Manuel utilisateur et Guide d'installation}
+
+\section{Guide d'installation rapide (Déploiement Docker)}
+
+Ce guide est destiné aux administrateurs systèmes ou développeurs souhaitant déployer
+l'application \textit{Rivulis Cost Optimizer} sur un nouveau serveur.
+
+\subsection{Prérequis}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item Un serveur Linux (Ubuntu 22.04 recommandé) ou Windows avec WSL2.
+    \item \textbf{Docker} (v24+) et \textbf{Docker Compose} (v2+) installés.
+    \item Les ports \texttt{8080} (Backend) et \texttt{5432} (Base de données) disponibles.
+\end{itemize}
+
+\subsection{Procédure de déploiement}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Cloner le dépôt source :}
+\begin{lstlisting}[language=bash]
+git clone https://github.com/rivulis/cost-optimizer.git
+cd cost-optimizer
+\end{lstlisting}
+    \item \textbf{Configurer les variables d'environnement :}
+    Copier le fichier d'exemple et générer un secret JWT sécurisé.
+\begin{lstlisting}[language=bash]
+cp .env.example .env
+# Editer le fichier .env avec vos propres mots de passe
+nano .env
+\end{lstlisting}
+    \item \textbf{Lancer les conteneurs :}
+    La commande suivante télécharge les images de base, compile le backend Spring Boot,
+    et démarre la base de données PostgreSQL.
+\begin{lstlisting}[language=bash]
+docker-compose up -d --build
+\end{lstlisting}
+    \item \textbf{Vérification :}
+    Assurez-vous que les 3 conteneurs (\texttt{db}, \texttt{backend}, \texttt{frontend})
+    sont à l'état \texttt{Up}.
+\begin{lstlisting}[language=bash]
+docker-compose ps
+\end{lstlisting}
+    L'application est désormais accessible sur \url{http://localhost:5173}.
+\end{enumerate}
+
+\section{Manuel utilisateur basique (Guide de démarrage)}
+
+\subsection{Connexion et premier accès}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Accédez à l'URL de l'application via votre navigateur web.
+    \item Saisissez votre adresse email et votre mot de passe fournis par l'administrateur.
+    \item Lors de la première connexion, le tableau de bord sera vide. Il faut d'abord
+    créer une culture.
+\end{enumerate}
+
+\subsection{Créer sa première culture}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Dans le menu latéral gauche, cliquez sur \textbf{Cultures}.
+    \item Cliquez sur le bouton \textbf{+ Nouvelle Culture}.
+    \item Remplissez les informations : Nom (ex: Tomates Cerises), Variété, Superficie (ha).
+    \item Sélectionnez la date de plantation prévue.
+    \item Cliquez sur la carte interactive pour positionner un marqueur sur votre parcelle.
+    \item Cliquez sur \textbf{Enregistrer}. La culture apparaît désormais dans la liste.
+\end{enumerate}
+
+\subsection{Saisir une dépense (Ex: Achat d'engrais)}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Dans le menu latéral, cliquez sur \textbf{Dépenses}.
+    \item Cliquez sur \textbf{+ Ajouter Dépense}.
+    \item Sélectionnez la \textbf{Culture} concernée dans la liste déroulante.
+    \item Sélectionnez la \textbf{Catégorie} (Fertilisants).
+    \item Le type de coût est par défaut sur \textbf{OPEX}.
+    \item Saisissez le \textbf{Montant} et la \textbf{Date}.
+    \item Ajoutez une description (Ex: "Engrais NPK 15-15-15").
+    \item Cliquez sur \textbf{Enregistrer}. Le coût est immédiatement répercuté sur le ROI
+    dans le tableau de bord.
+\end{enumerate}
+
+
+\input{rapport/annexe_api}
+
+\end{document}

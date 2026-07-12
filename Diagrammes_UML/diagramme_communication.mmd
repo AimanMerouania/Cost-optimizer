@@ -1,0 +1,17 @@
+﻿flowchart TD
+    Client((Client API))
+    Ctrl[CostController]
+    CostSvc[CostService]
+    BudgetSvc[BudgetService]
+    StatSvc[StatisticsService]
+    AuditSvc[AuditLogService]
+    Repo[(PostgreSQL)]
+
+    Client -- "1: POST /api/costs" --> Ctrl
+    Ctrl -- "2: createCost(DTO)" --> CostSvc
+    CostSvc -- "3: save(Cost)" --> Repo
+    CostSvc -- "4: checkBudget(userId, category)" --> BudgetSvc
+    CostSvc -- "5: logAction(CREATE, Cost)" --> AuditSvc
+    Ctrl -- "6: HTTP 201 OK" --> Client
+    
+    StatSvc -. "7: async fetch data" .-> Repo

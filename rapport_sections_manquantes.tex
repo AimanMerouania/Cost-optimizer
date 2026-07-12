@@ -1,0 +1,560 @@
+% ============================================================
+% SECTIONS MANQUANTES À INSÉRER DANS LE RAPPORT PFE
+% Aiman Merouania -- Rivulis Cost Optimizer
+% ============================================================
+% INSTRUCTIONS :
+% 1. Insérer le glossaire APRÈS le résumé/abstract
+% 2. Insérer \listoffigures et \listoftables APRÈS \tableofcontents
+% 3. Insérer la section Benchmark dans le Chapitre 2
+% 4. Insérer la section Méthodologie dans le Chapitre 2
+% 5. Insérer les descriptions textuelles dans le Chapitre 3
+% 6. Insérer les modules manquants dans le Chapitre 5
+% 7. Remplacer les extraits de code fictifs du Chapitre 6
+% 8. Ajouter les Annexes après la bibliographie
+% ============================================================
+
+
+% ============================================================
+% A. GLOSSAIRE (insérer après Abstract, avant Table des matières)
+% ============================================================
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{Liste des abréviations}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1cm}
+
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Abréviation} & \thead{Signification} \\
+    \midrule
+    \textbf{API}    & Application Programming Interface \\
+    \textbf{CAPEX}  & Capital Expenditure (Dépenses d'investissement) \\
+    \textbf{CNSS}   & Caisse Nationale de Sécurité Sociale \\
+    \textbf{CORS}   & Cross-Origin Resource Sharing \\
+    \textbf{CRUD}   & Create, Read, Update, Delete \\
+    \textbf{DTO}    & Data Transfer Object \\
+    \textbf{E2E}    & End-to-End \\
+    \textbf{ERP}    & Enterprise Resource Planning \\
+    \textbf{JWT}    & JSON Web Token \\
+    \textbf{KPI}    & Key Performance Indicator \\
+    \textbf{MLD}    & Modèle Logique de Données \\
+    \textbf{OPEX}   & Operational Expenditure (Charges opérationnelles) \\
+    \textbf{ORM}    & Object-Relational Mapping \\
+    \textbf{REST}   & Representational State Transfer \\
+    \textbf{ROI}    & Return On Investment (Retour sur Investissement) \\
+    \textbf{SaaS}   & Software as a Service \\
+    \textbf{SGBDR}  & Système de Gestion de Base de Données Relationnelle \\
+    \textbf{UML}    & Unified Modeling Language \\
+    \textbf{UX/UI}  & User Experience / User Interface \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+
+% ============================================================
+% B. LISTES DES FIGURES ET TABLEAUX
+%    (insérer juste après \tableofcontents)
+% ============================================================
+\newpage
+\listoffigures
+\newpage
+\listoftables
+
+
+% ============================================================
+% C. NUMÉROTATION ROMAINE (pages préliminaires)
+%    Ajouter \pagenumbering{roman} après \begin{document}
+%    Ajouter \pagenumbering{arabic} juste avant le Chapitre 1
+% ============================================================
+
+
+% ============================================================
+% D. BENCHMARK -- à insérer dans le Chapitre 2, section 1.2
+%    (après la critique de l'existant)
+% ============================================================
+\subsection{Étude comparative des solutions existantes (Benchmark)}
+
+Avant de concevoir notre solution, une étude comparative des principales
+plateformes de gestion agricole disponibles sur le marché a été réalisée
+afin de positionner \textit{Rivulis Cost Optimizer} et de justifier sa
+valeur ajoutée.
+
+\begin{table}[h!]
+\centering\small
+\caption{Benchmark des solutions de gestion agricole existantes}
+\label{tab:benchmark}
+\begin{tabularx}{\linewidth}{@{} P{2.5cm} C{1.5cm} C{1.5cm} C{1.5cm} C{1.5cm} C{1.8cm} @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Critère} & \thead{Agrivi} & \thead{Farm\-ERP} & \thead{SAP Agri.} & \thead{Excel} & \thead{Rivulis C.O.} \\
+    \midrule
+    Coûts OPEX/CAPEX  & Partiel  & Oui & Oui & Manuel  & \textbf{Oui} \\
+    Calcul ROI auto.  & Non      & Partiel & Oui & Non  & \textbf{Oui} \\
+    Cartographie       & Oui      & Non & Oui & Non     & \textbf{Oui} \\
+    Audit Trail        & Non      & Non & Oui & Non     & \textbf{Oui} \\
+    Gestion CNSS       & Non      & Non & Non & Manuel  & \textbf{Oui} \\
+    Open Source / SaaS & SaaS     & SaaS & Licence & -- & \textbf{SaaS} \\
+    Coût               & Élevé   & Moyen & Très élevé & Gratuit & \textbf{Abordable} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+L'analyse comparative montre que les solutions existantes sont soit
+trop généralistes (SAP), soit incomplètes sur les aspects financiers
+spécifiques à l'irrigation (Agrivi). \textit{Rivulis Cost Optimizer}
+se distingue par son approche intégrée combinant la gestion financière
+OPEX/CAPEX avec amortissement, le calcul automatisé du ROI, la
+traçabilité complète (Audit Trail) et la gestion des cotisations
+sociales CNSS.
+
+
+% ============================================================
+% E. MÉTHODOLOGIE SCRUM -- à insérer dans le Chapitre 2
+%    (après le benchmark, avant la Conclusion du chapitre)
+% ============================================================
+\section{Méthodologie de développement : Scrum}
+
+Le développement de l'application a suivi la méthodologie
+\textbf{Agile Scrum}, un cadre de travail itératif et incrémental
+particulièrement adapté aux projets logiciels. Cette approche nous a
+permis de livrer des fonctionnalités de manière progressive et
+d'intégrer les retours de l'encadrant professionnel à chaque itération.
+
+\subsection{Organisation en sprints}
+
+Le projet a été structuré en \textbf{6~sprints} de 2~semaines chacun~:
+
+\begin{table}[h!]
+\centering\small
+\caption{Planification des sprints du projet}
+\label{tab:sprints}
+\begin{tabularx}{\linewidth}{@{} P{2cm} P{3cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Sprint} & \thead{Période} & \thead{Livrables} \\
+    \midrule
+    Sprint 1 & Semaines 1--2 & Architecture du projet, authentification JWT, modèle de données \\
+    Sprint 2 & Semaines 3--4 & Module cultures/parcelles, cartographie Leaflet \\
+    Sprint 3 & Semaines 5--6 & Module coûts OPEX/CAPEX, gestion de l'inventaire \\
+    Sprint 4 & Semaines 7--8 & Module RH et main-d'œuvre, calcul CNSS, récoltes \\
+    Sprint 5 & Semaines 9--10 & Dashboard, calcul ROI, suivi budgétaire, irrigation \\
+    Sprint 6 & Semaines 11--12 & Audit Trail, tests, déploiement Docker, documentation \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cérémonies Scrum adoptées}
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Sprint Planning :} Définition des User Stories à réaliser
+    durant le sprint, estimation de la charge de travail.
+    \item \textbf{Daily Stand-up :} Point quotidien avec l'encadrant
+    professionnel pour suivre l'avancement et lever les blocages.
+    \item \textbf{Sprint Review :} Démonstration des fonctionnalités livrées
+    à la fin de chaque sprint.
+    \item \textbf{Sprint Retrospective :} Identification des axes
+    d'amélioration pour le sprint suivant.
+\end{itemize}
+
+
+% ============================================================
+% F. DESCRIPTION TEXTUELLE D'UN CAS D'UTILISATION
+%    (à insérer dans Chapitre 3, après le diagramme de cas d'utilisation)
+% ============================================================
+\subsection{Description textuelle des cas d'utilisation}
+
+\subsubsection{Cas d'utilisation : S'authentifier}
+
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle -- Cas d'utilisation : S'authentifier}
+\label{tab:uc-auth}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Acteur principal}   & Utilisateur (Gérant) \\
+    \textbf{Pré-conditions}     & L'utilisateur possède un compte actif \\
+    \textbf{Post-conditions}    & L'utilisateur est authentifié et redirigé vers le Dashboard \\
+    \midrule
+    \textbf{Scénario nominal}   &
+    1. L'utilisateur accède à la page de connexion \newline
+    2. Il saisit son email et son mot de passe \newline
+    3. Le système valide les identifiants via Bcrypt \newline
+    4. Le système génère un token JWT (24h) \newline
+    5. L'utilisateur est redirigé vers le Dashboard \\
+    \midrule
+    \textbf{Scénario alternatif} &
+    3a. Identifiants incorrects : message d'erreur affiché \newline
+    3b. Compte désactivé : accès refusé \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Cas d'utilisation : Enregistrer une dépense}
+
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle -- Cas d'utilisation : Enregistrer une dépense}
+\label{tab:uc-cost}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Acteur principal}   & Utilisateur (Gérant) \\
+    \textbf{Pré-conditions}     & L'utilisateur est authentifié. Au moins une culture existe \\
+    \textbf{Post-conditions}    & La dépense est enregistrée et un audit log est créé \\
+    \midrule
+    \textbf{Scénario nominal}   &
+    1. L'utilisateur sélectionne la culture concernée \newline
+    2. Il choisit la catégorie (Semences, Irrigation, etc.) \newline
+    3. Il saisit le montant, la date et la description \newline
+    4. Le système enregistre la dépense et crée un audit log \newline
+    5. Le Dashboard est automatiquement mis à jour \\
+    \midrule
+    \textbf{Scénario alternatif} &
+    2a. Si catégorie = Main-d'œuvre : formulaire spécifique avec type de contrat et calcul automatique \newline
+    3a. Si type = CAPEX : champ durée d'amortissement requis \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+
+% ============================================================
+% G. MODULES MANQUANTS DU CHAPITRE 5
+%    (à insérer après le Module 4 existant)
+% ============================================================
+
+% --- Module Inventaire ---
+\section{Module 5 : Gestion de l'inventaire des intrants}
+
+\subsection{Contexte et implémentation}
+
+Ce module permet le suivi complet du stock des intrants agricoles
+(engrais, semences, produits phytosanitaires). Il intègre un système
+d'alertes automatiques~: lorsque la quantité d'un article passe en
+dessous du seuil minimum défini, une notification visuelle est
+déclenchée. Le module calcule également la valeur totale du stock
+en temps réel.
+
+\begin{lstlisting}[language=Java, caption={Vérification du stock bas (InventoryItem.java)}]
+public boolean isLowStock() {
+    return minThreshold != null && quantity <= minThreshold;
+}
+
+public Double getTotalValue() {
+    return unitPrice != null ? quantity * unitPrice : 0.0;
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_inventory.png}
+    \caption{Interface de gestion de l'inventaire des intrants}
+    \label{fig:screen-inventory}
+\end{figure}
+
+
+% --- Module Récoltes ---
+\section{Module 6 : Enregistrement des récoltes}
+
+\subsection{Contexte et implémentation}
+
+Ce module permet d'enregistrer les données de récolte pour chaque
+culture~: date, quantité récoltée, prix de vente unitaire, client
+acheteur et grade de qualité. Le revenu est calculé automatiquement
+(\texttt{quantité $\times$ prix unitaire}) et alimente directement le
+calcul du ROI dans le Dashboard.
+
+\begin{lstlisting}[language=Java, caption={Calcul automatique du revenu (Harvest.java)}]
+@PrePersist
+@PreUpdate
+public void calculateRevenue() {
+    if (quantity != null && unitPrice != null) {
+        this.revenue = quantity.multiply(unitPrice);
+    } else if (revenue == null) {
+        this.revenue = BigDecimal.ZERO;
+    }
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_harvests.png}
+    \caption{Interface d'enregistrement et de suivi des récoltes}
+    \label{fig:screen-harvests}
+\end{figure}
+
+
+% --- Module Irrigation ---
+\section{Module 7 : Suivi de l'irrigation}
+
+\subsection{Contexte et implémentation}
+
+Le module d'irrigation, central pour Rivulis, permet de tracer chaque
+session d'arrosage~: culture concernée, volume d'eau consommé (m\up{3}),
+durée de la session (minutes), coût énergétique associé et opérateur
+responsable. Ces données alimentent les calculs de coûts d'irrigation
+dans le module financier.
+
+\begin{lstlisting}[language=Java, caption={Extrait de l'entité Irrigation.java}]
+@Entity
+@Table(name = "irrigations")
+public class Irrigation {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "crop_id", nullable = false)
+    private Crop crop;
+
+    private LocalDate date;
+    private Double waterVolume;       // en m3
+    private Integer durationMinutes;
+    private BigDecimal energyCost;    // Coût électricité/carburant
+    private String operatorName;
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{screen_irrigation.png}
+    \caption{Interface de suivi des sessions d'irrigation}
+    \label{fig:screen-irrigation}
+\end{figure}
+
+
+% ============================================================
+% H. REMPLACEMENT DU CODE FICTIF -- Chapitre 5, Module Audit
+%    Remplacer l'extrait AuditLogService.java par celui-ci :
+% ============================================================
+\begin{lstlisting}[language=Java, caption={Service de journalisation d'audit (AuditLogService.java)}]
+@Service
+@RequiredArgsConstructor
+public class AuditLogService {
+
+    private final AuditLogRepository auditLogRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public void log(String action, String entity,
+                    Long entityId, String description) {
+        User user = getCurrentUser();
+        AuditLog log = AuditLog.builder()
+            .action(action)
+            .entityName(entity)
+            .entityId(entityId)
+            .description(description)
+            .user(user)
+            .build();
+        auditLogRepository.save(log);
+    }
+}
+\end{lstlisting}
+
+
+% ============================================================
+% I. REMPLACEMENT DES TESTS FICTIFS -- Chapitre 6
+%    Remplacer les 3 tests fictifs par le VRAI test existant :
+% ============================================================
+
+% --- Remplacer "StatisticsServiceTest" par CostServiceTest (RÉEL) ---
+\begin{lstlisting}[language=Java, caption={Test unitaire du calcul de main-d'œuvre saisonnière (CostServiceTest.java)}]
+@ExtendWith(MockitoExtension.class)
+public class CostServiceTest {
+
+    @Mock private CostRepository costRepository;
+    @Mock private CropRepository cropRepository;
+    @Mock private UserRepository userRepository;
+    @Mock private InventoryService inventoryService;
+    @Mock private AuditLogRepository auditLogRepository;
+    @InjectMocks private CostService costService;
+
+    @Test
+    @DisplayName("SEASONAL : dailyWage x daysWorked x numberOfPeople")
+    void shouldCalculateSeasonalCorrectly() {
+        // GIVEN
+        when(cropRepository.findById(10L))
+            .thenReturn(Optional.of(testCrop));
+        when(costRepository.save(any(Cost.class)))
+            .thenAnswer(inv -> { ... return c; });
+
+        CostRequest request = buildBaseLaborRequest(
+            Cost.CostCategory.LABOR, LaborType.SEASONAL);
+        request.setDailyWage(BigDecimal.valueOf(150));
+        request.setDaysWorked(BigDecimal.valueOf(20));
+        request.setNumberOfPeople(3);
+
+        // WHEN
+        CostResponse response = costService.createCost(request);
+
+        // THEN -- 150 * 20 * 3 = 9000
+        assertEquals(0, BigDecimal.valueOf(9000)
+            .compareTo(response.getAmount()));
+    }
+}
+\end{lstlisting}
+
+% --- Remplacer "AuthControllerIntegrationTest" par CostServiceIntegrationTest ---
+% (adapter le titre et la caption)
+
+% --- Supprimer le test Playwright ou le garder en "perspective" ---
+
+
+% ============================================================
+% J. ANNEXES (insérer après la bibliographie)
+% ============================================================
+\appendix
+\chapter{Annexes techniques}
+
+\section{Fichier docker-compose.yml}
+
+\begin{lstlisting}[language=bash, caption={Fichier docker-compose.yml du projet}]
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: agriecoste-db
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - agriecoste_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: agriecoste-backend
+    env_file: .env
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  agriecoste_data:
+\end{lstlisting}
+
+\section{Configuration Spring Boot (application.properties)}
+
+\begin{lstlisting}[caption={Fichier application.properties}]
+spring.application.name=cost-optimizer
+server.port=8080
+
+# Database
+spring.datasource.url=jdbc:postgresql://localhost:5432/agriecoste_db
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# JPA/Hibernate
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.properties.hibernate.dialect=
+    org.hibernate.dialect.PostgreSQLDialect
+
+# JWT
+jwt.secret=${JWT_SECRET}
+jwt.expiration=86400000
+
+# CORS
+app.cors.allowed-origins=${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+\end{lstlisting}
+
+\section{Arborescence du projet}
+
+\begin{lstlisting}[caption={Structure des répertoires du projet}]
+rivulis-cost-optimizer/
+|-- docker-compose.yml
+|-- .env
+|-- backend/
+|   |-- pom.xml
+|   |-- Dockerfile
+|   `-- src/main/java/com/rivulis/costoptimizer/
+|       |-- CostOptimizerApplication.java
+|       |-- config/
+|       |   |-- SecurityConfig.java
+|       |   `-- OpenApiConfig.java
+|       |-- controller/   (14 controllers)
+|       |-- dto/           (20 DTOs)
+|       |-- entity/        (14 entites)
+|       |-- exception/
+|       |-- repository/    (11 repositories)
+|       |-- security/
+|       |   |-- JwtUtil.java
+|       |   |-- JwtAuthenticationFilter.java
+|       |   `-- CustomUserDetailsService.java
+|       `-- service/       (12 services)
+|-- frontend/
+|   |-- package.json
+|   |-- vite.config.ts
+|   `-- src/
+|       |-- App.tsx
+|       |-- main.tsx
+|       |-- api/
+|       |-- components/    (12 composants)
+|       |-- context/
+|       |-- hooks/
+|       |-- pages/         (16 pages)
+|       |-- services/
+|       |-- types/
+|       `-- utils/
+\end{lstlisting}
+
+\section{Configuration de sécurité (SecurityConfig.java)}
+
+\begin{lstlisting}[language=Java, caption={Extrait de SecurityConfig.java}]
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    @Value("${app.cors.allowed-origins:http://localhost:5173}")
+    private String allowedOrigins;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
+        http
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(cors -> cors.configurationSource(
+                corsConfigurationSource()))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .anyRequest().authenticated())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS))
+            .addFilterBefore(jwtAuthFilter,
+                UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+\end{lstlisting}

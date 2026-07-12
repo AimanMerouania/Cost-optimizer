@@ -1,0 +1,71 @@
+% ==============================================================================
+% PAGE DE GARDE (Reprise exacte du design de l'utilisateur)
+% ==============================================================================
+\thispagestyle{empty}
+\newgeometry{margin=0pt, paperwidth=210mm, paperheight=297mm}
+
+\begin{tikzpicture}[remember picture, overlay]
+    \fill[emsigreen]
+        (current page.north west)
+        rectangle ([yshift=-8pt]current page.north east);
+    \fill[emsigold, opacity=0.8]
+        ([yshift=-2pt]current page.north west)
+        rectangle ([yshift=-6pt]current page.north east);
+    \draw[linecolor]
+        ([xshift=25mm]current page.north west)
+        -- ([xshift=25mm]current page.south west);
+    \draw[linecolor]
+        ([xshift=-25mm]current page.north east)
+        -- ([xshift=-25mm]current page.south east);
+    \draw[linecolor, line width=0.5pt]
+        ([xshift=-25mm, yshift=-25mm]current page.north east)
+        -- ++(15mm, 0) -- ++(0, 15mm);
+    \node[rotate=90, anchor=center,
+          font=\tiny\sffamily\color{gray}]
+        at ([xshift=-15mm]current page.east)
+        {ECOLE MAROCAINE DES SCIENCES DE L'INGENIEUR};
+\end{tikzpicture}
+
+\begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north west]
+        at ([xshift=25mm, yshift=-25mm]current page.north west)
+        {\includegraphics[height=12mm]{../Emsi_Logo.png}}; % Assurez-vous d'avoir ce logo
+    \node[anchor=north east]
+        at ([xshift=-25mm, yshift=-25mm]current page.north east)
+        {\includegraphics[height=12mm]{../Rivulis.jpg}}; % Assurez-vous d'avoir ce logo
+    \node[anchor=north west, text width=12cm, align=left]
+        at ([xshift=40mm, yshift=-70mm]current page.north west) {
+            {\fontsize{9}{11}\selectfont\sffamily\color{emsigreen}
+             \MakeUppercase{Projet de Fin d'Etudes}\\[3mm]}%
+            {\fontsize{26}{30}\selectfont\bfseries\color{black}
+             Conception et r\'ealisation d'une plateforme SaaS
+             de gestion financi\`ere et d'optimisation des co\^uts
+             agricoles\\[5mm]}%
+            {\large\itshape\color{textsoft} Cas Rivulis Irrigation France}
+        };
+    \draw[linecolor]
+        ([xshift=40mm,  yshift=-185mm]current page.north west)
+        -- ([xshift=-40mm, yshift=-185mm]current page.north east);
+    \draw[emsigreen, line width=1.5pt]
+        ([xshift=40mm, yshift=-185mm]current page.north west)
+        -- ++(25mm, 0);
+    \node[anchor=north west, text width=6cm, align=left]
+        at ([xshift=40mm, yshift=-195mm]current page.north west) {
+            \textcolor{emsigreen}{\footnotesize\sffamily REALISE PAR}\\[1mm]
+            {\normalsize\bfseries Aiman Merouania}\\[5mm]
+            \textcolor{emsigreen}{\footnotesize\sffamily FILIERE}\\[1mm]
+            {\normalsize Ing\'enierie Informatique et R\'eseaux -- option MIAGE}
+        };
+    \node[anchor=north west, text width=6cm, align=left]
+        at ([xshift=110mm, yshift=-195mm]current page.north west) {
+            \textcolor{emsigreen}{\footnotesize\sffamily ENCADRANT ACADEMIQUE}\\[1mm]
+            {\normalsize Pr. Safaa Achour}\\[5mm]
+            \textcolor{emsigreen}{\footnotesize\sffamily ENCADRANT PROFESSIONNEL}\\[1mm]
+            {\normalsize M. Mehdi Bassou}
+        };
+    \node[anchor=south east, font=\small, text=textsoft]
+        at ([xshift=-25mm, yshift=25mm]current page.south east)
+        {Ann\'ee universitaire 2025 -- 2026};
+\end{tikzpicture}
+
+\restoregeometry

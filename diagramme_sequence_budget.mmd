@@ -1,0 +1,16 @@
+sequenceDiagram
+    autonumber
+    actor Gerant as Gérant
+    participant Front as Frontend
+    participant BudCtrl as BudgetController
+    participant BudSvc as BudgetService
+    participant DB as Repository (DB)
+    
+    Gerant->>Front: Définir enveloppe budget
+    Front->>BudCtrl: POST /api/budgets (BudgetRequest)
+    BudCtrl->>BudSvc: createBudget(request, userId)
+    BudSvc->>DB: save(Budget)
+    DB-->>BudSvc: Saved Budget
+    BudSvc-->>BudCtrl: BudgetResponse
+    BudCtrl-->>Front: 201 Created
+    Front-->>Gerant: Budget alloué

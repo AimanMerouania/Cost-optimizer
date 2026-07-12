@@ -1,0 +1,1060 @@
+\documentclass[a4paper,12pt]{report}
+
+% ========================
+% PACKAGES
+% ========================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{eso-pic}
+\usepackage{emptypage}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{tocloft}
+\usepackage{hyperref}
+
+% ========================
+% COULEURS
+% ========================
+\definecolor{emsigreen}{HTML}{005C40}
+\definecolor{emsigold}{HTML}{C4A052}
+\definecolor{bgwhite}{HTML}{FDFCF9}
+\definecolor{linecolor}{HTML}{E0DED8}
+\definecolor{textsoft}{HTML}{555555}
+\definecolor{codebg}{HTML}{F4F4F4}
+\definecolor{tableheadbg}{HTML}{E8F0EC}
+
+% ========================
+% ESPACEMENT TABLEAUX (global)
+% ========================
+\renewcommand{\arraystretch}{1.35}
+
+% ========================
+% COLONNES PERSONNALISÉES
+% ========================
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ========================
+% CONFIGURATION HYPERREF
+% ========================
+\hypersetup{
+    colorlinks   = true,
+    linkcolor    = emsigreen,
+    citecolor    = emsigold,
+    urlcolor     = emsigreen,
+    pdftitle     = {Rivulis Cost Optimizer -- PFE Aiman Merouania},
+    pdfauthor    = {Aiman Merouania},
+    pdfsubject   = {Projet de Fin d'\'Etudes EMSI 2025-2026},
+    pdfkeywords  = {ERP Agricole, Spring Boot, React, Irrigation, MIAGE},
+}
+
+% ========================
+% MISE EN PAGE
+% ========================
+\geometry{top=25mm, bottom=25mm, left=25mm, right=25mm}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+
+% ========================
+% FOND DÉCORATIF (pages intérieures)
+% ========================
+\newcommand{\pagebackground}{%
+    \begin{tikzpicture}[remember picture, overlay]
+        \fill[emsigreen]
+            (current page.north west)
+            rectangle ([yshift=-8pt]current page.north east);
+        \fill[emsigold, opacity=0.8]
+            ([yshift=-2pt]current page.north west)
+            rectangle ([yshift=-6pt]current page.north east);
+        \draw[linecolor, line width=0.4pt]
+            ([xshift=15mm]current page.north west)
+            -- ([xshift=15mm]current page.south west);
+        \draw[linecolor, line width=0.4pt]
+            ([xshift=-15mm]current page.north east)
+            -- ([xshift=-15mm]current page.south east);
+        \node[rotate=90, anchor=center,
+              font=\tiny\sffamily\color{gray!60}]
+            at ([xshift=-8mm]current page.east)
+            {\'ECOLE MAROCAINE DES SCIENCES DE L'ING\'ENIEUR};
+    \end{tikzpicture}%
+}
+
+% ========================
+% TITRES
+% ========================
+\titleformat{\chapter}[display]
+    {\normalfont\sffamily\color{emsigreen}}
+    {\filright\MakeUppercase{\chaptertitlename}\ \Huge\thechapter}
+    {8pt}
+    {\Huge\bfseries}
+\titlespacing{\chapter}{0pt}{30pt}{20pt}
+
+\titleformat{\section}
+    {\normalfont\sffamily\large\bfseries\color{emsigreen}}
+    {\thesection}{1em}{}
+    [\vspace{2pt}{\color{linecolor}\rule{\linewidth}{0.6pt}}]
+
+\titleformat{\subsection}
+    {\normalfont\sffamily\normalsize\bfseries\color{emsigold!80!black}}
+    {\thesubsection}{1em}{}
+
+% ========================
+% EN-TÊTES ET PIEDS DE PAGE
+% ========================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\tiny\textcolor{textsoft}{EMSI -- PFE 2025/2026}}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[R]{\tiny\textcolor{textsoft}{Rivulis Cost Optimizer}}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\small\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+% ========================
+% CONFIGURATION LISTINGS
+% ========================
+\lstset{
+    basicstyle      = \small\ttfamily,
+    backgroundcolor = \color{codebg},
+    frame           = single,
+    rulecolor       = \color{linecolor},
+    breaklines      = true,
+    numbers         = left,
+    numberstyle     = \tiny\color{gray},
+    keywordstyle    = \color{emsigreen}\bfseries,
+    stringstyle     = \color{emsigold},
+    commentstyle    = \color{textsoft}\itshape,
+    showstringspaces= false,
+    tabsize         = 2,
+}
+
+% ========================
+% TABLE DES MATIÈRES
+% ========================
+\renewcommand{\cfttoctitlefont}{\huge\sffamily\bfseries\color{emsigreen}}
+\renewcommand{\cftchapfont}{\sffamily\bfseries\color{emsigreen}}
+\renewcommand{\cftsecfont}{\sffamily}
+\renewcommand{\cftsubsecfont}{\sffamily\small}
+\renewcommand{\cftchappagefont}{\sffamily\bfseries\color{emsigreen}}
+\setlength{\cftbeforechapskip}{8pt}
+\setlength{\cftbeforesecskip}{2pt}
+
+% ========================
+% ENVIRONNEMENTS TCOLORBOX
+% ========================
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{infobox}[1][]{
+    enhanced, breakable,
+    colback   = emsigreen!5,
+    colframe  = emsigreen,
+    coltitle  = white,
+    fonttitle = \sffamily\bfseries,
+    title     = {#1},
+    arc       = 3pt,
+}
+
+\newtcolorbox{keywordbox}{
+    enhanced,
+    colback  = emsigold!8,
+    colframe = emsigold,
+    arc      = 3pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+}
+
+% ========================
+% LÉGENDES
+% ========================
+\captionsetup{
+    font      = small,
+    labelfont = {bf, color=emsigreen},
+    textfont  = it,
+}
+
+% ========================
+% MACRO : EN-TÊTE TABLEAU COLORÉ
+% ========================
+\newcommand{\thead}[1]{\textbf{\textcolor{emsigreen}{#1}}}
+
+% ========================
+% DÉBUT DU DOCUMENT
+% ========================
+\begin{document}
+
+\pagecolor{bgwhite}
+\pagenumbering{roman}
+
+% =====================================================
+% I. PAGE DE GARDE
+% =====================================================
+\thispagestyle{empty}
+\newgeometry{margin=0pt, paperwidth=210mm, paperheight=297mm}
+
+\begin{tikzpicture}[remember picture, overlay]
+    \fill[emsigreen]
+        (current page.north west)
+        rectangle ([yshift=-8pt]current page.north east);
+    \fill[emsigold, opacity=0.8]
+        ([yshift=-2pt]current page.north west)
+        rectangle ([yshift=-6pt]current page.north east);
+    \draw[linecolor]
+        ([xshift=25mm]current page.north west)
+        -- ([xshift=25mm]current page.south west);
+    \draw[linecolor]
+        ([xshift=-25mm]current page.north east)
+        -- ([xshift=-25mm]current page.south east);
+    \draw[linecolor, line width=0.5pt]
+        ([xshift=-25mm, yshift=-25mm]current page.north east)
+        -- ++(15mm, 0) -- ++(0, 15mm);
+    \node[rotate=90, anchor=center,
+          font=\tiny\sffamily\color{gray}]
+        at ([xshift=-15mm]current page.east)
+        {\'ECOLE MAROCAINE DES SCIENCES DE L'ING\'ENIEUR};
+\end{tikzpicture}
+
+\begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north west]
+        at ([xshift=25mm, yshift=-25mm]current page.north west)
+        {\includegraphics[height=12mm]{Emsi_Logo.png}};
+    \node[anchor=north east]
+        at ([xshift=-25mm, yshift=-25mm]current page.north east)
+        {\includegraphics[height=12mm]{Rivulis.jpg}};
+    \node[anchor=north west, text width=12cm, align=left]
+        at ([xshift=40mm, yshift=-70mm]current page.north west) {
+            {\fontsize{9}{11}\selectfont\sffamily\color{emsigreen}
+             \MakeUppercase{Projet de Fin d'\'Etudes}\\[3mm]}%
+            {\fontsize{26}{30}\selectfont\bfseries\color{black}
+             Conception et r\'ealisation d'une plateforme SaaS
+             de gestion financi\`ere et d'optimisation des co\^uts
+             agricoles\\[5mm]}%
+            {\large\itshape\color{textsoft} Cas Rivulis Irrigation France}
+        };
+    \draw[linecolor]
+        ([xshift=40mm,  yshift=-185mm]current page.north west)
+        -- ([xshift=-40mm, yshift=-185mm]current page.north east);
+    \draw[emsigreen, line width=1.5pt]
+        ([xshift=40mm, yshift=-185mm]current page.north west)
+        -- ++(25mm, 0);
+    \node[anchor=north west, text width=6cm, align=left]
+        at ([xshift=40mm, yshift=-195mm]current page.north west) {
+            \textcolor{emsigreen}{\footnotesize\sffamily R\'EALIS\'E PAR}\\[1mm]
+            {\normalsize\bfseries Aiman Merouania}\\[5mm]
+            \textcolor{emsigreen}{\footnotesize\sffamily FILI\`ERE}\\[1mm]
+            {\normalsize Ing\'enierie Informatique et R\'eseaux -- option MIAGE}
+        };
+    % CORRECTION 1 : Encadrant académique renseigné
+    \node[anchor=north west, text width=6cm, align=left]
+        at ([xshift=110mm, yshift=-195mm]current page.north west) {
+            \textcolor{emsigreen}{\footnotesize\sffamily ENCADRANT ACAD\'EMIQUE}\\[1mm]
+            {\normalsize Pr. Safaa Achour}\\[5mm]
+            \textcolor{emsigreen}{\footnotesize\sffamily ENCADRANT PROFESSIONNEL}\\[1mm]
+            {\normalsize M. Mehdi Bassou}
+        };
+    \node[anchor=south east, font=\small, text=textsoft]
+        at ([xshift=-25mm, yshift=25mm]current page.south east)
+        {Ann\'ee universitaire 2025 -- 2026};
+\end{tikzpicture}
+
+\restoregeometry
+\AddToShipoutPictureBG{\pagebackground}
+
+% =====================================================
+% II. PAGES PRÉLIMINAIRES
+% =====================================================
+
+% -------------------------------------------------------
+% DÉDICACES
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{D\'edicaces}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1.5cm}
+
+\begin{flushright}
+\onehalfspacing\itshape
+
+\`A mes tr\`es chers parents,\\[4pt]
+Pour leur amour inconditionnel, leurs sacrifices incessants\\
+et leur soutien sans faille tout au long de mon parcours.\\
+Aucun mot ne saurait exprimer la profonde gratitude\\
+et l'immense amour que je vous porte.\\[14pt]
+
+\`A ma grande famille,\\[4pt]
+Pour leur pr\'esence bienveillante et leurs encouragements constants\\
+qui ont \'et\'e ma source d'\'energie et de pers\'ev\'erance.\\[14pt]
+
+\`A mes amis et coll\`egues,\\[4pt]
+Pour leur amiti\'e sinc\`ere, les moments de partage\\
+et leur soutien moral ind\'efectible durant ces ann\'ees d'\'etudes.\\[14pt]
+
+\`A tous ceux qui m'ont transmis le go\^ut du savoir\\
+et l'amour du travail bien fait.\\[22pt]
+
+{\normalfont\bfseries\color{emsigreen}Je vous d\'edie ce modeste travail.}
+\end{flushright}
+\vspace*{\fill}
+
+% -------------------------------------------------------
+% REMERCIEMENTS
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{Remerciements}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1cm}
+\onehalfspacing
+
+Au terme de ce projet de fin d'\'etudes, il m'est particuli\`erement agr\'eable
+d'exprimer ma profonde gratitude envers tous ceux qui ont contribu\'e,
+de pr\`es ou de loin, \`a l'aboutissement de ce travail.
+
+Mes remerciements les plus sinc\`eres s'adressent en premier lieu \`a
+\textbf{M.~Mehdi Bassou}, mon encadrant professionnel chez Rivulis
+Irrigation, pour sa disponibilit\'e, ses pr\'ecieux conseils, son expertise
+et la confiance qu'il m'a accord\'ee tout au long de cette exp\'erience
+professionnelle enrichissante.
+
+Je tiens \'egalement \`a remercier chaleureusement
+\textbf{Pr.~Safaa Achour}, mon encadrant acad\'emique \`a l'EMSI,
+pour son suivi rigoureux, ses orientations \'eclair\'ees et son implication
+dans la r\'eussite de ce projet.
+
+Ma gratitude va \`a l'ensemble de \textbf{l'\'equipe de Rivulis Irrigation France}
+pour leur accueil chaleureux, leur esprit de partage et leur disponibilit\'e,
+qui ont cr\'e\'e un environnement de travail stimulant et propice \`a
+l'apprentissage.
+
+Je remercie \'egalement tout le \textbf{corps professoral et administratif
+de l'EMSI} pour la qualit\'e de la formation dispens\'ee et les comp\'etences
+transmises durant ces ann\'ees d'\'etudes.
+
+Enfin, je remercie ma \textbf{famille et mes amis} pour leur soutien
+moral ind\'efectible et leurs encouragements constants, qui m'ont permis
+de pers\'ev\'erer et d'accomplir ce travail avec s\'er\'enit\'e.
+
+% -------------------------------------------------------
+% RÉSUMÉ
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{R\'esum\'e}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1cm}
+\onehalfspacing
+
+Dans un contexte agricole de plus en plus comp\'etitif, la ma\^itrise des
+co\^uts de production repr\'esente un enjeu strat\'egique majeur pour les
+exploitations agricoles. Face aux limites des m\'ethodes de gestion
+traditionnelles --- feuilles de calcul disparates, suivi manuel ---,
+ce projet de fin d'\'etudes propose une solution logicielle compl\`ete
+et int\'egr\'ee~: l'application web \textbf{Rivulis Cost Optimizer}.
+
+R\'ealis\'e au sein de \textbf{Rivulis Irrigation France}, leader mondial des
+syst\`emes de micro-irrigation, ce projet a pour objectif principal
+la conception et le d\'eveloppement d'une plateforme d'aide \`a la d\'ecision
+permettant l'optimisation des co\^uts de production agricole li\'es aux
+syst\`emes d'irrigation.
+
+L'application offre des fonctionnalit\'es couvrant la gestion des
+cultures et des parcelles (avec cartographie g\'eospatiale interactive),
+le suivi de l'inventaire des intrants, la comptabilisation de la
+main-d'\oe{}uvre (incluant les charges CNSS), et le calcul automatis\'e du
+Retour sur Investissement (ROI). Un syst\`eme d'\textit{Audit Trail}
+assure la tra\c{c}abilit\'e compl\`ete de toutes les op\'erations financi\`eres.
+
+Sur le plan technique, l'architecture \textit{N-Tiers} s'appuie sur
+\textbf{Spring Boot (Java)} pour le backend RESTful et
+\textbf{React (TypeScript)} pour le frontend. La base de donn\'ees
+\textbf{PostgreSQL} assure la persistance et l'int\'egrit\'e des donn\'ees.
+
+\vspace{0.8cm}
+\begin{keywordbox}
+    \textbf{\textcolor{emsigreen}{Mots cl\'es :}}
+    ERP Agricole \textbullet{} Java \textbullet{} Spring Boot
+    \textbullet{} React \textbullet{} TypeScript \textbullet{} PostgreSQL
+    \textbullet{} Optimisation des co\^uts \textbullet{} Agriculture de pr\'ecision
+\end{keywordbox}
+
+% -------------------------------------------------------
+% ABSTRACT
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{Abstract}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1cm}
+\onehalfspacing
+
+In an increasingly competitive agricultural context, controlling
+production costs represents a major strategic challenge for agricultural
+operations. Faced with the limitations of traditional management methods
+--- scattered spreadsheets, manual tracking ---, this final year project
+proposes a comprehensive and integrated software solution: the
+\textbf{Rivulis Cost Optimizer} web application.
+
+Carried out within \textbf{Rivulis Irrigation France}, a world leader in
+micro-irrigation systems, this project's main objective is the design
+and development of a decision-support platform enabling the optimization
+of agricultural production costs related to irrigation systems.
+
+The application provides functionalities covering the management of
+crops and agricultural plots (with interactive geospatial mapping),
+input inventory tracking, labor accounting (including social security
+contributions), and automated Return on Investment (ROI) calculation.
+An \textit{Audit Trail} system ensures full traceability of all
+financial operations.
+
+From a technical standpoint, the adopted \textit{N-Tier} architecture
+relies on \textbf{Spring Boot (Java)} for the RESTful backend and
+\textbf{React (TypeScript)} for the frontend. The \textbf{PostgreSQL}
+relational database ensures data persistence and integrity.
+
+\vspace{0.8cm}
+\begin{keywordbox}
+    \textbf{\textcolor{emsigreen}{Keywords:}}
+    Agricultural ERP \textbullet{} Java \textbullet{} Spring Boot
+    \textbullet{} React \textbullet{} TypeScript \textbullet{} PostgreSQL
+    \textbullet{} Cost Optimization \textbullet{} Precision Agriculture
+\end{keywordbox}
+
+% -------------------------------------------------------
+% LISTE DES ABRÉVIATIONS
+% -------------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\begin{center}
+    {\fontsize{24}{28}\selectfont\sffamily
+     \textcolor{emsigreen}{\MakeUppercase{Liste des abr\'eviations}}}\\[8pt]
+    \textcolor{emsigold}{\rule{60mm}{1.5pt}}
+\end{center}
+\vspace{1cm}
+
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Abr\'eviation} & \thead{Signification} \\
+    \midrule
+    \textbf{API}    & Application Programming Interface \\
+    \textbf{CAPEX}  & Capital Expenditure (D\'epenses d'investissement) \\
+    \textbf{CNSS}   & Caisse Nationale de S\'ecurit\'e Sociale \\
+    \textbf{CORS}   & Cross-Origin Resource Sharing \\
+    \textbf{CRUD}   & Create, Read, Update, Delete \\
+    \textbf{DTO}    & Data Transfer Object \\
+    \textbf{ERP}    & Enterprise Resource Planning \\
+    \textbf{IoT}    & Internet of Things \\
+    \textbf{JWT}    & JSON Web Token \\
+    \textbf{KPI}    & Key Performance Indicator \\
+    \textbf{MLD}    & Mod\`ele Logique des Donn\'ees \\
+    \textbf{OPEX}   & Operational Expenditure (Charges op\'erationnelles) \\
+    \textbf{ORM}    & Object-Relational Mapping \\
+    \textbf{REST}   & Representational State Transfer \\
+    \textbf{ROI}    & Return On Investment (Retour sur Investissement) \\
+    \textbf{SaaS}   & Software as a Service \\
+    \textbf{SGBDR}  & Syst\`eme de Gestion de Base de Donn\'ees Relationnelle \\
+    \textbf{UML}    & Unified Modeling Language \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------
+% TABLE DES MATIÈRES
+% -------------------------------------------------------
+\newpage
+\thispagestyle{plain}
+\tableofcontents
+
+% -------------------------------------------------------
+% LISTES DES FIGURES ET DES TABLEAUX
+% -------------------------------------------------------
+\newpage
+\listoffigures
+\newpage
+\listoftables
+
+% =====================================================
+% III. CORPS DU RAPPORT
+% =====================================================
+\pagenumbering{arabic}
+\onehalfspacing
+
+% ==================== INTRODUCTION GÉNÉRALE ====================
+\chapter*{Introduction G\'en\'erale}
+\addcontentsline{toc}{chapter}{Introduction G\'en\'erale}
+
+\section*{Contexte g\'en\'eral : Secteur agricole et enjeux de gestion}
+\addcontentsline{toc}{section}{Contexte g\'en\'eral}
+
+Le secteur agricole constitue l'un des piliers fondamentaux de
+l'\'economie mondiale, jouant un r\^ole pr\'epond\'erant dans la s\'ecurit\'e
+alimentaire et le d\'eveloppement socio-\'economique. Au Maroc, ce secteur
+repr\'esente un levier strat\'egique majeur, notamment \`a travers des
+initiatives comme le \og Plan Maroc Vert \fg{} ou la strat\'egie
+\og G\'en\'eration Green 2020-2030 \fg{}, visant \`a moderniser l'agriculture
+et \`a valoriser le capital humain rural.
+
+Cependant, l'agriculture moderne doit faire face \`a une multitude de
+d\'efis complexes~: la volatilit\'e des prix du march\'e, l'augmentation
+exponentielle des co\^uts des intrants (engrais, produits
+phytosanitaires), et la n\'ecessit\'e imp\'erieuse d'optimiser des ressources
+de plus en plus rares telles que l'eau et l'\'energie. Dans ce contexte
+de comp\'etitivit\'e accrue, la rentabilit\'e d'une exploitation agricole ne
+d\'epend plus uniquement du volume de production, mais repose
+essentiellement sur une ma\^itrise rigoureuse et analytique des co\^uts
+de production.
+
+Paradoxalement, bien que les technologies de terrain (irrigation
+goutte-\`a-goutte, capteurs connect\'es, m\'ecanisation avanc\'ee) se soient
+largement d\'emocratisees, la gestion financi\`ere et administrative des
+exploitations demeure souvent archa\"ique. De nombreux agriculteurs,
+en particulier au sein des petites et moyennes structures, s'appuient
+encore sur des m\'ethodes de suivi manuelles ou des fichiers Excel
+disparates, rendant illusoire toute tentative d'avoir une vision
+globale et en temps r\'eel de leur activit\'e. Il devient donc crucial
+d'accompagner la transition num\'erique du monde agricole en proposant
+des solutions logicielles adapt\'ees, facilitateurs d'une
+\og agriculture de pr\'ecision financi\`ere \fg{}.
+
+\section*{Probl\'ematique}
+\addcontentsline{toc}{section}{Probl\'ematique}
+
+Face \`a cette r\'ealit\'e, la difficult\'e majeure r\'eside dans le suivi pr\'ecis
+et l'imputation correcte de chaque d\'epense \`a une culture ou \`a une
+parcelle sp\'ecifique. La complexit\'e des exploitations modernes,
+multi-parcelles et multi-cultures, rend le calcul de rentabilit\'e
+extr\^emement difficile. Comment un chef d'exploitation peut-il
+d\'eterminer avec exactitude le co\^ut de revient r\'eel d'un kilogramme
+de r\'ecolte produit~? Comment peut-il centraliser, de mani\`ere s\'ecuris\'ee
+et ergonomique, les d\'epenses h\'et\'erog\`enes li\'ees \`a l'irrigation, la
+consommation des stocks (intrants) et la main-d'\oe{}uvre afin d'\'eviter
+la navigation \`a vue et les pertes financi\`eres inattendues~?
+
+La probl\'ematique centrale de ce projet s'articule donc autour de la
+conception d'un syst\`eme d'information int\'egr\'e, capable de centraliser
+ces donn\'ees disparates pour fournir des indicateurs de performance (KPI)
+clairs et actionnables, permettant \textit{in fine} de calculer le
+Retour sur Investissement (ROI) de mani\`ere automatis\'ee et fiable.
+
+\section*{Objectifs du projet}
+\addcontentsline{toc}{section}{Objectifs du projet}
+
+Pour r\'epondre \`a cette probl\'ematique, l'objectif principal est de
+concevoir et de r\'ealiser l'application web \textbf{Rivulis Cost
+Optimizer}. Ce projet s'articule autour des objectifs sp\'ecifiques
+suivants~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Centralisation des donn\'ees m\'etier :} D\'evelopper des
+    modules d\'edi\'es pour la gestion des cultures, le suivi de l'inventaire
+    et la comptabilisation de la main-d'\oe{}uvre (incluant le param\'etrage
+    des taux CNSS).
+    \item \textbf{Analyse de rentabilit\'e :} Mettre en place des algorithmes
+    de calcul du co\^ut de production et du ROI pour \'eclairer les prises
+    de d\'ecision strat\'egiques.
+    \item \textbf{Tra\c{c}abilit\'e et S\'ecurit\'e :} Int\'egrer un syst\`eme d'Audit
+    Trail complet et une gestion stricte des authentifications.
+    \item \textbf{Exp\'erience Utilisateur (UX) :} Cr\'eer une interface
+    moderne incluant une cartographie g\'eospatiale des parcelles agricoles.
+\end{itemize}
+
+\begin{infobox}[Stack technique]
+L'architecture \textbf{N-Tiers} s'appuie sur \textbf{Spring Boot (Java)}
+pour le backend, \textbf{React (TypeScript)} pour le frontend, et
+\textbf{PostgreSQL} pour la base de donn\'ees relationnelle.
+\end{infobox}
+
+\section*{Structure du rapport}
+\addcontentsline{toc}{section}{Structure du rapport}
+
+Ce rapport est organis\'e en sept chapitres~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Chapitre 1 :} Pr\'esentation de l'organisme d'accueil et du contexte g\'en\'eral.
+    \item \textbf{Chapitre 2 :} Analyse des besoins et \'etude de l'existant.
+    \item \textbf{Chapitre 3 :} M\'ethodologie de d\'eveloppement (Agile Scrum).
+    \item \textbf{Chapitre 4 :} Conception du syst\`eme (Mod\'elisation UML).
+    \item \textbf{Chapitre 5 :} Architecture technique et choix technologiques.
+    \item \textbf{Chapitre 6 :} R\'ealisation et interfaces.
+    \item \textbf{Chapitre 7 :} Tests, validation et d\'eploiement.
+\end{itemize}
+
+Une conclusion g\'en\'erale viendra cl\^oturer ce manuscrit en soulignant
+les enseignements tir\'es et les perspectives d'\'evolution.
+
+% ==================== CHAPITRE 1 ====================
+\chapter{Organisme d'accueil : Rivulis Irrigation}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce premier chapitre a pour vocation de pr\'esenter le cadre institutionnel
+et professionnel dans lequel s'inscrit ce projet de fin d'\'etudes.
+Nous y d\'ecrirons en d\'etail l'entreprise d'accueil, \textbf{Rivulis
+Irrigation}, son historique, sa fiche signal\'etique, son domaine
+d'activit\'e, ses produits phares, sa pr\'esence mondiale, ainsi que son
+positionnement strat\'egique en France. Nous pr\'esenterons \'egalement le
+d\'epartement au sein duquel le stage a \'et\'e effectu\'e, et l'environnement
+technique qui a encadr\'e le d\'eveloppement du projet.
+
+\section{Historique et pr\'esentation du groupe Rivulis}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.55\linewidth]{Rivulis.jpg}
+    \caption{Logo officiel de Rivulis Irrigation}
+    \label{fig:rivulis-logo}
+\end{figure}
+
+Rivulis est une entreprise priv\'ee internationale de premier plan,
+sp\'ecialis\'ee dans la micro-irrigation et l'irrigation goutte-\`a-goutte.
+Son nom est issu du latin \textit{rivulus}, signifiant \og petit
+ruisseau \fg{}, symbolisant l'essence m\^eme de sa mission~: apporter
+une rivi\`ere de vie aux cultures \`a travers des solutions d'hydratation
+pr\'ecises et intelligentes.
+
+Le groupe cumule \textbf{plus de 80~ans d'expertise} dans le
+d\'eveloppement, la fabrication et le d\'eploiement de solutions de
+micro-irrigation \`a travers le monde. Cette long\'evit\'e exceptionnelle
+est le fruit d'une strat\'egie de croissance externe ambitieuse~: la
+fusion de cinq acteurs historiques et pionniers du secteur.
+
+En 2024, une nouvelle \'etape strat\'egique majeure a \'et\'e franchie~:
+l'annonce de la \textbf{fusion avec la division internationale de
+Jain Irrigation Systems}, afin de constituer un v\'eritable leader
+mondial de l'irrigation et de la lutte contre le changement climatique.
+Rivulis est aujourd'hui d\'etenu par \textbf{Temasek} (fonds souverain
+singapourien) et \textbf{Jain Irrigation Systems}.
+
+\begin{infobox}[Chiffres cl\'es du groupe Rivulis (2024--2025)]
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Fondation :} 1966 (h\'eritage remontant \`a 1937 via NaanDanJain)
+    \item \textbf{Si\`ege international :} Singapour
+    \item \textbf{Pr\'esident :} Eran Ossmy
+    \item \textbf{Effectif :} Plus de 2\,500 collaborateurs dans 35~pays
+    \item \textbf{Sites de production :} 19~usines dans plus de 15~pays
+    \item \textbf{Centres R\&D :} 3 (Isra\"el, Gr\`ece, Californie -- \'Etats-Unis)
+    \item \textbf{R\'eseau partenaires :} Plus de 6\,000 partenaires et 7\,000 agriculteurs
+    \item \textbf{Pr\'esence commerciale :} Plus de 120~pays
+\end{itemize}
+\end{infobox}
+
+\section{Fiche signal\'etique}
+
+\begin{table}[h!]
+\centering
+\small
+\caption{Fiche signal\'etique de Rivulis Irrigation France}
+\label{tab:fiche-signaletique}
+\begin{tabularx}{\linewidth}{@{} P{5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Information} \\
+    \midrule
+    \textbf{D\'enomination sociale}
+        & Rivulis Irrigation S.A.S. (France) \\
+    \textbf{Forme juridique}
+        & Soci\'et\'e par Actions Simplifi\'ee (SAS) \\
+    \textbf{Date de cr\'eation}
+        & 1\textsuperscript{er} mai 1987 (entit\'e FR) \\
+    \textbf{Si\`ege social (groupe)}
+        & 60B Orchard Road, \#06-18, The Atrium @ Orchard, Singapour \\
+    \textbf{Si\`ege social (France)}
+        & 13 Chemin de Novital, ZI La Pointe, 31150 Lespinasse, France \\
+    \textbf{Secteur d'activit\'e}
+        & Fabrication et distribution de syst\`emes de micro-irrigation \\
+    \textbf{Produits principaux}
+        & Gaines goutte-\`a-goutte, tubes, micro-asperseurs, filtres, vannes \\
+    \textbf{Site web}
+        & \url{https://www.rivulis.com} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Domaine d'activit\'e et produits phares}
+
+Rivulis se positionne comme un \textbf{innovateur mondial en
+micro-irrigation}, avec pour mission centrale de rendre la
+micro-irrigation accessible \`a tous les agriculteurs, des petites
+exploitations familiales aux grandes plantations industrielles.
+L'offre produit de Rivulis est la plus compl\`ete du march\'e de la
+micro-irrigation. Elle se d\'ecline en plusieurs gammes~: les gaines de
+goutte-\`a-goutte (Drip Tapes), les lignes de goutte-\`a-goutte
+(Drip Lines) et les micro-asperseurs (Micro Sprinklers).
+
+\section{Rivulis France}
+
+La France repr\'esente un march\'e strat\'egique pour Rivulis, abritant
+l'une des entit\'es cl\'es du groupe en Europe. Cr\'e\'ee en 1987,
+\textbf{Rivulis Irrigation SAS} est implant\'ee \`a
+\textbf{Lespinasse (31150)}, en r\'egion Occitanie, et joue un r\^ole
+central dans la cha\^ine de valeur europ\'eenne. L'entit\'e fran\c{c}aise
+concentre ses activit\'es autour de la fabrication industrielle et du
+commerce de gros d'\'equipements agricoles sp\'ecialis\'es dans l'irrigation.
+
+\section{D\'epartement d'accueil : Digital \& Innovation}
+
+Ce projet de fin d'\'etudes a \'et\'e r\'ealis\'e au sein du
+\textbf{D\'epartement Digital \& Innovation} de Rivulis. Ce d\'epartement
+a pour mission strat\'egique de pilotage de la \textbf{transformation
+num\'erique} de l'entreprise et de d\'evelopper des solutions logicielles
+\`a haute valeur ajout\'ee pour les clients internes et externes, telles
+que la plateforme Manna Irrigation Intelligence et l'application objet
+de ce PFE~: \textit{Rivulis Cost Optimizer}.
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Ce chapitre nous a permis de dresser un portrait complet de
+\textbf{Rivulis Irrigation France}, entreprise d'accueil de ce projet
+de fin d'\'etudes. L'environnement professionnel riche du
+\textbf{D\'epartement Digital \& Innovation} a fourni le cadre id\'eal
+pour concevoir l'application. Le chapitre suivant sera consacr\'e \`a
+l'analyse des besoins et \`a l'\'etude de l'existant.
+
+% ==================== CHAPITRE 2 ====================
+\chapter{Analyse et \'etude de l'existant}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Ce deuxi\`eme chapitre pr\'esente l'analyse du syst\`eme existant et
+l'identification pr\'ecise des besoins auxquels l'application
+\textit{Rivulis Cost Optimizer} doit r\'epondre. Cette phase d'analyse
+constitue le socle indispensable \`a toute d\'emarche de conception
+logicielle rigoureuse.
+
+\section{Description du syst\`eme actuel et critique de l'existant}
+
+L'\'etude de l'existant est une \'etape primordiale dans le cycle de
+d\'eveloppement d'un logiciel. Elle permet de comprendre le mode de
+fonctionnement actuel, d'identifier les processus en place et de mettre
+en lumi\`ere les dysfonctionnements ou les limites qui justifient le
+d\'eveloppement d'une nouvelle solution.
+
+\subsection{M\'ethodes de gestion actuelles}
+
+Actuellement, la majorit\'e des exploitations agricoles, y compris celles
+collaborant avec Rivulis, s'appuient sur des m\'ethodes de gestion
+traditionnelles et souvent fragment\'ees pour le suivi de leurs
+op\'erations et de leurs finances~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Support papier et carnets de champ :} Les chefs d'\'equipe
+    notent quotidiennement les heures travaill\'ees par les ouvriers, les
+    quantit\'es d'engrais utilis\'ees et les dur\'ees d'irrigation sur des
+    carnets physiques.
+    \item \textbf{Tableurs (Microsoft Excel) :} Les donn\'ees sont ensuite
+    ressaisies manuellement par le personnel administratif dans des fichiers
+    Excel disparates. Chaque type de co\^ut (main-d'\oe{}uvre, eau, intrants)
+    est souvent g\'er\'e dans un fichier s\'epar\'e.
+    \item \textbf{Absence d'outils de cartographie int\'egr\'es :} Le suivi
+    des parcelles se fait mentalement ou sur des plans statiques, sans lien
+    direct avec les bases de donn\'ees financi\`eres.
+\end{itemize}
+
+\subsection{Critique de l'existant et limites identifi\'ees}
+
+Ce mode de fonctionnement, bien qu'historiquement ancr\'e, pr\'esente des
+lacunes critiques qui impactent directement la rentabilit\'e des
+exploitations~:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Redondance et risque d'erreur :} La double saisie (du
+    papier vers Excel) augmente consid\'erablement le risque d'erreurs
+    humaines et de perte de donn\'ees.
+    \item \textbf{Manque de tra\c{c}abilit\'e et d'historisation :}
+    L'utilisation de fichiers Excel rend difficile le suivi des
+    modifications (qui a modifi\'e un co\^ut, quand et pourquoi~?),
+    ce qui pose un probl\`eme d'auditabilit\'e.
+    \item \textbf{Incapacit\'e \`a calculer un ROI pr\'ecis :} L'\'eclatement
+    des donn\'ees emp\^eche de calculer facilement le co\^ut de revient d'une
+    culture sp\'ecifique sur une parcelle donn\'ee. Les charges fixes
+    (amortissement du mat\'eriel, location) sont rarement r\'eparties
+    correctement sur les cultures.
+    \item \textbf{Absence de temps r\'eel :} Les bilans financiers sont
+    souvent r\'ealis\'es en fin de saison. Si une culture consomme trop de
+    ressources ou si un budget est d\'epass\'e en milieu de saison,
+    l'agriculteur ne s'en rend compte que trop tard.
+\end{enumerate}
+
+Face \`a ces limites, le d\'eveloppement d'une plateforme unifi\'ee telle
+que \textbf{Rivulis Cost Optimizer} devient une \'evidence pour assurer
+une transition vers une gestion agricole pr\'edictive et optimis\'ee.
+
+\input{rapport/ch2_avant_apres}
+
+\subsection{\'Etude comparative des solutions existantes (Benchmark)}
+
+Avant de concevoir notre solution, une \'etude comparative des principales
+plateformes de gestion agricole disponibles sur le march\'e a \'et\'e r\'ealis\'ee
+afin de positionner \textit{Rivulis Cost Optimizer} et de justifier sa
+valeur ajout\'ee.
+
+\begin{table}[h!]
+\centering\small
+\caption{Benchmark des solutions de gestion agricole existantes}
+\label{tab:benchmark}
+\begin{tabularx}{\linewidth}{@{} P{2.5cm} C{1.5cm} C{1.5cm} C{1.5cm} C{1.5cm} C{1.8cm} @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Crit\`ere} & \thead{Agrivi} & \thead{Farm\-ERP} & \thead{SAP Agri.} & \thead{Excel} & \thead{Rivulis C.O.} \\
+    \midrule
+    Co\^uts OPEX/CAPEX  & Partiel  & Oui & Oui & Manuel  & \textbf{Oui} \\
+    Calcul ROI auto.    & Non      & Partiel & Oui & Non  & \textbf{Oui} \\
+    Cartographie        & Oui      & Non & Oui & Non     & \textbf{Oui} \\
+    Audit Trail         & Non      & Non & Oui & Non     & \textbf{Oui} \\
+    Gestion CNSS        & Non      & Non & Non & Manuel  & \textbf{Oui} \\
+    Multi-entreprise    & Oui      & Oui & Oui & Non     & \textit{En cours} \\
+    Support mobile nat. & Oui      & Partiel & Oui & Non & \textit{Pr\'evu} \\
+    Open Source / SaaS  & SaaS     & SaaS & Licence & -- & \textbf{SaaS} \\
+    Co\^ut              & \'Elev\'e & Moyen & Tr\`es \'elev\'e & Gratuit & \textbf{Abordable} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+L'analyse comparative montre que les solutions existantes sont soit trop
+g\'en\'eralistes (SAP), soit incompl\`etes sur les aspects financiers
+sp\'ecifiques \`a l'irrigation (Agrivi). \textit{Rivulis Cost Optimizer} se
+distingue par son approche int\'egr\'ee combinant la gestion financi\`ere
+OPEX/CAPEX avec amortissement, le calcul automatis\'e du ROI et la
+tra\c{c}abilit\'e compl\`ete (Audit Trail). Il convient cependant de noter que
+certaines fonctionnalit\'es (application mobile native, gestion
+multi-entreprises) repr\'esentent des axes d'am\'elioration futures par
+rapport aux solutions \'etablies comme SAP ou Agrivi.
+
+\section{\'Etude de faisabilit\'e}
+
+Avant d'entamer la phase de sp\'ecification et de conception, il est
+indispensable de r\'ealiser une \'etude de faisabilit\'e pour s'assurer de
+la viabilit\'e du projet \textit{Rivulis Cost Optimizer}. Cette \'etude
+s'articule autour de trois axes majeurs~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Faisabilit\'e technique :} L'architecture N-Tiers
+    envisag\'ee s'appuie sur des technologies open-source \'eprouv\'ees
+    (Java/Spring Boot, React, PostgreSQL). L'\'equipe de d\'eveloppement
+    poss\`ede les comp\'etences n\'ecessaires pour impl\'ementer ces
+    technologies, garantissant ainsi la faisabilit\'e technique du projet.
+    \item \textbf{Faisabilit\'e \'economique :} Le projet \'etant d\'evelopp\'e
+    en interne avec des outils open-source, les co\^uts li\'es aux licences
+    logicielles sont nuls. L'investissement principal r\'eside dans le temps
+    de d\'eveloppement et l'h\'ebergement futur, des co\^uts largement
+    justifi\'es par les gains de productivit\'e attendus.
+    \item \textbf{Faisabilit\'e op\'erationnelle :} La plateforme sera
+    con\c{c}ue avec une interface utilisateur intuitive (UX/UI) pour
+    faciliter son adoption par les agriculteurs et techniciens sur le
+    terrain, m\^eme ceux peu habitu\'es aux outils informatiques complexes.
+\end{itemize}
+
+\section{Analyse des risques}
+
+L'identification et la gestion proactive des risques est une étape indispensable
+dans toute démarche de gestion de projet sérieuse. Le tableau ci-dessous recense
+les principaux risques identifiés pour le projet \textit{Rivulis Cost Optimizer},
+leur probabilité, leur impact et les mesures de mitigation mises en place.
+
+\begin{table}[h!]
+\centering\small
+\caption{Matrice des risques du projet}
+\label{tab:risques}
+\begin{tabularx}{\linewidth}{@{} P{3.8cm} C{1.5cm} C{1.3cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Risque identifié} & \thead{Probabilité} & \thead{Impact} & \thead{Mesure de mitigation} \\
+    \midrule
+    \textbf{Complexité de l'intégration JWT + Spring Security}
+        & Moyenne & Élevé
+        & Mise en place d'une configuration Spring Security documentée dès le Sprint 0 ;
+          tests d'intégration systématiques sur tous les endpoints protégés. \\[6pt]
+    \textbf{Dégradation des performances avec un grand volume de données}
+        & Faible & Élevé
+        & Pagination côté serveur obligatoire (Spring Data \texttt{Pageable}) ;
+          indexation des colonnes clés (\texttt{user\_id}, \texttt{crop\_id},
+          \texttt{date}) dans PostgreSQL. \\[6pt]
+    \textbf{Évolution des besoins en cours de projet}
+        & Élevée & Moyen
+        & Méthodologie Agile Scrum : re-priorisation du backlog à chaque sprint review ;
+          périmètre fonctionnel validé par le Product Owner avant chaque sprint. \\[6pt]
+    \textbf{Problèmes de compatibilité des versions (Java 17, Spring Boot 3, React 18)}
+        & Moyenne & Moyen
+        & Conteneurisation Docker dès le Sprint 0 pour garantir un environnement
+          reproductible ; \texttt{pom.xml} et \texttt{package.json} figés par sprint. \\[6pt]
+    \textbf{Disponibilité limitée de l'encadrant professionnel}
+        & Faible & Moyen
+        & Sprint reviews planifiées à l'avance ; documentation continue des décisions
+          via le journal de bord de stage. \\[6pt]
+    \textbf{Faille de sécurité (exposition des données financières)}
+        & Faible & Très élevé
+        & Isolation Multi-tenant stricte par \texttt{userId} dans chaque requête ;
+          hachage Bcrypt, CORS restrictif, variables d'environnement pour les
+          secrets (JWT\_SECRET, DB\_PASSWORD). \\[6pt]
+    \textbf{Non-adoption par les utilisateurs finaux}
+        & Moyenne & Élevé
+        & Design UX/UI moderne et responsive ; mode sombre disponible ; interface
+          en français ; guide d'installation simplifié fourni en annexe. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{keywordbox}
+\textbf{\textcolor{emsigreen}{Légende :}}
+\textbullet{} \textbf{Probabilité :} Faible~= peu probable / Moyenne~= possible /
+Élevée~= probable \quad
+\textbullet{} \textbf{Impact :} Moyen~= gêne fonctionnelle /
+Élevé~= blocage partiel / Très élevé~= menace critique pour le projet.
+\end{keywordbox}
+
+\section{Analyse et sp\'ecification des besoins}
+
+L'analyse des besoins consiste \`a d\'efinir clairement ce que le futur
+syst\`eme doit accomplir (besoins fonctionnels) et les contraintes
+techniques qu'il doit respecter (besoins non fonctionnels).
+
+\subsection{Besoins fonctionnels}
+
+Les besoins fonctionnels d\'ecrivent les actions et les services que
+l'application doit offrir aux utilisateurs. Pour notre syst\`eme, ils ont
+\'et\'e regroup\'es autour des modules m\'etiers suivants~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Module de gestion des utilisateurs et de la s\'ecurit\'e :}
+    \begin{itemize}[label=--]
+        \item S'authentifier de mani\`ere s\'ecuris\'ee.
+        \item G\'erer des r\^oles et des permissions (G\'erant, Technicien, Comptable).
+        \item Garantir l'isolation des donn\'ees entre les diff\'erentes fermes
+        (Architecture Multi-tenant).
+    \end{itemize}
+
+    \item \textbf{Module de gestion agricole (Cultures et Parcelles) :}
+    \begin{itemize}[label=--]
+        \item Cr\'eer, modifier et archiver des cultures (nom, vari\'et\'e,
+        superficie, dates pr\'evues).
+        \item Visualiser les parcelles agricoles sur une carte interactive.
+    \end{itemize}
+
+    \item \textbf{Module financier et gestion des co\^uts (OPEX/CAPEX) :}
+    \begin{itemize}[label=--]
+        \item Enregistrer les d\'epenses variables (intrants, eau, carburant)
+        et les lier \`a une culture sp\'ecifique.
+        \item Enregistrer les d\'epenses fixes (loyers, machines) et g\'erer
+        leur amortissement sur plusieurs ann\'ees (CAPEX).
+        \item G\'erer des enveloppes budg\'etaires annuelles, mensuelles et par
+        cat\'egorie, avec alertes en cas de d\'epassement.
+    \end{itemize}
+
+    \item \textbf{Module des Ressources Humaines :}
+    \begin{itemize}[label=--]
+        \item G\'erer le personnel permanent et saisonnier.
+        \item Enregistrer les heures travaill\'ees et calculer automatiquement
+        la paie en int\'egrant les cotisations sociales (CNSS).
+        \item G\'erer les avances sur salaires.
+    \end{itemize}
+
+    \item \textbf{Module d'analyse et Dashboard :}
+    \begin{itemize}[label=--]
+        \item G\'en\'erer des tableaux de bord dynamiques r\'esumant les
+        indicateurs cl\'es de performance (KPIs).
+        \item Calculer automatiquement le Retour sur Investissement (ROI)
+        global et par culture.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Besoins non fonctionnels}
+
+Les besoins non fonctionnels d\'efinissent les crit\`eres de qualit\'e,
+de performance et de s\'ecurit\'e que l'application doit satisfaire~:
+
+\begin{table}[h!]
+\centering\small
+\caption{Sp\'ecifications des besoins non fonctionnels}
+\label{tab:besoins-non-fonctionnels}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Crit\`ere} & \thead{Description et exigences} \\
+    \midrule
+    \textbf{S\'ecurit\'e et Confidentialit\'e}
+        & Les mots de passe doivent \^etre hach\'es (Bcrypt). L'API doit \^etre
+        prot\'eg\'ee par des tokens JWT. Une politique CORS stricte doit \^etre
+        configur\'ee pour l'environnement de production. \\[4pt]
+    \textbf{Performance et Scalabilit\'e}
+        & Le backend doit pouvoir g\'erer un grand volume de donn\'ees sans
+        latence. Les longues listes (historique des co\^uts, r\'ecoltes) doivent
+        obligatoirement utiliser la pagination c\^ot\'e serveur pour ne pas
+        surcharger la m\'emoire du navigateur. \\[4pt]
+    \textbf{Ergonomie et UX/UI}
+        & L'interface doit \^etre intuitive, \og{}responsive\fg{} (adaptable aux
+        tablettes pour une utilisation sur le terrain) et proposer un
+        \og{}Dark Mode\fg{} pour r\'eduire la fatigue visuelle des utilisateurs. \\[4pt]
+    \textbf{Tra\c{c}abilit\'e}
+        & Toute action de modification ou de suppression de donn\'ees financi\`eres
+        doit \^etre trac\'ee dans un \og{}Audit Trail\fg{} (qui a fait quoi,
+        et \`a quelle heure). \\[4pt]
+    \textbf{D\'eploiement}
+        & L'application doit \^etre enti\`erement conteneuris\'ee (Docker) pour
+        garantir un d\'eploiement fluide et reproductible sur n'importe quel
+        environnement Cloud. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Ce chapitre nous a permis de mettre en \'evidence les limites des m\'ethodes
+de gestion traditionnelles dans le secteur agricole et de justifier
+l'int\'er\^et de la plateforme \textit{Rivulis Cost Optimizer}. Gr\^ace \`a une
+analyse rigoureuse, nous avons pu dresser un cahier des charges pr\'ecis,
+d\'efinissant les fonctionnalit\'es attendues par les utilisateurs finaux
+ainsi que les exigences techniques impos\'ees par les standards
+professionnels actuels. Le chapitre suivant sera consacr\'e \`a la
+méthodologie de développement.

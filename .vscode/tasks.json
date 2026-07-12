@@ -1,0 +1,106 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Démarrer PostgreSQL (Docker)",
+      "type": "shell",
+      "command": "docker compose up db -d",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "echo": true
+      }
+    },
+    {
+      "label": "2. Démarrer Backend (Spring Boot)",
+      "type": "shell",
+      "command": "mvn spring-boot:run -DskipTests",
+      "options": {
+        "cwd": "${workspaceFolder}/backend",
+        "env": {
+          "JAVA_HOME": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\jdk-17\\jdk-17.0.10+7",
+          "PATH": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\jdk-17\\jdk-17.0.10+7\\bin;${env:PATH}"
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "echo": true
+      },
+      "dependsOn": "1. Démarrer PostgreSQL (Docker)"
+    },
+    {
+      "label": "3. Démarrer Frontend (Vite)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "echo": true
+      }
+    },
+    {
+      "label": "🚀 Lancer TOUT le projet",
+      "dependsOn": [
+        "1. Démarrer PostgreSQL (Docker)",
+        "2. Démarrer Backend (Spring Boot)",
+        "3. Démarrer Frontend (Vite)"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "🛑 Arrêter PostgreSQL (Docker)",
+      "type": "shell",
+      "command": "docker compose down",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "📦 Build Backend (JAR)",
+      "type": "shell",
+      "command": "mvn clean package -DskipTests",
+      "options": {
+        "cwd": "${workspaceFolder}/backend",
+        "env": {
+          "JAVA_HOME": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\jdk-17\\jdk-17.0.10+7",
+          "PATH": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\jdk-17\\jdk-17.0.10+7\\bin;${env:PATH}"
+        }
+      },
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ]
+}

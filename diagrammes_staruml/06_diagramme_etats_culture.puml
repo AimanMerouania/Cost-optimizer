@@ -1,0 +1,91 @@
+@startuml Diagramme_Etats_Culture
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam roundcorner 8
+
+skinparam state {
+    BackgroundColor #FEFECE
+    BorderColor #A08000
+    FontColor #333333
+    FontStyle bold
+    ArrowColor #555555
+}
+
+title
+<b>Rivulis Cost Optimizer</b>
+<i>Diagramme d'États-Transitions — Cycle de Vie d'une Culture</i>
+end title
+
+[*] --> PLANIFIEE : Création de\nla culture
+
+state PLANIFIEE as "Planifiée\n(PLANNED)" #E8F5E9 {
+}
+
+state PLANTEE as "Plantée\n(PLANTED)" #C8E6C9 {
+}
+
+state EN_CROISSANCE as "En Croissance\n(GROWING)" #FFF9C4 {
+}
+
+state RECOLTEE as "Récoltée\n(HARVESTED)" #BBDEFB {
+}
+
+state ARCHIVEE as "Archivée\n(ARCHIVED)" #E0E0E0 {
+}
+
+PLANIFIEE --> PLANTEE : datePlantation renseignée\n[Mise en terre effectuée]
+PLANIFIEE --> ARCHIVEE : Annulation du projet
+
+PLANTEE --> EN_CROISSANCE : Début de la phase\nde croissance
+
+EN_CROISSANCE --> RECOLTEE : Récolte enregistrée\n/ rendementRéel mis à jour
+EN_CROISSANCE --> ARCHIVEE : Perte totale\n(intempéries, maladie)
+
+RECOLTEE --> ARCHIVEE : Saison terminée\n/ Analyse ROI complétée
+
+RECOLTEE --> [*] : Fin du cycle
+
+note right of PLANIFIEE
+  <b>Actions possibles :</b>
+  • Modifier les détails
+  • Ajouter coordonnées GPS
+  • Définir le budget prévisionnel
+  • Ajouter des charges estimées
+end note
+
+note right of EN_CROISSANCE
+  <b>Actions possibles :</b>
+  • Enregistrer des charges (intrants, MO)
+  • Planifier l'irrigation
+  • Gérer les tâches
+  • Consommer du stock (inventaire)
+end note
+
+note right of RECOLTEE
+  <b>Actions possibles :</b>
+  • Enregistrer les récoltes
+  • Calculer le revenu
+  • Analyser le ROI
+  • Exporter le rapport
+end note
+
+note bottom of ARCHIVEE
+  <b>Données conservées</b>
+  pour l'historique et
+  les analyses inter-saisons.
+end note
+
+legend bottom right
+  |= Couleur |= Statut |
+  | <#E8F5E9> | Planifiée |
+  | <#C8E6C9> | Plantée |
+  | <#FFF9C4> | En Croissance |
+  | <#BBDEFB> | Récoltée |
+  | <#E0E0E0> | Archivée |
+endlegend
+
+footer <i>Rivulis Cost Optimizer — États-Transitions Culture — %date("yyyy-MM-dd")</i>
+@enduml

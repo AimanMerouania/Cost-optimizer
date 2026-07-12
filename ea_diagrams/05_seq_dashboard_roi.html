@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Séquence Dashboard et ROI — Rivulis Cost Optimizer</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #ffffff;
+    font-family: 'Segoe UI', 'Arial', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  .ea-canvas {
+    background: #ffffff;
+    position: relative;
+    width: 1400px;
+    padding: 50px 40px;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .ea-diagram-tab {
+    position: absolute;
+    top: 0; left: 0;
+    background: linear-gradient(180deg, #f0f0f0 0%, #d8d8d8 100%);
+    border-right: 1px solid #888;
+    border-bottom: 1px solid #888;
+    padding: 4px 16px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #333;
+    z-index: 10;
+  }
+  .mermaid {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+</style>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#E6EEF8',
+      primaryTextColor: '#000000',
+      primaryBorderColor: '#6688BB',
+      lineColor: '#4466AA',
+      secondaryColor: '#FFFFDD',
+      tertiaryColor: '#FEFFDD',
+      fontFamily: 'Segoe UI, Arial, sans-serif',
+      actorBkg: '#FFFFDD',
+      actorBorder: '#6688BB',
+      actorTextColor: '#000000',
+      signalColor: '#222222',
+      signalTextColor: '#333333',
+      labelBoxBkgColor: '#E1F5FE',
+      labelBoxBorderColor: '#0277BD',
+      labelTextColor: '#000000',
+      loopTextColor: '#000000',
+      noteBkgColor: '#FEFFDD',
+      noteTextColor: '#000000',
+      noteBorderColor: '#A80036'
+    },
+    sequence: {
+      actorMargin: 50,
+      boxMargin: 10,
+      boxTextMargin: 5,
+      noteMargin: 10,
+      messageMargin: 35,
+      mirrorActors: false,
+      bottomMarginAdj: 1,
+      useMaxWidth: false,
+      rightAngles: false,
+      showSequenceNumbers: true
+    }
+  });
+</script>
+</head>
+<body>
+
+<div class="ea-canvas">
+  <div class="ea-diagram-tab">☐ sd Diagramme de Séquence : UC9 - Consulter le Tableau de Bord</div>
+
+  <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Utilisateur as Utilisateur
+    participant React as Interface React
+    participant StatCtrl as StatisticsController
+    participant StatSvc as StatisticsService
+    participant CostRepo as CostRepository
+    participant HarvRepo as HarvestRepository
+    participant BudgRepo as BudgetRepository
+    participant DB as Base PostgreSQL
+
+    Utilisateur->>React: Ouvre le Tableau de Bord
+    React->>StatCtrl: GET /api/statistics/summary + JWT
+    
+    activate StatCtrl
+    StatCtrl->>StatSvc: getSummary()
+    
+    activate StatSvc
+    StatSvc->>StatSvc: userId = getCurrentUser().getId()
+
+    par Parallélisation des requêtes
+        StatSvc->>CostRepo: sumByUserId(userId)
+        activate CostRepo
+        CostRepo->>DB: SELECT SUM(amount) FROM costs
+        DB-->>CostRepo: totalSpent
+        CostRepo-->>StatSvc: Double
+        deactivate CostRepo
+
+        StatSvc->>CostRepo: sumOpexByUserId(userId)
+        CostRepo->>DB: SELECT SUM(amount) WHERE costType='OPERATIONAL'
+        DB-->>CostRepo: totalOpex
+
+        StatSvc->>CostRepo: sumAmortizedCapexByUserId(userId)
+        CostRepo->>DB: SELECT SUM(amount/amortizationYears) WHERE costType='FIXED'
+        DB-->>CostRepo: totalAmortizedCapex
+
+        StatSvc->>HarvRepo: sumRevenueByUserId(userId)
+        activate HarvRepo
+        HarvRepo->>DB: SELECT SUM(revenue) FROM harvests
+        DB-->>HarvRepo: totalRevenue
+        HarvRepo-->>StatSvc: Double
+        deactivate HarvRepo
+
+        StatSvc->>BudgRepo: findByUserAndYear(user, currentYear)
+        activate BudgRepo
+        BudgRepo->>DB: SELECT * FROM budgets WHERE year=?
+        DB-->>BudgRepo: List<Budget>
+        BudgRepo-->>StatSvc: Budgets
+        deactivate BudgRepo
+    end
+
+    StatSvc->>StatSvc: Calculer Utilisation Budget
+    Note over StatSvc: budgetUtilization = (totalSpent / budgetAnnuel) * 100
+
+    StatSvc->>StatSvc: Calculer Bénéfice Brut (RG7)
+    Note over StatSvc: grossProfit = totalRevenue - totalOpex - totalAmortizedCapex
+
+    StatSvc->>StatSvc: Calculer ROI (RG8)
+    Note over StatSvc: ROI = (grossProfit / (totalOpex + totalAmortizedCapex)) * 100
+
+    StatSvc-->>StatCtrl: Map<String, Object> KPIs
+    deactivate StatSvc
+    
+    StatCtrl-->>React: 200 OK + JSON (Summary Data)
+    deactivate StatCtrl
+    
+    React->>React: Génère les Graphiques (Chart.js / Recharts)
+    React-->>Utilisateur: Affiche KPIs (ROI, Bénéfice, Budget)
+  </div>
+</div>
+
+</body>
+</html>

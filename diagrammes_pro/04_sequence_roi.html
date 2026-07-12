@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Diagramme de Séquence — Analyse Rentabilité ROI</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #fff; font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+</style>
+</head>
+<body>
+<svg width="1250" height="950" viewBox="0 0 1250 950" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="shadow" x="-3%" y="-3%" width="108%" height="108%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#00000018"/>
+    </filter>
+    <marker id="arrowFilled" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+    </marker>
+    <marker id="arrowReturn" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+      <polygon points="10 0, 0 3.5, 10 7" fill="#888"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="625" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">Diagramme de Séquence — UC10 : Analyse de la Rentabilité (ROI)</text>
+  <line x1="150" y1="40" x2="1100" y2="40" stroke="#C62828" stroke-width="2"/>
+
+  <!-- Frame -->
+  <rect x="30" y="55" width="1190" height="870" rx="10" fill="none" stroke="#444" stroke-width="1.5"/>
+  <rect x="30" y="55" width="55" height="22" rx="4" fill="#444"/>
+  <text x="57" y="70" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">sd</text>
+  <text x="100" y="70" font-size="12" font-weight="bold" fill="#444">Analyse Rentabilité — Calcul ROI et Tableau de Bord</text>
+
+  <!-- ========= PARTICIPANTS ========= -->
+  <rect x="55" y="90" width="120" height="42" rx="6" fill="#E8F5E9" stroke="#2C5F2D" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="115" y="107" text-anchor="middle" font-size="10" fill="#2C5F2D">«acteur»</text>
+  <text x="115" y="123" text-anchor="middle" font-size="13" font-weight="bold" fill="#2C5F2D">Agriculteur</text>
+  <line x1="115" y1="132" x2="115" y2="880" stroke="#2C5F2D" stroke-width="1.2" stroke-dasharray="6,4"/>
+
+  <rect x="235" y="90" width="130" height="42" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="300" y="107" text-anchor="middle" font-size="10" fill="#1565C0">«boundary»</text>
+  <text x="300" y="123" text-anchor="middle" font-size="13" font-weight="bold" fill="#1565C0">Tableau de Bord</text>
+  <line x1="300" y1="132" x2="300" y2="880" stroke="#1565C0" stroke-width="1.2" stroke-dasharray="6,4"/>
+
+  <rect x="430" y="90" width="160" height="42" rx="6" fill="#FFF3E0" stroke="#E65100" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="510" y="107" text-anchor="middle" font-size="10" fill="#E65100">«control»</text>
+  <text x="510" y="123" text-anchor="middle" font-size="13" font-weight="bold" fill="#E65100">StatistiquesCtrl</text>
+  <line x1="510" y1="132" x2="510" y2="880" stroke="#E65100" stroke-width="1.2" stroke-dasharray="6,4"/>
+
+  <rect x="655" y="90" width="160" height="42" rx="6" fill="#FCE4EC" stroke="#C62828" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="735" y="107" text-anchor="middle" font-size="10" fill="#C62828">«service»</text>
+  <text x="735" y="123" text-anchor="middle" font-size="13" font-weight="bold" fill="#C62828">ServiceStatistiques</text>
+  <line x1="735" y1="132" x2="735" y2="880" stroke="#C62828" stroke-width="1.2" stroke-dasharray="6,4"/>
+
+  <rect x="880" y="90" width="140" height="42" rx="6" fill="#EDE7F6" stroke="#4A148C" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="950" y="107" text-anchor="middle" font-size="10" fill="#4A148C">«repository»</text>
+  <text x="950" y="123" text-anchor="middle" font-size="13" font-weight="bold" fill="#4A148C">Repositories</text>
+  <line x1="950" y1="132" x2="950" y2="880" stroke="#4A148C" stroke-width="1.2" stroke-dasharray="6,4"/>
+
+  <rect x="1075" y="90" width="100" height="42" rx="6" fill="#EFEBE9" stroke="#5D4037" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="1125" y="107" text-anchor="middle" font-size="10" fill="#5D4037">«entity»</text>
+  <text x="1125" y="123" text-anchor="middle" font-size="13" font-weight="bold" fill="#5D4037">BDD</text>
+  <line x1="1125" y1="132" x2="1125" y2="880" stroke="#5D4037" stroke-width="1.2" stroke-dasharray="6,4"/>
+
+  <!-- ========= FLOW ========= -->
+  <!-- 1. Accéder au tableau de bord -->
+  <rect x="109" y="155" width="12" height="30" fill="#E8F5E9" stroke="#2C5F2D" stroke-width="1"/>
+  <line x1="121" y1="165" x2="294" y2="165" stroke="#333" stroke-width="1.3" marker-end="url(#arrowFilled)"/>
+  <text x="207" y="158" text-anchor="middle" font-size="11" fill="#333">1 : accéderTableauDeBord()</text>
+
+  <!-- 2. GET /api/statistics/summary -->
+  <rect x="294" y="185" width="12" height="25" fill="#E3F2FD" stroke="#1565C0" stroke-width="1"/>
+  <rect x="504" y="195" width="12" height="25" fill="#FFF3E0" stroke="#E65100" stroke-width="1"/>
+  <line x1="306" y1="195" x2="504" y2="195" stroke="#333" stroke-width="1.3" marker-end="url(#arrowFilled)"/>
+  <text x="405" y="188" text-anchor="middle" font-size="11" fill="#333">2 : GET /api/statistiques/résumé</text>
+
+  <!-- 3. obtenirRésumé() -->
+  <rect x="729" y="228" width="12" height="500" fill="#FCE4EC" stroke="#C62828" stroke-width="1"/>
+  <line x1="516" y1="235" x2="729" y2="235" stroke="#333" stroke-width="1.3" marker-end="url(#arrowFilled)"/>
+  <text x="622" y="228" text-anchor="middle" font-size="11" fill="#333">3 : obtenirRésumé()</text>
+
+  <!-- LOOP fragment: Agrégation données -->
+  <rect x="700" y="255" width="460" height="430" rx="5" fill="none" stroke="#4A148C" stroke-width="1.3"/>
+  <rect x="700" y="255" width="65" height="20" rx="4" fill="#4A148C"/>
+  <text x="732" y="269" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">loop</text>
+  <text x="780" y="269" font-size="11" font-weight="bold" fill="#4A148C">[Agrégation des données financières]</text>
+
+  <!-- 4a. Total dépenses OPEX -->
+  <rect x="944" y="285" width="12" height="25" fill="#EDE7F6" stroke="#4A148C" stroke-width="1"/>
+  <line x1="741" y1="290" x2="944" y2="290" stroke="#333" stroke-width="1.3" marker-end="url(#arrowFilled)"/>
+  <text x="842" y="283" text-anchor="middle" font-size="11" fill="#333">4a : sommeChargesOPEX(idUtilisateur)</text>
+  <rect x="1119" y="290" width="12" height="18" fill="#EFEBE9" stroke="#5D4037" stroke-width="1"/>
+  <line x1="956" y1="295" x2="1119" y2="295" stroke="#333" stroke-width="1" marker-end="url(#arrowFilled)"/>
+  <line x1="1119" y1="305" x2="956" y2="305" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <line x1="944" y1="308" x2="741" y2="308" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <text x="842" y="322" text-anchor="middle" font-size="9" fill="#888">totalOPEX : BigDecimal</text>
+
+  <!-- 4b. Total CAPEX -->
+  <rect x="944" y="335" width="12" height="25" fill="#EDE7F6" stroke="#4A148C" stroke-width="1"/>
+  <line x1="741" y1="340" x2="944" y2="340" stroke="#333" stroke-width="1.3" marker-end="url(#arrowFilled)"/>
+  <text x="842" y="333" text-anchor="middle" font-size="11" fill="#333">4b : sommeCAPEXAmorti(idUtilisateur)</text>
+  <rect x="1119" y="340" width="12" height="18" fill="#EFEBE9" stroke="#5D4037" stroke-width="1"/>
+  <line x1="956" y1="345" x2="1119" y2="345" stroke="#333" stroke-width="1" marker-end="url(#arrowFilled)"/>
+  <line x1="1119" y1="355" x2="956" y2="355" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <line x1="944" y1="358" x2="741" y2="358" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <text x="842" y="372" text-anchor="middle" font-size="9" fill="#888">totalCAPEXAmorti : BigDecimal</text>
+
+  <!-- 4c. Total Revenus -->
+  <rect x="944" y="385" width="12" height="25" fill="#EDE7F6" stroke="#4A148C" stroke-width="1"/>
+  <line x1="741" y1="390" x2="944" y2="390" stroke="#333" stroke-width="1.3" marker-end="url(#arrowFilled)"/>
+  <text x="842" y="383" text-anchor="middle" font-size="11" fill="#333">4c : sommeRevenus(idUtilisateur)</text>
+  <rect x="1119" y="390" width="12" height="18" fill="#EFEBE9" stroke="#5D4037" stroke-width="1"/>
+  <line x1="956" y1="395" x2="1119" y2="395" stroke="#333" stroke-width="1" marker-end="url(#arrowFilled)"/>
+  <line x1="1119" y1="405" x2="956" y2="405" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <line x1="944" y1="408" x2="741" y2="408" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <text x="842" y="422" text-anchor="middle" font-size="9" fill="#888">totalRevenus : BigDecimal</text>
+
+  <!-- 4d. Budget annuel -->
+  <rect x="944" y="435" width="12" height="25" fill="#EDE7F6" stroke="#4A148C" stroke-width="1"/>
+  <line x1="741" y1="440" x2="944" y2="440" stroke="#333" stroke-width="1.3" marker-end="url(#arrowFilled)"/>
+  <text x="842" y="433" text-anchor="middle" font-size="11" fill="#333">4d : budgetsAnnée(idUtilisateur, année)</text>
+  <rect x="1119" y="440" width="12" height="18" fill="#EFEBE9" stroke="#5D4037" stroke-width="1"/>
+  <line x1="956" y1="445" x2="1119" y2="445" stroke="#333" stroke-width="1" marker-end="url(#arrowFilled)"/>
+  <line x1="1119" y1="455" x2="956" y2="455" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <line x1="944" y1="458" x2="741" y2="458" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <text x="842" y="472" text-anchor="middle" font-size="9" fill="#888">listeBudgets : List&lt;Budget&gt;</text>
+
+  <!-- 4e. Cultures actives -->
+  <rect x="944" y="485" width="12" height="25" fill="#EDE7F6" stroke="#4A148C" stroke-width="1"/>
+  <line x1="741" y1="490" x2="944" y2="490" stroke="#333" stroke-width="1.3" marker-end="url(#arrowFilled)"/>
+  <text x="842" y="483" text-anchor="middle" font-size="11" fill="#333">4e : nbCulturesActives(idUtilisateur)</text>
+  <rect x="1119" y="490" width="12" height="18" fill="#EFEBE9" stroke="#5D4037" stroke-width="1"/>
+  <line x1="956" y1="495" x2="1119" y2="495" stroke="#333" stroke-width="1" marker-end="url(#arrowFilled)"/>
+  <line x1="1119" y1="505" x2="956" y2="505" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <line x1="944" y1="508" x2="741" y2="508" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <text x="842" y="522" text-anchor="middle" font-size="9" fill="#888">nbCulturesActives : long</text>
+
+  <!-- 4f. Coûts main d'œuvre -->
+  <rect x="944" y="535" width="12" height="25" fill="#EDE7F6" stroke="#4A148C" stroke-width="1"/>
+  <line x1="741" y1="540" x2="944" y2="540" stroke="#333" stroke-width="1.3" marker-end="url(#arrowFilled)"/>
+  <text x="842" y="533" text-anchor="middle" font-size="11" fill="#333">4f : sommeMainŒuvre(idUtilisateur)</text>
+  <rect x="1119" y="540" width="12" height="18" fill="#EFEBE9" stroke="#5D4037" stroke-width="1"/>
+  <line x1="956" y1="545" x2="1119" y2="545" stroke="#333" stroke-width="1" marker-end="url(#arrowFilled)"/>
+  <line x1="1119" y1="555" x2="956" y2="555" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <line x1="944" y1="558" x2="741" y2="558" stroke="#888" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <text x="842" y="572" text-anchor="middle" font-size="9" fill="#888">totalMainŒuvre : BigDecimal</text>
+
+  <!-- ========= CALCULS MÉTIER ========= -->
+  <!-- 5. Calcul ROI -->
+  <rect x="729" y="695" width="12" height="30" fill="#FCE4EC" stroke="#C62828" stroke-width="1"/>
+  <line x1="741" y1="700" x2="810" y2="700" stroke="#333" stroke-width="1.3"/>
+  <line x1="810" y1="700" x2="810" y2="720" stroke="#333" stroke-width="1.3"/>
+  <line x1="810" y1="720" x2="741" y2="720" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  
+  <!-- Formulas box -->
+  <rect x="830" y="690" width="330" height="65" rx="5" fill="#FFF8E1" stroke="#FFB300" stroke-width="1.2"/>
+  <text x="845" y="705" font-size="10" fill="#333" font-weight="bold">Formules métier :</text>
+  <text x="845" y="720" font-size="10" fill="#555" font-style="italic">Bénéfice = Revenus − OPEX − CAPEX_Amorti</text>
+  <text x="845" y="735" font-size="10" fill="#555" font-style="italic">ROI = (Bénéfice / (OPEX + CAPEX_Amorti)) × 100</text>
+  <text x="845" y="750" font-size="10" fill="#555" font-style="italic">Utilisation Budget = (Dépenses / Budget) × 100</text>
+
+  <!-- 6. Return résumé -->
+  <line x1="729" y1="765" x2="516" y2="765" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <text x="622" y="758" text-anchor="middle" font-size="10" fill="#888">6 : Résumé{totalOPEX, totalCAPEX, revenus, bénéfice, ROI, utilBudget}</text>
+  <rect x="504" y="758" width="12" height="22" fill="#FFF3E0" stroke="#E65100" stroke-width="1"/>
+
+  <!-- 7. JSON response -->
+  <line x1="504" y1="790" x2="306" y2="790" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <text x="405" y="805" text-anchor="middle" font-size="10" fill="#888">7 : 200 OK + JSON statistiques complètes</text>
+  <rect x="294" y="785" width="12" height="30" fill="#E3F2FD" stroke="#1565C0" stroke-width="1"/>
+
+  <!-- 8. Affichage graphiques -->
+  <line x1="294" y1="825" x2="121" y2="825" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arrowReturn)"/>
+  <text x="207" y="840" text-anchor="middle" font-size="10" fill="#888">8 : Affichage KPI + Graphiques (Chart.js)</text>
+
+  <!-- Note -->
+  <rect x="55" y="860" width="350" height="50" rx="5" fill="#FFFDE7" stroke="#F9A825" stroke-width="1.2"/>
+  <text x="70" y="878" font-size="11" fill="#333" font-weight="bold">Indicateurs affichés :</text>
+  <text x="70" y="893" font-size="10" fill="#555">ROI, Bénéfice brut, OPEX/CAPEX, Utilisation budget, Tendances mensuelles</text>
+</svg>
+</body>
+</html>

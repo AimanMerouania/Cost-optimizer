@@ -1,0 +1,359 @@
+@startuml Diagramme_Classes_Metier
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+
+' ═══════════════════════════════════════════════════
+'  STYLE STARUML PROFESSIONNEL
+' ═══════════════════════════════════════════════════
+skinparam class {
+    BackgroundColor #FEFECE
+    BorderColor #A08000
+    FontColor #333333
+    FontStyle bold
+    AttributeFontColor #555555
+    AttributeFontSize 10
+    StereotypeFontColor #777777
+    StereotypeFontSize 9
+    ArrowColor #555555
+    HeaderBackgroundColor #F0E68C
+}
+
+skinparam enum {
+    BackgroundColor #D5E8D4
+    BorderColor #82B366
+    FontColor #333333
+    FontStyle bold
+    AttributeFontSize 10
+}
+
+skinparam note {
+    BackgroundColor #FFF3CD
+    BorderColor #FFEEBA
+    FontSize 9
+}
+
+' ═══════════════════════════════════════════════════
+'  TITRE
+' ═══════════════════════════════════════════════════
+title
+<b>Rivulis Cost Optimizer</b>
+<i>Diagramme de Classes Métier</i>
+end title
+
+' ═══════════════════════════════════════════════════
+'  ENTITÉS PRINCIPALES
+' ═══════════════════════════════════════════════════
+
+class Utilisateur <<Entity>> {
+    - id : Long {PK}
+    - email : String {unique, not null}
+    - motDePasse : String {not null}
+    - prenom : String {not null}
+    - nom : String {not null}
+    - telephone : String
+    - roles : Set<String>
+    - tauxCNSS : Double = 26.0
+    - salaireJournalier : Double = 150.0
+    - budgetAnnuel : Double = 50000.0
+    - actif : Boolean = true
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+}
+
+class Culture <<Entity>> {
+    - id : Long {PK}
+    - nom : String {not null}
+    - variete : String {not null}
+    - superficie : BigDecimal {not null, > 0}
+    - datePlantation : LocalDate
+    - dateRecoltePrevu : LocalDate
+    - rendementAttendu : BigDecimal
+    - rendementReel : BigDecimal
+    - prixMarcheParKg : BigDecimal
+    - statut : StatutCulture = PLANIFIEE
+    - notes : String
+    - photoUrl : String
+    - coordonneesGPS : String {TEXT/JSON}
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+    __
+    + coutTotal() : BigDecimal
+    + coutParHectare() : BigDecimal
+    + coutParKg() : BigDecimal
+}
+
+class Charge <<Entity>> {
+    - id : Long {PK}
+    - categorie : CategorieCharge {not null}
+    - typeCharge : TypeCharge = OPERATIONNELLE
+    - description : String {not null}
+    - montant : BigDecimal {not null, precision=10,2}
+    - montantEstime : BigDecimal
+    - date : LocalDate {not null}
+    - fournisseur : String
+    - quantite : BigDecimal
+    - unite : String
+    - notes : String
+    - urlFacture : String
+    - dureeAmortissement : Integer = 1
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+    __
+    <i>--- Champs Main-d'œuvre ---</i>
+    - typeMainOeuvre : TypeMainOeuvre
+    - salaireJournalier : BigDecimal
+    - joursOuvres : BigDecimal
+    - nombrePersonnes : Integer
+    - salaireMensuel : BigDecimal
+    - dureeMois : BigDecimal
+    - tauxChargesSociales : BigDecimal
+    - avantages : BigDecimal
+    - montantContrat : BigDecimal
+    - modePaiement : String
+    - cnss : Boolean
+    - declare : Boolean
+    - tacheMainOeuvre : String
+}
+
+class Recolte <<Entity>> {
+    - id : Long {PK}
+    - date : LocalDate {not null}
+    - quantite : BigDecimal {not null}
+    - unite : String {not null}
+    - prixUnitaire : BigDecimal
+    - revenu : BigDecimal {calculé}
+    - client : String
+    - gradeQualite : String
+    - notes : String
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+    __
+    + calculerRevenu() : void
+}
+
+class Budget <<Entity>> {
+    - id : Long {PK}
+    - annee : Integer {not null}
+    - mois : Integer {nullable = annuel}
+    - categorie : CategorieCharge {nullable = global}
+    - montant : Double {not null}
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+}
+
+class Tache <<Entity>> {
+    - id : Long {PK}
+    - titre : String {not null}
+    - description : String
+    - dateEcheance : LocalDate {not null}
+    - statut : StatutTache = A_FAIRE
+    - categorie : CategorieTache {not null}
+    - assigneA : String
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+}
+
+class Irrigation <<Entity>> {
+    - id : Long {PK}
+    - date : LocalDate {not null}
+    - volumeEau : Double {m³}
+    - dureeMinutes : Integer
+    - coutEnergie : BigDecimal
+    - nomOperateur : String
+    - notes : String
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+}
+
+class ArticleInventaire <<Entity>> {
+    - id : Long {PK}
+    - nom : String {not null}
+    - categorie : CategorieInventaire {not null}
+    - quantite : Double {not null}
+    - unite : String {not null}
+    - seuilMinimum : Double
+    - prixUnitaire : Double {MAD}
+    - fournisseur : String
+    - dateAchat : LocalDate
+    - dateExpiration : LocalDate
+    - notes : String
+    - dateCreation : LocalDate
+    - dateMiseAJour : LocalDate
+    __
+    + estStockBas() : Boolean
+    + estExpire() : Boolean
+    + getValeurTotale() : Double
+}
+
+class Ouvrier <<Entity>> {
+    - id : Long {PK}
+    - nom : String {not null}
+    - telephone : String
+    - role : String
+    - actif : Boolean = true
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+}
+
+class Avance <<Entity>> {
+    - id : Long {PK}
+    - nomOuvrier : String {not null}
+    - montant : Double {not null}
+    - date : LocalDate {not null}
+    - notes : String
+    - deduite : Boolean = false
+}
+
+class JournalAudit <<Entity>> {
+    - id : Long {PK}
+    - action : String {not null}
+    - nomEntite : String {not null}
+    - idEntite : Long {not null}
+    - description : String
+    - horodatage : LocalDateTime {auto}
+}
+
+' ═══════════════════════════════════════════════════
+'  ÉNUMÉRATIONS
+' ═══════════════════════════════════════════════════
+
+enum StatutCulture <<enumeration>> {
+    PLANIFIEE
+    PLANTEE
+    EN_CROISSANCE
+    RECOLTEE
+    ARCHIVEE
+}
+
+enum CategorieCharge <<enumeration>> {
+    MAIN_OEUVRE
+    AVANCE_MAIN_OEUVRE
+    SEMENCES
+    ENGRAIS
+    PESTICIDES
+    IRRIGATION
+    ENERGIE
+    EQUIPEMENT
+    INFRASTRUCTURE
+    MACHINERIE
+    TRAITEMENT
+    AUTRE
+}
+
+enum TypeCharge <<enumeration>> {
+    FIXE {CAPEX}
+    OPERATIONNELLE {OPEX}
+}
+
+enum TypeMainOeuvre <<enumeration>> {
+    SAISONNIER
+    CDD
+    CDI
+    SOUS_TRAITANT
+    FAMILIAL
+}
+
+enum CategorieInventaire <<enumeration>> {
+    SEMENCES
+    ENGRAIS
+    PESTICIDES
+    EQUIPEMENT
+    IRRIGATION
+    CARBURANT
+    AUTRE
+}
+
+enum StatutTache <<enumeration>> {
+    A_FAIRE
+    EN_COURS
+    TERMINEE
+}
+
+enum CategorieTache <<enumeration>> {
+    PLANTATION
+    IRRIGATION
+    TRAITEMENT
+    RECOLTE
+    MAINTENANCE
+    AUTRE
+}
+
+' ═══════════════════════════════════════════════════
+'  RELATIONS
+' ═══════════════════════════════════════════════════
+
+' --- Utilisateur au centre ---
+Utilisateur "1" -- "0..*" Culture : possède >
+Utilisateur "1" -- "0..*" Budget : définit >
+Utilisateur "1" -- "0..*" Tache : crée >
+Utilisateur "1" -- "0..*" Irrigation : planifie >
+Utilisateur "1" -- "0..*" ArticleInventaire : gère >
+Utilisateur "1" -- "0..*" Ouvrier : emploie >
+Utilisateur "1" -- "0..*" JournalAudit : génère >
+
+' --- Culture au centre de la production ---
+Culture "1" -- "0..*" Charge : engendre >
+Culture "1" -- "0..*" Recolte : produit >
+Culture "1" -- "0..*" Irrigation : irrigue >
+Culture "1" -- "0..* " Tache : concerne >
+
+' --- Enums liés ---
+Culture .. StatutCulture
+Charge .. CategorieCharge
+Charge .. TypeCharge
+Charge .. TypeMainOeuvre
+ArticleInventaire .. CategorieInventaire
+Tache .. StatutTache
+Tache .. CategorieTache
+Budget .. CategorieCharge : utilise >
+
+' ═══════════════════════════════════════════════════
+'  NOTES MÉTIER
+' ═══════════════════════════════════════════════════
+
+note right of Recolte
+  <b>Calcul automatique :</b>
+  revenu = quantité × prixUnitaire
+  (via @PrePersist / @PreUpdate)
+end note
+
+note bottom of Charge
+  <b>Calcul Main-d'œuvre :</b>
+  • Saisonnier : salaire × jours × personnes
+  • CDD : salaire × mois + charges sociales
+  • CDI : (salaire + charges + avantages) × mois
+  • Sous-traitant : montant contrat
+end note
+
+note right of Budget
+  <b>Granularité :</b>
+  • mois = null → Budget Annuel
+  • catégorie = null → Budget Global
+end note
+
+note left of Avance
+  <b>Note :</b>
+  Pas de FK vers Ouvrier.
+  nomOuvrier est un texte libre.
+end note
+
+' ═══════════════════════════════════════════════════
+'  LÉGENDE
+' ═══════════════════════════════════════════════════
+
+legend bottom right
+  |= Symbole |= Signification |
+  | <#FEFECE> Classe | Entité JPA / Table |
+  | <#D5E8D4> Enum | Énumération |
+  | ── | Association |
+  | 1..* | Multiplicité |
+  | {PK} | Clé primaire |
+  | {not null} | Obligatoire |
+endlegend
+
+footer <i>Rivulis Cost Optimizer — Diagramme de Classes Métier — %date("yyyy-MM-dd")</i>
+@enduml

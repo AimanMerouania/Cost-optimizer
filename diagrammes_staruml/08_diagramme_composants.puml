@@ -1,0 +1,189 @@
+@startuml Diagramme_Composants
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam roundcorner 8
+
+skinparam component {
+    BackgroundColor #FEFECE
+    BorderColor #A08000
+    FontColor #333333
+    FontStyle bold
+}
+
+skinparam interface {
+    BackgroundColor #FFFFFF
+    BorderColor #555555
+}
+
+skinparam package {
+    BackgroundColor #F5F5F5
+    BorderColor #999999
+    FontStyle bold
+}
+
+skinparam database {
+    BackgroundColor #D5E8D4
+    BorderColor #82B366
+    FontStyle bold
+}
+
+title
+<b>Rivulis Cost Optimizer</b>
+<i>Diagramme de Composants</i>
+end title
+
+package "<<Couche Présentation>>\nFrontend (React 19 + Vite)" as Frontend #DAE8FC {
+    
+    component "Pages" as Pages {
+        component "DashboardPage" as DashPage
+        component "CropsPage" as CropsP
+        component "CostsPage" as CostsP
+        component "LaborPage" as LaborP
+        component "HarvestsPage" as HarvP
+        component "InventoryPage" as InvP
+        component "IrrigationPage" as IrrigP
+        component "FarmMapPage" as MapP
+        component "SettingsPage" as SettP
+        component "BudgetsPage" as BudgP
+        component "TasksPage" as TasksP
+        component "LoginPage" as LoginP
+    }
+
+    component "Composants Réutilisables" as SharedComp {
+        component "Layout + Sidebar"
+        component "CropForm / CostForm"
+        component "WeatherWidget"
+        component "NotificationBell"
+        component "ExportButtons\n(PDF, Excel)"
+        component "Skeleton / EmptyState"
+    }
+
+    component "Gestion d'État" as State {
+        component "AuthContext\n(JWT + User)" as AuthCtx
+        component "AlertsContext\n(Notifications)" as AlertCtx
+        component "SettingsContext\n(Préférences)" as SettCtx
+    }
+
+    component "Couche API (Axios)" as ApiLayer
+    component "React Router DOM" as Router
+    component "Leaflet / React-Leaflet" as MapLib
+    component "Recharts" as ChartLib
+}
+
+package "<<Couche Métier>>\nBackend (Spring Boot 3.2)" as Backend #FFE6CC {
+    
+    component "Contrôleurs REST" as Controllers {
+        component "AuthController\n/api/auth/**"
+        component "CropController\n/api/crops"
+        component "CostController\n/api/costs"
+        component "HarvestController\n/api/harvests"
+        component "InventoryController\n/api/inventory"
+        component "IrrigationController\n/api/irrigation"
+        component "BudgetController\n/api/budgets"
+        component "TaskController\n/api/tasks"
+        component "StatisticsController\n/api/stats"
+        component "WorkerController\n/api/workers"
+        component "UserController\n/api/users"
+    }
+
+    component "Services Métier" as Services {
+        component "AuthService"
+        component "CropService"
+        component "CostService"
+        component "HarvestService"
+        component "InventoryService"
+        component "IrrigationService"
+        component "BudgetService"
+        component "TaskService"
+        component "StatisticsService"
+        component "WorkerService"
+        component "UserService"
+        component "AuditLogService"
+    }
+
+    component "Sécurité" as Security {
+        component "SecurityConfig\n(CORS, FilterChain)"
+        component "JwtAuthenticationFilter"
+        component "JwtUtil\n(Génération / Validation)"
+    }
+
+    component "Repositories (JPA)" as Repos {
+        component "CropRepository"
+        component "CostRepository"
+        component "HarvestRepository"
+        component "UserRepository"
+        component "InventoryRepository"
+        component "IrrigationRepository"
+        component "BudgetRepository"
+        component "TaskRepository"
+        component "WorkerRepository"
+        component "AuditLogRepository"
+    }
+
+    component "Entités JPA (Modèle)" as Entities {
+        component "User / Crop / Cost\nHarvest / Budget\nTask / Worker\nInventoryItem / Irrigation\nAuditLog / Advance"
+    }
+
+    component "Gestion des Erreurs" as Errors {
+        component "GlobalExceptionHandler"
+        component "ErrorResponse"
+    }
+
+    component "Initialisation" as Init {
+        component "DataInitializer\n(Comptes par défaut)"
+    }
+}
+
+package "<<Couche Données>>\nBase de Données" as DataLayer #D5E8D4 {
+    database "PostgreSQL 15\n(agriecoste_db)" as PgDB
+}
+
+package "<<Infrastructure>>\nDocker" as Docker #F8CECC {
+    component "docker-compose.yml" as DockerCompose
+    component "Conteneur Backend\n(Java 17)"
+    component "Conteneur PostgreSQL\n(Alpine)"
+}
+
+' ═══════════════════════════════════════════════════
+'  INTERFACES & CONNEXIONS
+' ═══════════════════════════════════════════════════
+
+' Frontend → Backend
+ApiLayer -down-> Controllers : HTTP REST\n(JSON + JWT Bearer)
+
+' Frontend interne
+Pages -down-> SharedComp : utilise
+Pages -down-> State : consomme
+Pages -down-> ApiLayer : appels API
+Pages -down-> MapLib : cartes
+Pages -down-> ChartLib : graphiques
+Router -down-> Pages : routing
+
+' Backend interne
+Controllers -down-> Security : filtre JWT
+Controllers -down-> Services : délègue
+Services -down-> Repos : accès données
+Services --> Errors : exceptions
+Repos -down-> Entities : mappe
+Init --> Repos : initialise
+
+' Backend → DB
+Repos -down-> PgDB : JDBC\n(Hibernate/JPA)
+
+' Docker
+DockerCompose --> [Conteneur Backend\n(Java 17)]
+DockerCompose --> [Conteneur PostgreSQL\n(Alpine)]
+
+legend bottom right
+  |= Couleur |= Couche |
+  | <#DAE8FC> | Présentation (Frontend) |
+  | <#FFE6CC> | Métier (Backend) |
+  | <#D5E8D4> | Données (PostgreSQL) |
+  | <#F8CECC> | Infrastructure (Docker) |
+endlegend
+
+footer <i>Rivulis Cost Optimizer — Diagramme de Composants — %date("yyyy-MM-dd")</i>
+@enduml

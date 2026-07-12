@@ -1,0 +1,571 @@
+% ==================== CHAPITRE 4 ====================
+\chapter{Architecture technique et choix technologiques}
+\vspace{-5mm}\begin{center}\textcolor{emsigold}{\rule{80mm}{1pt}}\end{center}\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+Ce chapitre présente les décisions techniques fondamentales de \textit{Rivulis Cost Optimizer}.
+
+\section{Architecture globale : Modèle N-Tiers}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{diagramme_architecture.png}
+    \caption{Architecture N-Tiers de l'application}\label{fig:archi-global}
+\end{figure}
+
+L'application repose sur trois couches logiques découplées~:
+\begin{enumerate}[label=\textbf{Couche \arabic{} :}]
+    \item \textbf{Présentation (Frontend)} -- React/TypeScript via Vite, communique par API REST.
+    \item \textbf{Logique métier (Backend)} -- Spring Boot, API RESTful, règles métier.
+    \item \textbf{Persistance} -- PostgreSQL, données financières et agricoles.
+\end{enumerate}
+
+\section{Conteneurisation avec Docker}
+\begin{table}[h!]\centering\small
+\caption{Conteneurs Docker}\label{tab:docker}
+\begin{tabularx}{\linewidth}{@{} P{3cm} P{3.5cm} X @{}}
+    \toprule\rowcolor{tableheadbg} \thead{Conteneur} & \thead{Image} & \thead{Rôle} \\\midrule
+    \texttt{db} & \texttt{postgres:15-alpine} & Base de données PostgreSQL \\[4pt]
+    \texttt{backend} & \texttt{eclipse-temurin:17-jdk} & Serveur Spring Boot \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Technologies utilisées}
+
+\subsection{Backend : Java 17 et Spring Boot 3.x}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Spring Web MVC} : API REST avec \texttt{@RestController}
+    \item \textbf{Spring Data JPA (Hibernate)} : ORM et requêtes dérivées
+    \item \textbf{Spring Security} : Authentification JWT, autorisation
+    \item \textbf{Lombok} : Réduction du code répétitif
+    \item \textbf{SpringDoc / OpenAPI} : Documentation Swagger UI
+\end{itemize}
+
+\subsection{Frontend : React 18 et TypeScript}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Vite} : Serveur de développement ultra-rapide
+    \item \textbf{TanStack Query} : État serveur, cache, pagination
+    \item \textbf{Tailwind CSS} : Framework CSS utilitaire
+    \item \textbf{Framer Motion} : Animations et transitions
+    \item \textbf{Recharts} : Graphiques du Dashboard
+    \item \textbf{Leaflet.js} : Cartographie interactive
+\end{itemize}
+
+\subsection{Base de données : PostgreSQL 15}
+Choisi pour ses fonctionnalités avancées~: JSON natif, ACID strict, requêtes analytiques complexes.
+
+\subsection{Sécurité : JWT}
+Authentification \textit{stateless} via tokens signés (24h), clé secrète en variable d'environnement.
+
+\begin{table}[h!]\centering\small
+\caption{Récapitulatif de la stack technologique}\label{tab:stack}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} P{4cm} X @{}}
+    \toprule\rowcolor{tableheadbg} \thead{Couche} & \thead{Technologie} & \thead{Justification} \\\midrule
+    Backend    & Java 17 + Spring Boot 3 & Standard industriel, sécurité intégrée \\[4pt]
+    Frontend   & React 18 + TypeScript   & Réactivité, typage fort \\[4pt]
+    BDD        & PostgreSQL 15           & Robustesse, ACID, analytique \\[4pt]
+    ORM        & Spring Data JPA         & Abstraction SQL \\[4pt]
+    Sécurité   & Spring Security + JWT   & Stateless, scalable \\[4pt]
+    Déploiement & Docker Compose         & Portabilité \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+L'architecture N-Tiers découplée, la conteneurisation Docker, Spring Boot et React constituent un socle technique solide et moderne.
+
+% ==================== CHAPITRE 5 ====================
+\chapter{Mise en œuvre et réalisation}
+\vspace{-5mm}\begin{center}\textcolor{emsigold}{\rule{80mm}{1pt}}\end{center}\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+Ce chapitre présente la réalisation concrète de l'application, module par module.
+
+\section{Module 1 : Authentification et gestion des sessions}
+\subsection{Implémentation}
+La sécurité repose sur \textbf{JWT}. Le filtre \texttt{JwtAuthenticationFilter} intercepte chaque requête, valide le token et positionne le contexte Spring Security.
+
+\begin{lstlisting}[language=Java, caption={Validation du token JWT (JwtUtil.java)}]
+public Boolean validateToken(String token, UserDetails userDetails) {
+    final String username = extractUsername(token);
+    return (username.equals(userDetails.getUsername()))
+            && !isTokenExpired(token);
+}
+\end{lstlisting}
+
+\subsection{Interface utilisateur}
+\begin{figure}[h!]\centering
+    \includegraphics[width=0.75\linewidth]{screen_login.png}
+    \caption{Interface de connexion -- Dark Mode}\label{fig:screen-login}
+\end{figure}
+
+\section{Module 2 : Tableau de bord et Analytics}
+\subsection{Implémentation}
+Le \texttt{StatisticsService} agrège les données de plusieurs tables. Le calcul du ROI utilise \texttt{BigDecimal} pour la précision financière~:
+\begin{equation}
+    \text{ROI} = \frac{\text{Revenu Total} - \text{(OPEX + CAPEX amorti)}}{\text{OPEX + CAPEX amorti}} \times 100
+\end{equation}
+
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_dashboard.png}
+    \caption{Tableau de bord -- KPIs et graphiques}\label{fig:screen-dashboard}
+\end{figure}
+
+\section{Module 3 : Gestion des cultures et parcelles}
+\subsection{Implémentation}
+Liste des cultures avec \textbf{pagination côté serveur}. Isolation Multi-tenant via le token JWT.
+
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_crops.png}
+    \caption{Gestion des cultures avec carte interactive Leaflet}\label{fig:screen-crops}
+\end{figure}
+
+\section{Module 4 : Gestion des coûts (OPEX / CAPEX)}
+\subsection{Implémentation}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{OPEX} : dépenses récurrentes, imputées à 100\% à l'exercice courant.
+    \item \textbf{CAPEX} : investissements durables, amortis sur une durée définie.
+\end{itemize}
+
+\begin{lstlisting}[language=Java, caption={Calcul CAPEX amorti (CostRepository.java -- requête JPQL)}]
+@Query("SELECT SUM(c.amount / COALESCE(c.amortizationYears, 1)) "
+     + "FROM Cost c WHERE c.crop.user.id = :userId "
+     + "AND c.costType = 'FIXED'")
+BigDecimal sumAmortizedCapexByUserId(@Param("userId") Long userId);
+\end{lstlisting}
+
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_costs.png}
+    \caption{Saisie et liste des dépenses (OPEX/CAPEX)}\label{fig:screen-costs}
+\end{figure}
+
+\section{Module 5 : Gestion de l'inventaire des intrants}
+\subsection{Implémentation}
+Ce module permet le suivi complet du stock des intrants agricoles (engrais, semences, produits phytosanitaires). Il intègre un système d'alertes automatiques lorsque la quantité passe sous le seuil minimum défini, et calcule la valeur totale du stock.
+
+\begin{lstlisting}[language=Java, caption={Méthodes utilitaires de l'entité InventoryItem.java}]
+public boolean isLowStock() {
+    return minThreshold != null && quantity <= minThreshold;
+}
+
+public Double getTotalValue() {
+    return unitPrice != null ? quantity * unitPrice : 0.0;
+}
+\end{lstlisting}
+
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_inventory.png}
+    \caption{Gestion de l'inventaire des intrants}\label{fig:screen-inventory}
+\end{figure}
+
+\section{Module 6 : Enregistrement des récoltes}
+\subsection{Implémentation}
+Ce module enregistre les données de récolte~: date, quantité, prix unitaire, client et qualité. Le revenu est calculé automatiquement et alimente le calcul du ROI.
+
+\begin{lstlisting}[language=Java, caption={Calcul automatique du revenu (Harvest.java)}]
+@PrePersist
+@PreUpdate
+public void calculateRevenue() {
+    if (quantity != null && unitPrice != null) {
+        this.revenue = quantity.multiply(unitPrice);
+    } else if (revenue == null) {
+        this.revenue = BigDecimal.ZERO;
+    }
+}
+\end{lstlisting}
+
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_harvests.png}
+    \caption{Enregistrement et suivi des récoltes}\label{fig:screen-harvests}
+\end{figure}
+
+\section{Module 7 : Suivi de l'irrigation}
+\subsection{Implémentation}
+Module central pour Rivulis~: traçage de chaque session d'arrosage avec volume d'eau (m\textsuperscript{3}), durée (minutes), coût énergétique et opérateur responsable.
+
+\begin{lstlisting}[language=Java, caption={Entité Irrigation.java (extrait)}]
+@Entity
+@Table(name = "irrigations")
+public class Irrigation {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "crop_id", nullable = false)
+    private Crop crop;
+
+    private LocalDate date;
+    private Double waterVolume;       // en m3
+    private Integer durationMinutes;
+    private BigDecimal energyCost;
+    private String operatorName;
+}
+\end{lstlisting}
+
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_irrigation.png}
+    \caption{Suivi des sessions d'irrigation}\label{fig:screen-irrigation}
+\end{figure}
+
+\section{Module 8 : Gestion des Ressources Humaines}
+\subsection{Implémentation}
+Gestion des travailleurs (permanents/saisonniers), enregistrement des heures, calcul automatique du salaire avec intégration CNSS, et gestion des avances.
+
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_workers.png}
+    \caption{Gestion du personnel et calcul des salaires}\label{fig:screen-workers}
+\end{figure}
+
+\section{Module 9 : Suivi budgétaire avancé}
+\subsection{Implémentation}
+Enveloppes budgétaires sur trois niveaux~: annuel global, mensuel, et par catégorie. Le \texttt{BudgetService} calcule dynamiquement le taux d'utilisation.
+
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_budgets.png}
+    \caption{Définition et suivi des enveloppes budgétaires}\label{fig:screen-budgets}
+\end{figure}
+
+\section{Module 10 : Planification des tâches (Kanban)}
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_tasks.png}
+    \caption{Tableau de planification Kanban}\label{fig:screen-tasks}
+\end{figure}
+
+\section{Module 11 : Journal d'audit (Audit Trail)}
+\subsection{Implémentation}
+Chaque action critique génère automatiquement une entrée dans \texttt{audit\_logs}. Le service dédié \texttt{AuditLogService} centralise cette logique~:
+
+\begin{lstlisting}[language=Java, caption={Service de journalisation (AuditLogService.java)}]
+@Service
+@RequiredArgsConstructor
+public class AuditLogService {
+
+    private final AuditLogRepository auditLogRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public void log(String action, String entity,
+                    Long entityId, String description) {
+        User user = getCurrentUser();
+        AuditLog log = AuditLog.builder()
+            .action(action)
+            .entityName(entity)
+            .entityId(entityId)
+            .description(description)
+            .user(user)
+            .build();
+        auditLogRepository.save(log);
+    }
+}
+\end{lstlisting}
+
+\subsection{Interface}
+\begin{figure}[h!]\centering
+    \includegraphics[width=\linewidth]{screen_audit.png}
+    \caption{Journal d'audit -- historique des actions}\label{fig:screen-audit}
+\end{figure}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+Ce chapitre a présenté la réalisation des 11 modules fonctionnels de l'application.
+
+% ==================== CHAPITRE 6 ====================
+\chapter{Tests, validation et déploiement}
+\vspace{-5mm}\begin{center}\textcolor{emsigold}{\rule{80mm}{1pt}}\end{center}\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+Ce chapitre présente la stratégie de tests et le déploiement via Docker.
+
+\section{Stratégie de tests}
+\begin{table}[h!]\centering\small
+\caption{Stratégie de tests}\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} P{3.5cm} X @{}}
+    \toprule\rowcolor{tableheadbg} \thead{Type} & \thead{Outil} & \thead{Objectif} \\\midrule
+    \textbf{Tests unitaires} & JUnit 5 + Mockito & Logique métier isolée \\[4pt]
+    \textbf{Tests d'intégration} & Spring Boot Test & Contrôleurs REST complets \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tests unitaires Backend}
+Les tests unitaires valident les services métier. \textbf{Mockito} simule les dépendances (repositories).
+
+\begin{lstlisting}[language=Java, caption={Test unitaire du calcul main-d'œuvre saisonnière (CostServiceTest.java)}]
+@ExtendWith(MockitoExtension.class)
+public class CostServiceTest {
+
+    @Mock private CostRepository costRepository;
+    @Mock private CropRepository cropRepository;
+    @Mock private UserRepository userRepository;
+    @Mock private AuditLogRepository auditLogRepository;
+    @InjectMocks private CostService costService;
+
+    @Test
+    @DisplayName("SEASONAL : dailyWage x daysWorked x numberOfPeople")
+    void shouldCalculateSeasonalCorrectly() {
+        // GIVEN
+        when(cropRepository.findById(10L))
+            .thenReturn(Optional.of(testCrop));
+        when(costRepository.save(any(Cost.class)))
+            .thenAnswer(inv -> {
+                Cost c = inv.getArgument(0);
+                c.setId(100L); return c;
+            });
+
+        CostRequest request = buildBaseLaborRequest(
+            Cost.CostCategory.LABOR, LaborType.SEASONAL);
+        request.setDailyWage(BigDecimal.valueOf(150));
+        request.setDaysWorked(BigDecimal.valueOf(20));
+        request.setNumberOfPeople(3);
+
+        // WHEN
+        CostResponse response = costService.createCost(request);
+
+        // THEN -- 150 * 20 * 3 = 9000
+        assertEquals(0, BigDecimal.valueOf(9000)
+            .compareTo(response.getAmount()));
+    }
+
+    @Test
+    @DisplayName("Doit creer un audit log lors de la creation")
+    void shouldCreateAuditLogOnCreate() {
+        // ... setup ...
+        costService.createCost(request);
+        verify(auditLogRepository, times(1))
+            .save(any(AuditLog.class));
+    }
+}
+\end{lstlisting}
+
+\section{Tests de sécurité et d'accès}
+
+\begin{lstlisting}[language=Java, caption={Test de sécurité Multi-tenant (CostServiceTest.java)}]
+@Test
+@DisplayName("Doit refuser l'acces si non proprietaire")
+void shouldThrowAccessDenied() {
+    User otherUser = new User();
+    otherUser.setId(999L);
+    Crop otherCrop = new Crop();
+    otherCrop.setId(20L);
+    otherCrop.setUser(otherUser);
+
+    when(cropRepository.findById(20L))
+        .thenReturn(Optional.of(otherCrop));
+
+    CostRequest request = new CostRequest();
+    request.setCropId(20L);
+    request.setCategory(Cost.CostCategory.SEEDS);
+    request.setAmount(BigDecimal.ONE);
+    request.setDate(LocalDate.now());
+
+    assertThrows(AccessDeniedException.class,
+        () -> costService.createCost(request));
+}
+\end{lstlisting}
+
+\section{Déploiement avec Docker Compose}
+
+\begin{lstlisting}[language=bash, caption={Commandes de déploiement}]
+# Construire et demarrer
+docker-compose up -d --build
+
+# Verifier l'etat
+docker-compose ps
+
+# Consulter les logs
+docker-compose logs -f backend
+\end{lstlisting}
+
+\begin{infobox}[Variables d'environnement en production]
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \texttt{JWT\_SECRET} : Clé de signature JWT (min 256 bits)
+    \item \texttt{DB\_PASSWORD} : Mot de passe PostgreSQL
+    \item \texttt{CORS\_ALLOWED\_ORIGINS} : URL du frontend en production
+\end{itemize}
+\end{infobox}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+Chaque couche du système a été rigoureusement testée. Docker assure un déploiement reproductible.
+
+% ==================== CONCLUSION GÉNÉRALE ====================
+\chapter*{Conclusion Générale et Perspectives}
+\addcontentsline{toc}{chapter}{Conclusion Générale et Perspectives}
+
+\section*{Bilan du projet}
+\addcontentsline{toc}{section}{Bilan du projet}
+
+L'application \textbf{Rivulis Cost Optimizer} a été conçue, développée, testée et déployée avec succès. Elle offre~: authentification JWT, architecture Multi-tenant, tableau de bord interactif avec ROI dynamique, gestion complète du cycle agricole (cultures, récoltes, inventaire, irrigation, main-d'œuvre, budgets), journal d'audit, et déploiement Docker.
+
+\section*{Compétences acquises}
+\addcontentsline{toc}{section}{Compétences acquises}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Développement Full-Stack} : Spring Boot + React/TypeScript
+    \item \textbf{Architecture logicielle} : N-Tiers, sécurité, scalabilité
+    \item \textbf{DevOps} : conteneurisation Docker
+    \item \textbf{Gestion de projet Agile} : Scrum, sprints, backlog
+\end{itemize}
+
+\section*{Difficultés et solutions}
+\addcontentsline{toc}{section}{Difficultés et solutions}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Précision financière :} Résolu avec \texttt{BigDecimal} et \texttt{RoundingMode}
+    \item \textbf{Pagination côté serveur :} Adaptation du frontend au format \texttt{Page<T>}
+    \item \textbf{CORS en production :} Lecture dynamique depuis les variables d'environnement
+\end{itemize}
+
+\section*{Perspectives d'évolution}
+\addcontentsline{toc}{section}{Perspectives d'évolution}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Intelligence Artificielle} : Modèles prédictifs pour anticiper les coûts
+    \item \textbf{Application Mobile} : React Native avec synchronisation hors-ligne
+    \item \textbf{Connexion IoT} : Capteurs d'humidité et débitmètres
+    \item \textbf{Monitoring} : Stack Prometheus / Grafana
+\end{itemize}
+
+\vspace{1cm}
+\begin{keywordbox}
+Ce PFE m'a offert une expérience professionnelle enrichissante au sein de \textbf{Rivulis Irrigation France}. Il m'a permis de mettre en pratique les compétences acquises en \textbf{Ingénierie Informatique et Réseaux (option MIAGE)} à l'EMSI, tout en apportant une contribution concrète à la transformation numérique du secteur agricole.
+\end{keywordbox}
+
+% ==================== BIBLIOGRAPHIE ====================
+\begin{thebibliography}{9}
+\bibitem{rivulis-web} Rivulis. \textit{Site officiel}. \url{https://www.rivulis.com}
+\bibitem{springboot} Walls, C. \textit{Spring Boot in Action}. Manning, 2023.
+\bibitem{react} Dodds, K. \textit{Epic React}. \url{https://epicreact.dev}, 2022.
+\bibitem{jwt} Jones, M. et al. \textit{JWT -- RFC 7519}. IETF, 2015.
+\bibitem{docker} Matthias, K. \& Kane, S. \textit{Docker: Up \& Running}. O'Reilly, 2023.
+\bibitem{agile} Schwaber, K. \& Sutherland, J. \textit{The Scrum Guide}. 2020.
+\bibitem{postgresql} Momjian, B. \textit{PostgreSQL: Introduction and Concepts}. Addison-Wesley, 2021.
+\end{thebibliography}
+
+% ==================== ANNEXES ====================
+\appendix
+\chapter{Annexes techniques}
+
+\section{Fichier docker-compose.yml}
+\begin{lstlisting}[language=bash, caption={docker-compose.yml}]
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: agriecoste-db
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - agriecoste_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: agriecoste-backend
+    env_file: .env
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  agriecoste_data:
+\end{lstlisting}
+
+\section{Configuration Spring Boot}
+\begin{lstlisting}[caption={application.properties}]
+spring.application.name=cost-optimizer
+server.port=8080
+spring.datasource.url=jdbc:postgresql://localhost:5432/agriecoste_db
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.properties.hibernate.dialect=
+    org.hibernate.dialect.PostgreSQLDialect
+jwt.secret=${JWT_SECRET}
+jwt.expiration=86400000
+app.cors.allowed-origins=${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+\end{lstlisting}
+
+\section{Configuration de sécurité}
+\begin{lstlisting}[language=Java, caption={SecurityConfig.java (extrait)}]
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    @Value("${app.cors.allowed-origins:http://localhost:5173}")
+    private String allowedOrigins;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
+        http
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(cors -> cors.configurationSource(
+                corsConfigurationSource()))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .anyRequest().authenticated())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS))
+            .addFilterBefore(jwtAuthFilter,
+                UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+\end{lstlisting}
+
+\section{Arborescence du projet}
+\begin{lstlisting}[caption={Structure des répertoires}]
+rivulis-cost-optimizer/
+|-- docker-compose.yml
+|-- .env
+|-- backend/
+|   |-- pom.xml
+|   |-- Dockerfile
+|   +-- src/main/java/com/rivulis/costoptimizer/
+|       |-- CostOptimizerApplication.java
+|       |-- config/      (SecurityConfig, OpenApiConfig)
+|       |-- controller/  (14 controllers)
+|       |-- dto/         (20 DTOs)
+|       |-- entity/      (14 entites)
+|       |-- exception/   (GlobalExceptionHandler)
+|       |-- repository/  (11 repositories)
+|       |-- security/    (JwtUtil, JwtAuthFilter)
+|       +-- service/     (12 services)
+|-- frontend/
+|   |-- package.json
+|   |-- vite.config.ts
+|   +-- src/
+|       |-- App.tsx, main.tsx
+|       |-- components/  (12 composants)
+|       |-- pages/       (16 pages)
+|       |-- api/, context/, hooks/
+|       +-- services/, types/, utils/
+\end{lstlisting}

@@ -1,0 +1,207 @@
+% ============================================================
+% CHAPITRE 1 -- CONTENU SUPPLÉMENTAIRE
+% À insérer AVANT la conclusion du Chapitre 1
+% ============================================================
+
+\section{Organigramme du d\'epartement d'accueil}
+
+La figure~\ref{fig:organigramme} pr\'esente l'organisation hi\'erarchique du
+\textbf{D\'epartement Digital \& Innovation} au sein duquel ce projet a \'et\'e
+r\'ealis\'e. Cette structure l\'eg\`ere, caract\'eristique des \'equipes agiles,
+favorise la communication directe et la prise de d\'ecision rapide.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.5cm,
+    every node/.style={
+        draw=emsigreen, rounded corners=3pt,
+        font=\small\sffamily, align=center,
+        minimum width=3.5cm, minimum height=0.8cm,
+        fill=emsigreen!8
+    },
+    level 1/.style={sibling distance=4.5cm},
+    edge from parent/.style={draw=emsigreen!60, thick, -latex}
+]
+    % Niveau 1
+    \node (dir) [fill=emsigreen!20, font=\small\sffamily\bfseries]
+        {Direction G\'en\'erale\\Rivulis France};
+
+    % Niveau 2
+    \node (digital) [below=of dir, fill=emsigold!15,
+          font=\small\sffamily\bfseries]
+        {D\'epartement Digital\\[2pt]\& Innovation};
+    \draw[edge from parent] (dir) -- (digital);
+
+    % Niveau 3
+    \node (dev) [below left=1.2cm and 2cm of digital]
+        {P\^ole D\'eveloppement\\Logiciel};
+    \node (data) [below=of digital]
+        {P\^ole Data \&\\Intelligence};
+    \node (infra) [below right=1.2cm and 2cm of digital]
+        {P\^ole Infrastructure\\Cloud \& DevOps};
+
+    \draw[edge from parent] (digital) -- (dev);
+    \draw[edge from parent] (digital) -- (data);
+    \draw[edge from parent] (digital) -- (infra);
+
+    % Niveau 4 -- Pôle Dev
+    \node (stagiaire) [below=of dev, fill=emsigold!25,
+          font=\small\sffamily\bfseries\itshape]
+        {Stagiaire PFE\\Aiman Merouania};
+    \node (encadrant) [left=0.5cm of stagiaire,
+          font=\scriptsize\sffamily, minimum width=2.8cm]
+        {Encadrant pro.\\M.~Mehdi Bassou};
+
+    \draw[edge from parent] (dev) -- (stagiaire);
+    \draw[draw=emsigold, dashed, -latex] (encadrant) -- (stagiaire);
+\end{tikzpicture}
+\caption{Organigramme du D\'epartement Digital \& Innovation -- Rivulis France}
+\label{fig:organigramme}
+\end{figure}
+
+Le positionnement du stagiaire PFE au sein du \textbf{P\^ole D\'eveloppement Logiciel}
+a permis un acc\`es direct aux environnements de d\'eveloppement, aux bases de donn\'ees
+de test et aux outils de collaboration (GitHub, Trello). L'encadrement quotidien par
+M.~Mehdi Bassou a garanti un transfert de comp\'etences continu et une ad\'equation
+permanente entre les d\'eveloppements et les besoins m\'etier r\'eels.
+
+\section{Frise chronologique du groupe Rivulis}
+
+L'histoire du groupe Rivulis est marqu\'ee par une succession de fusions strat\'egiques
+qui ont permis de consolider un savoir-faire de plus de 80~ans dans le domaine de la
+micro-irrigation. La frise ci-dessous retrace les \'etapes cl\'es de cette \'evolution.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=1.8cm]
+    % axe principal
+    \draw[emsigreen, thick, -latex] (0,0) -- (6.5,0);
+
+    % points et labels
+    \foreach \x/\yr/\lbl/\pos in {
+        0/1937/{Fondation de\\Naan (Isra\"el)}/above,
+        1/1966/{Cr\'eation de\\NaanDan}/below,
+        2/1987/{Rivulis Irrigation\\SAS (France)}/above,
+        3/2006/{Fusion avec\\Eurodrip (Gr\`ece)}/below,
+        4/2017/{Lancement de la\\marque Rivulis}/above,
+        5/2024/{Fusion avec Jain\\International}/below,
+        6/2025/{Projet Rivulis\\Cost Optimizer}/above%
+    }{
+        \fill[emsigreen] (\x, 0) circle (4pt);
+        \node[font=\tiny\sffamily\bfseries, text=emsigreen, anchor=south]
+            at (\x, 0.15) {\yr};
+        \node[font=\tiny\sffamily, text width=2cm, align=center, \pos=4mm]
+            at (\x, 0) {\lbl};
+    }
+    % marqueur PFE
+    \fill[emsigold] (6, 0) circle (5pt);
+\end{tikzpicture}
+\caption{Frise chronologique -- \'Evolution historique du groupe Rivulis}
+\label{fig:frise-rivulis}
+\end{figure}
+
+Cette trajectoire illustre la capacit\'e de Rivulis \`a int\'egrer des expertises
+compl\'ementaires~: la technologie de goutte-\`a-goutte isra\'elienne (Naan),
+l'innovation europ\'eenne (Eurodrip, Gr\`ece) et la puissance industrielle
+indienne (Jain Irrigation). Le projet \textit{Rivulis Cost Optimizer}
+s'inscrit dans la continuit\'e de cette strat\'egie d'innovation en apportant
+une brique logicielle \`a l'\'ecosyst\`eme de solutions Rivulis.
+
+\section{Gammes de produits et solutions d'irrigation}
+
+La compr\'ehension de l'offre produit de Rivulis est essentielle pour contextualiser
+le projet, car le co\^ut des \'equipements d'irrigation constitue une composante majeure
+du CAPEX (investissement) que l'application doit savoir g\'erer et amortir.
+
+\begin{table}[h!]
+\centering\small
+\caption{Gammes de produits Rivulis et applications agricoles}
+\label{tab:gammes-produits}
+\begin{tabularx}{\linewidth}{@{} P{2.8cm} P{3cm} P{2.5cm} X @{}}
+    \toprule
+    \thead{Gamme} & \thead{Produit phare} & \thead{Cultures cibles} & \thead{Avantage cl\'e} \\
+    \midrule
+    \textbf{Drip Tapes} \newline (Gaines goutte-\`a-goutte)
+        & T-Tape\textsuperscript{\textregistered} 500 Series
+        & Ma\"is, l\'egumes de plein champ, pommes de terre
+        & Co\^ut au m\`etre le plus bas du march\'e. Id\'eal pour les cultures saisonni\`eres. \\[6pt]
+    \textbf{Drip Lines} \newline (Lignes goutte-\`a-goutte)
+        & D5000 Hydro PC
+        & Vergers, vignobles, oliveraies
+        & D\'ebit auto-r\'egul\'e (PC = \textit{Pressure Compensating}). Dur\'ee de vie : 15--20~ans. \\[6pt]
+    \textbf{Micro Sprinklers} \newline (Micro-asperseurs)
+        & S2000 Modular
+        & Serres, p\'epini\`eres, bananeraies
+        & Couverture circulaire ajustable de 1 \`a 7~m\`etres de rayon. \\[6pt]
+    \textbf{Filtration}
+        & Alpha Disc Filter
+        & Toutes cultures
+        & Filtration \`a disques auto-nettoyante. R\'eduit le risque de colmatage de 95\%. \\[6pt]
+    \textbf{Vannes \& R\'egulation}
+        & AquaPro Controller
+        & Toutes cultures
+        & Pilotage automatis\'e de l'irrigation par zones. Compatible IoT. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{infobox}[Lien avec le projet Rivulis Cost Optimizer]
+Dans l'application, ces \'equipements sont mod\'elis\'es comme des \textbf{d\'epenses CAPEX}
+avec une dur\'ee d'amortissement configurable. Par exemple, l'installation d'un syst\`eme
+D5000 Hydro PC \`a 45\,000~MAD amorti sur 15~ans g\'en\`ere une charge annuelle de
+3\,000~MAD/an dans le calcul du ROI. Cette granularit\'e permet \`a l'agriculteur de
+mesurer pr\'ecis\'ement l'impact de ses investissements en irrigation sur sa rentabilit\'e.
+\end{infobox}
+
+\section{Positionnement strat\'egique de Rivulis en France}
+
+Rivulis France se distingue sur le march\'e national par plusieurs facteurs
+comp\'etitifs cl\'es~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Proximit\'e g\'eographique :} L'implantation \`a Lespinasse (Occitanie)
+    place Rivulis France au c\oe{}ur de l'une des r\'egions agricoles les plus dynamiques
+    d'Europe, avec un acc\`es direct aux march\'es du Sud-Ouest (grandes cultures, viticulture,
+    mara\^ichage).
+    \item \textbf{Support technique local :} Une \'equipe d'ing\'enieurs agronomes
+    accompagne les agriculteurs dans le dimensionnement de leurs installations,
+    r\'eduisant consid\'erablement le risque de sous-dimensionnement ou de surco\^ut.
+    \item \textbf{Engagement environnemental :} Rivulis France participe activement
+    aux programmes de \textit{transition \'ecologique} du minist\`ere de l'Agriculture,
+    notamment en promouvant la micro-irrigation comme alternative aux m\'ethodes
+    d'arrosage par aspersion, permettant des \'economies d'eau de 30 \`a 70\%.
+    \item \textbf{Innovation digitale :} Le d\'eveloppement de solutions logicielles
+    comme \textit{Manna Irrigation Intelligence} (plateforme d'irrigation pilot\'ee par
+    satellite) et \textit{Rivulis Cost Optimizer} (objet de ce PFE) t\'emoigne de la
+    volont\'e de l'entreprise de se positionner comme un acteur de la \og Smart
+    Agriculture \fg{}.
+\end{itemize}
+
+\begin{table}[h!]
+\centering\small
+\caption{March\'es cibles de Rivulis France par fili\`ere agricole}
+\label{tab:marches-france}
+\begin{tabularx}{\linewidth}{@{} P{3cm} P{3.5cm} C{2cm} X @{}}
+    \toprule
+    \thead{Fili\`ere} & \thead{R\'egions principales} & \thead{Part de march\'e} & \thead{Solution Rivulis privil\'egi\'ee} \\
+    \midrule
+    \textbf{Viticulture}
+        & Bordeaux, Languedoc, Provence
+        & $\sim$25\%
+        & D5000 Hydro PC + filtration Alpha Disc \\[4pt]
+    \textbf{Mara\^ichage}
+        & Provence, Bretagne, Val de Loire
+        & $\sim$18\%
+        & T-Tape 500 Series (cultures saisonni\`eres) \\[4pt]
+    \textbf{Arboriculture}
+        & Rh\^one-Alpes, Occitanie
+        & $\sim$15\%
+        & D5000 + micro-asperseurs S2000 \\[4pt]
+    \textbf{Grandes cultures}
+        & Beauce, Picardie, Occitanie
+        & $\sim$10\%
+        & T-Tape 700 Series (ma\"is irrigu\'e) \\
+    \bottomrule
+\end{tabularx}
+\end{table}

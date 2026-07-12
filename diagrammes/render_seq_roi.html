@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>*{margin:0;padding:0}body{background:#fff;font-family:'Segoe UI',Arial,sans-serif}</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720">
+<defs><marker id="a" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#2c3e50"/></marker><marker id="r" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#888"/></marker></defs>
+<rect width="1400" height="720" fill="#fff"/>
+<text x="700" y="30" text-anchor="middle" style="font-size:21px;font-weight:bold;fill:#1a1a2e">Diagramme de Séquence — Calcul de Rentabilité (ROI)</text>
+<text x="700" y="48" text-anchor="middle" style="font-size:12px;fill:#555;font-style:italic">Agrégation financière : OPEX + CAPEX amorti + Revenus → Bénéfice et ROI</text>
+
+<!-- Participants -->
+<g transform="translate(80,70)"><circle cx="0" cy="-12" r="10" fill="none" stroke="#2c3e50" stroke-width="2"/><line x1="0" y1="-2" x2="0" y2="16" stroke="#2c3e50" stroke-width="2"/><line x1="-12" y1="7" x2="12" y2="7" stroke="#2c3e50" stroke-width="2"/><line x1="0" y1="16" x2="-10" y2="30" stroke="#2c3e50" stroke-width="2"/><line x1="0" y1="16" x2="10" y2="30" stroke="#2c3e50" stroke-width="2"/><text x="0" y="46" text-anchor="middle" style="font-size:12px;font-weight:bold">Gérant</text></g>
+<rect x="220" y="58" width="120" height="40" rx="7" fill="#eef4fb" stroke="#2c3e50" stroke-width="2"/><text x="280" y="83" text-anchor="middle" style="font-size:12px;font-weight:bold">Frontend</text>
+<rect x="430" y="58" width="160" height="40" rx="7" fill="#eef4fb" stroke="#2c3e50" stroke-width="2"/><text x="510" y="83" text-anchor="middle" style="font-size:12px;font-weight:bold">StatisticsController</text>
+<rect x="680" y="58" width="150" height="40" rx="7" fill="#d5f5e3" stroke="#27ae60" stroke-width="2"/><text x="755" y="83" text-anchor="middle" style="font-size:12px;font-weight:bold">StatisticsService</text>
+<rect x="930" y="58" width="130" height="40" rx="7" fill="#e8daef" stroke="#8e44ad" stroke-width="2"/><text x="995" y="83" text-anchor="middle" style="font-size:12px;font-weight:bold">CostRepository</text>
+<rect x="1150" y="58" width="145" height="40" rx="7" fill="#e8daef" stroke="#8e44ad" stroke-width="2"/><text x="1222" y="83" text-anchor="middle" style="font-size:12px;font-weight:bold">HarvestRepository</text>
+
+<!-- Lifelines -->
+<line x1="80" y1="116" x2="80" y2="680" stroke="#bbb" stroke-width="1" stroke-dasharray="6,4"/>
+<line x1="280" y1="98" x2="280" y2="680" stroke="#bbb" stroke-width="1" stroke-dasharray="6,4"/>
+<line x1="510" y1="98" x2="510" y2="680" stroke="#bbb" stroke-width="1" stroke-dasharray="6,4"/>
+<line x1="755" y1="98" x2="755" y2="680" stroke="#bbb" stroke-width="1" stroke-dasharray="6,4"/>
+<line x1="995" y1="98" x2="995" y2="680" stroke="#bbb" stroke-width="1" stroke-dasharray="6,4"/>
+<line x1="1222" y1="98" x2="1222" y2="680" stroke="#bbb" stroke-width="1" stroke-dasharray="6,4"/>
+
+<!-- Activations -->
+<rect x="274" y="130" width="12" height="490" rx="2" fill="#d6eaf8" stroke="#2980b9" stroke-width="1"/>
+<rect x="504" y="170" width="12" height="400" rx="2" fill="#d6eaf8" stroke="#2980b9" stroke-width="1"/>
+<rect x="749" y="210" width="12" height="340" rx="2" fill="#d5f5e3" stroke="#27ae60" stroke-width="1"/>
+<rect x="989" y="260" width="12" height="40" rx="2" fill="#e8daef" stroke="#8e44ad" stroke-width="1"/>
+<rect x="989" y="320" width="12" height="40" rx="2" fill="#e8daef" stroke="#8e44ad" stroke-width="1"/>
+<rect x="989" y="380" width="12" height="40" rx="2" fill="#e8daef" stroke="#8e44ad" stroke-width="1"/>
+<rect x="1216" y="320" width="12" height="40" rx="2" fill="#e8daef" stroke="#8e44ad" stroke-width="1"/>
+
+<!-- Msg 1 -->
+<circle cx="86" cy="137" r="9" fill="#2c3e50"/><text x="86" y="141" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">1</text>
+<line x1="95" y1="137" x2="274" y2="137" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#a)"/><text x="180" y="130" style="font-size:11px;fill:#333">Accéder au Dashboard</text>
+
+<circle cx="290" cy="175" r="9" fill="#2c3e50"/><text x="290" y="179" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">2</text>
+<line x1="299" y1="175" x2="504" y2="175" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#a)"/><text x="400" y="168" style="font-size:11px;fill:#333">GET /api/statistics/summary</text>
+
+<circle cx="520" cy="215" r="9" fill="#2c3e50"/><text x="520" y="219" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">3</text>
+<line x1="529" y1="215" x2="749" y2="215" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#a)"/><text x="640" y="208" style="font-size:11px;fill:#333">getSummary()</text>
+
+<!-- PAR fragment -->
+<rect x="730" y="240" width="530" height="200" rx="6" fill="none" stroke="#2980b9" stroke-width="1.5" stroke-dasharray="8,4"/>
+<rect x="730" y="240" width="35" height="16" rx="3" fill="#2980b9"/><text x="748" y="252" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">par</text>
+<text x="780" y="252" style="font-size:9px;fill:#2980b9;font-weight:bold">[Requêtes Parallèles]</text>
+
+<!-- Query OPEX -->
+<circle cx="765" cy="265" r="9" fill="#2c3e50"/><text x="765" y="269" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">4a</text>
+<line x1="774" y1="265" x2="989" y2="265" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#a)"/><text x="880" y="258" style="font-size:10px;fill:#333">sumOpexByUserId()</text>
+<line x1="989" y1="295" x2="774" y2="295" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#r)"/><text x="880" y="290" style="font-size:9px;fill:#888;font-style:italic">Total OPEX (BigDecimal)</text>
+
+<!-- Separator -->
+<line x1="740" y1="310" x2="1250" y2="310" stroke="#2980b9" stroke-width="0.8" stroke-dasharray="4,3"/>
+
+<!-- Query CAPEX + Revenue in parallel -->
+<circle cx="765" cy="325" r="9" fill="#2c3e50"/><text x="765" y="329" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">4b</text>
+<line x1="774" y1="325" x2="989" y2="325" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#a)"/><text x="880" y="318" style="font-size:10px;fill:#333">sumAmortizedCapex()</text>
+<line x1="989" y1="355" x2="774" y2="355" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#r)"/><text x="880" y="350" style="font-size:9px;fill:#888;font-style:italic">CAPEX/amortissement</text>
+
+<!-- Revenue query -->
+<line x1="740" y1="370" x2="1250" y2="370" stroke="#2980b9" stroke-width="0.8" stroke-dasharray="4,3"/>
+<circle cx="765" cy="385" r="9" fill="#2c3e50"/><text x="765" y="389" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">4c</text>
+<line x1="774" y1="385" x2="1216" y2="385" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#a)"/><text x="990" y="378" style="font-size:10px;fill:#333">sumRevenueByUserId()</text>
+<line x1="1216" y1="415" x2="774" y2="415" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#r)"/><text x="990" y="430" style="font-size:9px;fill:#888;font-style:italic">Revenu Total (BigDecimal)</text>
+
+<!-- Calculation note -->
+<rect x="710" y="455" width="310" height="55" rx="8" fill="#fffce6" stroke="#e6c300" stroke-width="1.2"/>
+<text x="865" y="472" text-anchor="middle" style="font-size:10px;fill:#333;font-weight:bold">Calcul du Bénéfice et du ROI</text>
+<text x="865" y="487" text-anchor="middle" style="font-size:9px;fill:#555">Bénéfice = Revenu − OPEX − CAPEX amorti</text>
+<text x="865" y="500" text-anchor="middle" style="font-size:9px;fill:#555">ROI = (Bénéfice / (OPEX + CAPEX amorti)) × 100</text>
+
+<!-- Returns -->
+<line x1="749" y1="530" x2="529" y2="530" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#r)"/><text x="640" y="525" style="font-size:9px;fill:#888;font-style:italic">Summary Map (JSON)</text>
+<line x1="504" y1="560" x2="299" y2="560" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#r)"/><text x="400" y="555" style="font-size:9px;fill:#888;font-style:italic">200 OK + Summary</text>
+<line x1="274" y1="600" x2="95" y2="600" stroke="#2c3e50" stroke-width="1.5" marker-end="url(#a)"/><text x="180" y="593" style="font-size:11px;fill:#333">Afficher Dashboard & KPIs</text>
+
+</svg></body></html>

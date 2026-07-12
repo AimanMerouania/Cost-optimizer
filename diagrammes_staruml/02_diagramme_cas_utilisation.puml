@@ -1,0 +1,121 @@
+@startuml Diagramme_Cas_Utilisation
+skinparam backgroundColor #2D2D2D
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #FFFFFF
+
+skinparam actor {
+    BackgroundColor #2D2D2D
+    BorderColor #CCCCCC
+    FontColor #FFFFFF
+    FontStyle bold
+    FontSize 13
+}
+
+skinparam usecase {
+    FontColor #FFFFFF
+    FontStyle bold
+    FontSize 11
+    BorderThickness 2
+}
+
+skinparam rectangle {
+    BackgroundColor #3A3A3A
+    BorderColor #777777
+    FontColor #AAAAAA
+    FontStyle italic
+    FontSize 14
+    RoundCorner 15
+    BorderThickness 1
+}
+
+skinparam ArrowColor #AAAAAA
+skinparam ArrowFontColor #CCCCCC
+skinparam ArrowFontSize 10
+skinparam ArrowFontStyle italic
+
+skinparam note {
+    BackgroundColor #3A3A3A
+    BorderColor #555555
+    FontColor #CCCCCC
+    FontSize 9
+}
+
+title <font color="#FFFFFF" size="18"><b>Diagramme de Cas d'Utilisation Global</b></font>\n<font color="#999999" size="12">Rivulis Cost Optimizer — Système de Gestion des Coûts Agricoles</font>
+left to right direction
+
+' ═══════════════════════════════════════════════════
+'  ACTEUR
+' ═══════════════════════════════════════════════════
+
+actor "Administrateur\n(Gérant)" as Admin
+
+' ═══════════════════════════════════════════════════
+'  SYSTÈME
+' ═══════════════════════════════════════════════════
+
+rectangle "Rivulis Cost Optimizer" {
+
+    usecase "UC1 – S'authentifier\n<font size=\"10\"><i>JWT / bcrypt</i></font>" as UC1 #555555;line:888888
+
+    usecase "UC2 – Gérer les Cultures\n<font size=\"10\"><i>Parcelles / GPS</i></font>" as UC2 #1565C0;line:1E88E5
+
+    usecase "UC3 – Gérer les Coûts\n<font size=\"10\"><i>OPEX / CAPEX</i></font>" as UC3 #8D6E23;line:BF9B30
+
+    usecase "UC4 – Gérer les Récoltes\n<font size=\"10\"><i>Production / revenu</i></font>" as UC4 #2E7D32;line:43A047
+
+    usecase "UC5 – Gérer les Ouvriers\n<font size=\"10\"><i>Contrats / salaires</i></font>" as UC5 #6A1B9A;line:8E24AA
+
+    usecase "UC6 – Gérer l'Inventaire\n<font size=\"10\"><i>Stock / alertes</i></font>" as UC6 #283593;line:3949AB
+
+    usecase "UC7 – Suivre l'Irrigation\n<font size=\"10\"><i>Volume / énergie</i></font>" as UC7 #00838F;line:00ACC1
+
+    usecase "UC8 – Gérer les Budgets\n<font size=\"10\"><i>Enveloppes budgétaires</i></font>" as UC8 #7B5B3A;line:A1887F
+
+    usecase "UC9 – Tableau de Bord\n<font size=\"10\"><i>ROI, bénéfice, KPIs</i></font>" as UC9 #1B5E20;line:2E7D32
+
+    usecase "UC10 – Planifier les Tâches\n<font size=\"10\"><i>Kanban terrain</i></font>" as UC10 #E65100;line:EF6C00
+
+    usecase "UC11 – Journal d'Audit\n<font size=\"10\"><i>Traçabilité complète</i></font>" as UC11 #616161;line:9E9E9E
+}
+
+' ═══════════════════════════════════════════════════
+'  ASSOCIATIONS ACTEUR → USE CASES
+' ═══════════════════════════════════════════════════
+
+Admin --> UC1
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4
+Admin --> UC5
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+Admin --> UC11
+
+' ═══════════════════════════════════════════════════
+'  RELATIONS INCLUDE / EXTEND
+' ═══════════════════════════════════════════════════
+
+UC3 ..> UC6 : <<include>>\nconsomme stock
+UC3 ..> UC8 : <<extend>>\nsuivi budgétaire
+UC4 ..> UC9 : <<include>>\ncalcul ROI
+UC5 ..> UC3 : <<include>>\ncoûts main-d'œuvre
+UC7 ..> UC3 : <<include>>\ncoûts énergie
+
+' ═══════════════════════════════════════════════════
+'  LÉGENDE
+' ═══════════════════════════════════════════════════
+
+legend bottom left
+  <font color="#CCCCCC"><b>Légende</b></font>
+  <font color="#AAAAAA">──── Association acteur</font>
+  <font color="#AAAAAA">- - -> <<include>> / <<extend>></font>
+  <font color="#AAAAAA">↓  Dépendance fonctionnelle</font>
+endlegend
+
+footer <font color="#666666"><i>Rivulis Cost Optimizer — Diagramme de Cas d'Utilisation Global — 2026</i></font>
+@enduml

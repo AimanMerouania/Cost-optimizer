@@ -1,0 +1,241 @@
+classDiagram
+    direction TB
+
+    class Utilisateur {
+        -id : Long
+        -email : String
+        -motDePasse : String
+        -prenom : String
+        -nom : String
+        -telephone : String
+        -roles : Set~String~
+        -tauxCNSS : Double
+        -salaireJournalierDefaut : Double
+        -budgetAnnuel : Double
+        -actif : Boolean
+        -dateCreation : LocalDateTime
+        +sInscrire()
+        +seConnecter()
+    }
+
+    class Culture {
+        -id : Long
+        -nom : String
+        -variete : String
+        -surfaceHectares : BigDecimal
+        -datePlantation : LocalDate
+        -dateRecolteEstimee : LocalDate
+        -rendementEstime : BigDecimal
+        -rendementReel : BigDecimal
+        -prixMarcheParKg : BigDecimal
+        -statut : StatutCulture
+        -notes : String
+        -photoUrl : String
+        -coordonneesGPS : String
+        +calculerRendement()
+    }
+
+    class Cout {
+        -id : Long
+        -categorie : CategorieCout
+        -typeCout : TypeCout
+        -description : String
+        -montant : BigDecimal
+        -montantEstime : BigDecimal
+        -date : LocalDate
+        -fournisseur : String
+        -quantite : BigDecimal
+        -unite : String
+        -typeMO : TypeMainOeuvre
+        -salaireJournalier : BigDecimal
+        -joursOuvres : BigDecimal
+        -nbPersonnes : Integer
+        -salaireMensuel : BigDecimal
+        -dureeEnMois : BigDecimal
+        -tauxChargesSociales : BigDecimal
+        -avantages : BigDecimal
+        -montantContrat : BigDecimal
+        -modePaiement : String
+        -estCNSS : Boolean
+        -estDeclare : Boolean
+        -tacheMO : String
+        -notes : String
+        -urlFacture : String
+        -anneesAmortissement : Integer
+        +calculerMontantMO()
+    }
+
+    class Recolte {
+        -id : Long
+        -date : LocalDate
+        -quantite : BigDecimal
+        -unite : String
+        -prixUnitaire : BigDecimal
+        -revenu : BigDecimal
+        -client : String
+        -qualite : String
+        -notes : String
+        +calculerRevenu()
+    }
+
+    class Ouvrier {
+        -id : Long
+        -nom : String
+        -telephone : String
+        -role : String
+        -actif : Boolean
+    }
+
+    class Budget {
+        -id : Long
+        -annee : Integer
+        -mois : Integer
+        -categorie : CategorieCout
+        -montantLimite : Double
+        +verifierDepassement()
+    }
+
+    class Irrigation {
+        -id : Long
+        -date : LocalDate
+        -volumeEauM3 : Double
+        -dureeMinutes : Integer
+        -coutEnergie : BigDecimal
+        -nomOperateur : String
+        -notes : String
+    }
+
+    class ArticleInventaire {
+        -id : Long
+        -nom : String
+        -categorie : CategorieInventaire
+        -quantite : Double
+        -unite : String
+        -seuilMinimum : Double
+        -prixUnitaire : Double
+        -fournisseur : String
+        -dateAchat : LocalDate
+        -dateExpiration : LocalDate
+        -notes : String
+        +estStockBas() Boolean
+        +estExpire() Boolean
+        +getValeurTotale() Double
+    }
+
+    class Tache {
+        -id : Long
+        -titre : String
+        -description : String
+        -dateEcheance : LocalDate
+        -statut : StatutTache
+        -categorieTache : CategorieTache
+        -assigneA : String
+    }
+
+    class JournalAudit {
+        -id : Long
+        -action : String
+        -nomEntite : String
+        -idEntite : Long
+        -description : String
+        -horodatage : LocalDateTime
+    }
+
+    class AvanceSalaire {
+        -id : Long
+        -nomOuvrier : String
+        -montant : Double
+        -date : LocalDate
+        -notes : String
+        -deduite : Boolean
+    }
+
+    class StatutCulture {
+        <<enumeration>>
+        PLANIFIEE
+        PLANTEE
+        EN_CROISSANCE
+        RECOLTEE
+        ARCHIVEE
+    }
+
+    class TypeCout {
+        <<enumeration>>
+        FIXE_CAPEX
+        OPERATIONNEL_OPEX
+    }
+
+    class CategorieCout {
+        <<enumeration>>
+        MAIN_OEUVRE
+        AVANCE_SALAIRE
+        SEMENCES
+        ENGRAIS
+        PESTICIDES
+        IRRIGATION
+        ENERGIE
+        EQUIPEMENT
+        INFRASTRUCTURE
+        MACHINERIE
+        TRAITEMENT
+        AUTRE
+    }
+
+    class TypeMainOeuvre {
+        <<enumeration>>
+        SAISONNIER
+        CDD
+        CDI
+        PRESTATAIRE
+        FAMILIAL
+    }
+
+    class CategorieInventaire {
+        <<enumeration>>
+        SEMENCES
+        ENGRAIS
+        PESTICIDES
+        EQUIPEMENT
+        IRRIGATION
+        CARBURANT
+        AUTRE
+    }
+
+    class StatutTache {
+        <<enumeration>>
+        A_FAIRE
+        EN_COURS
+        TERMINEE
+    }
+
+    class CategorieTache {
+        <<enumeration>>
+        PLANTATION
+        IRRIGATION
+        TRAITEMENT
+        RECOLTE
+        MAINTENANCE
+        AUTRE
+    }
+
+    Utilisateur "1" --> "0..*" Culture : possède
+    Utilisateur "1" --> "0..*" Ouvrier : emploie
+    Utilisateur "1" --> "0..*" Budget : définit
+    Utilisateur "1" --> "0..*" ArticleInventaire : gère
+    Utilisateur "1" --> "0..*" Irrigation : enregistre
+    Utilisateur "1" --> "0..*" Tache : crée
+    Utilisateur "1" --> "0..*" JournalAudit : effectue
+
+    Culture "1" --> "0..*" Cout : engendre
+    Culture "1" --> "0..*" Recolte : produit
+    Culture "1" --> "0..*" Irrigation : reçoit
+    Culture "1" --> "0..*" Tache : concerne
+
+    Cout --> TypeCout : type
+    Cout --> CategorieCout : catégorie
+    Cout --> TypeMainOeuvre : typeMO
+    Culture --> StatutCulture : statut
+    ArticleInventaire --> CategorieInventaire : catégorie
+    Tache --> StatutTache : statut
+    Tache --> CategorieTache : catégorie
+    Budget --> CategorieCout : catégorie

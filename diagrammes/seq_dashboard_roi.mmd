@@ -1,0 +1,54 @@
+sequenceDiagram
+    actor Utilisateur
+    participant React as Frontend React
+    participant StatCtrl as StatisticsController
+    participant StatSvc as StatisticsService
+    participant CostRepo as CostRepository
+    participant HarvRepo as HarvestRepository
+    participant CropRepo as CropRepository
+    participant BudgRepo as BudgetRepository
+    participant DB as PostgreSQL
+
+    Utilisateur->>React: Accède au Tableau de Bord
+    React->>StatCtrl: GET /api/statistics/summary + JWT
+    StatCtrl->>StatSvc: getSummary()
+    StatSvc->>StatSvc: getCurrentUser() via SecurityContext
+
+    par Requêtes parallèles à la base
+        StatSvc->>CostRepo: sumByUserId(userId)
+        CostRepo->>DB: SELECT SUM(amount) FROM costs
+        DB-->>CostRepo: totalSpent
+
+        StatSvc->>CostRepo: sumOpexByUserId(userId)
+        DB-->>CostRepo: totalOpex
+
+        StatSvc->>CostRepo: sumCapexByUserId(userId)
+        DB-->>CostRepo: totalCapex
+
+        StatSvc->>HarvRepo: sumRevenueByUserId(userId)
+        DB-->>HarvRepo: totalRevenue
+
+        StatSvc->>CropRepo: countByUserIdAndStatus(GROWING + PLANTED)
+        DB-->>CropRepo: activeCropsCount
+
+        StatSvc->>BudgRepo: findByUserAndYear(user, année)
+        DB-->>BudgRepo: List de Budget
+    end
+
+    StatSvc->>StatSvc: Calculer utilisation budget
+    Note over StatSvc: budgetUtil = totalSpent / totalBudget × 100
+
+    StatSvc->>CostRepo: sumLaborCostsByUserId(userId)
+    DB-->>CostRepo: totalLaborCost
+
+    StatSvc->>CostRepo: sumAmortizedCapexByUserId(userId)
+    DB-->>CostRepo: totalAmortizedCapex
+
+    StatSvc->>StatSvc: Calculer Bénéfice et ROI
+    Note over StatSvc: grossProfit = revenu - OPEX - CAPEX amorti<br/>ROI = grossProfit / (OPEX + CAPEX amorti) × 100
+
+    StatSvc-->>StatCtrl: Summary Map (totalSpent, totalOpex,<br/>totalCapex, totalRevenue, grossProfit,<br/>activeCropsCount, budgetUtilization, roiEstimate)
+
+    StatCtrl-->>React: 200 OK + JSON Summary
+    React->>React: Affiche les KPIs et graphiques
+    React-->>Utilisateur: Dashboard avec ROI, Bénéfice, Tendances

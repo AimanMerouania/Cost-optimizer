@@ -1,0 +1,214 @@
+% ============================================================
+% CHAPITRE 5 -- CONTENU SUPPLÉMENTAIRE
+% À insérer AVANT la conclusion du Chapitre 5
+% ============================================================
+
+\section{Design Patterns utilis\'es}
+
+L'application \textit{Rivulis Cost Optimizer} s'appuie sur plusieurs
+\textbf{Design Patterns} (patrons de conception) reconnus par l'industrie
+logicielle, garantissant la maintenabilit\'e, l'extensibilit\'e et la lisibilit\'e
+du code source.
+
+\subsection{Pattern Repository (Spring Data JPA)}
+
+Le \textbf{pattern Repository} abstrait la couche d'acc\`es aux donn\'ees en
+fournissant une interface orient\'ee collection pour manipuler les entit\'es.
+Spring Data JPA g\'en\`ere automatiquement l'impl\'ementation des m\'ethodes
+\`a partir des signatures d\'eclar\'ees dans l'interface.
+
+\begin{lstlisting}[language=Java, caption={Exemple de Repository avec m\'ethodes d\'eriv\'ees (CostRepository.java)}]
+@Repository
+public interface CostRepository extends JpaRepository<Cost, Long> {
+
+    // Spring Data genere automatiquement le SQL
+    Page<Cost> findByUserIdOrderByDateDesc(
+        Long userId, Pageable pageable);
+
+    List<Cost> findByCropIdAndUserId(Long cropId, Long userId);
+
+    @Query("SELECT COALESCE(SUM(c.amount), 0) " +
+           "FROM Cost c WHERE c.user.id = :userId " +
+           "AND c.costType = 'OPEX'")
+    BigDecimal sumOpexByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT COALESCE(SUM(c.amount / c.amortizationYears), 0) " +
+           "FROM Cost c WHERE c.user.id = :userId " +
+           "AND c.costType = 'CAPEX'")
+    BigDecimal sumAmortizedCapexByUserId(@Param("userId") Long userId);
+}
+\end{lstlisting}
+
+\textbf{Avantages~:} \'Elimination de 90\% du code SQL r\'ep\'etitif. Les requ\^etes
+personnalis\'ees (annotation \texttt{@Query}) restent disponibles pour les cas complexes
+comme l'agr\'egation financi\`ere.
+
+\subsection{Pattern DTO (Data Transfer Object)}
+
+Le \textbf{pattern DTO} d\'ecouple le mod\`ele de donn\'ees interne (les entit\'es JPA)
+de la repr\'esentation externe expos\'ee aux clients de l'API. Chaque entit\'e poss\`ede
+deux DTOs distincts~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Request DTO} (\texttt{CropRequest}, \texttt{CostRequest}\ldots) :
+    Contient les champs attendus en entr\'ee. Annot\'e avec les contraintes de
+    validation Bean Validation (\texttt{@NotBlank}, \texttt{@Positive}, \texttt{@NotNull}).
+    \item \textbf{Response DTO} (\texttt{CropResponse}, \texttt{CostResponse}\ldots) :
+    Contient les champs retourn\'es au client, incluant l'\texttt{id} g\'en\'er\'e et
+    les champs calcul\'es (ex.\ : \texttt{totalValue} pour l'inventaire).
+\end{itemize}
+
+\begin{lstlisting}[language=Java, caption={Exemple de Request DTO avec validation (CropRequest.java)}]
+@Data @Builder
+public class CropRequest {
+    @NotBlank(message = "Le nom de la culture est obligatoire")
+    private String name;
+
+    private String variety;
+
+    @Positive(message = "La superficie doit etre positive")
+    private Double areaHectares;
+
+    @NotNull(message = "La date de plantation est obligatoire")
+    private LocalDate plantDate;
+
+    private LocalDate harvestDate;
+    private Double latitude;
+    private Double longitude;
+}
+\end{lstlisting}
+
+\textbf{Avantage s\'ecuritaire~:} Le pattern DTO emp\^eche l'\textit{over-posting}
+(injection de champs non autoris\'es). Par exemple, un client malveillant ne peut
+pas modifier le champ \texttt{userId} d'une entit\'e car il n'existe pas dans le
+Request DTO.
+
+\subsection{Pattern Builder (Lombok @Builder)}
+
+Le \textbf{pattern Builder} facilite la construction d'objets complexes avec de
+nombreux champs optionnels. Gr\^ace \`a l'annotation \texttt{@Builder} de Lombok, ce
+pattern est g\'en\'er\'e automatiquement \`a la compilation.
+
+\begin{lstlisting}[language=Java, caption={Utilisation du pattern Builder dans le service}]
+AuditLog log = AuditLog.builder()
+    .action("CREATE")
+    .entityName("Cost")
+    .entityId(savedCost.getId())
+    .description("Depense OPEX de " + amount + " MAD creee")
+    .user(currentUser)
+    .build();
+auditLogRepository.save(log);
+\end{lstlisting}
+
+\subsection{Pattern Strategy (Calcul de la main-d'\oe{}uvre)}
+
+Le calcul du co\^ut de main-d'\oe{}uvre varie selon le \textbf{type de travailleur}
+(permanent vs saisonnier). Le \textbf{pattern Strategy} permet d'encapsuler
+chaque algorithme de calcul dans une branche d\'edi\'ee, rendant le code
+extensible si de nouveaux types de contrats sont ajout\'es dans le futur.
+
+\begin{lstlisting}[language=Java, caption={Pattern Strategy implicite -- calcul selon le type de main-d'\oe{}uvre}]
+private BigDecimal calculateLaborCost(CostRequest request) {
+    return switch (request.getLaborType()) {
+        case PERMANENT -> {
+            // salaire horaire x heures travaillees
+            BigDecimal hours = request.getDaysWorked()
+                .multiply(BigDecimal.valueOf(8)); // 8h/jour
+            yield request.getDailyWage().multiply(hours);
+        }
+        case SEASONAL -> {
+            // salaire journalier x jours x nombre de personnes
+            yield request.getDailyWage()
+                .multiply(request.getDaysWorked())
+                .multiply(BigDecimal.valueOf(
+                    request.getNumberOfPeople()));
+        }
+    };
+}
+\end{lstlisting}
+
+\section{Architecture de s\'ecurit\'e d\'etaill\'ee}
+
+La s\'ecurit\'e de l'application repose sur quatre couches de protection
+compl\'ementaires~:
+
+\begin{table}[h!]
+\centering\small
+\caption{Architecture de s\'ecurit\'e en couches}
+\label{tab:security-layers}
+\begin{tabularx}{\linewidth}{@{} C{0.8cm} P{3cm} P{2.5cm} X @{}}
+    \toprule
+    \thead{Couche} & \thead{M\'ecanisme} & \thead{Technologie} & \thead{R\^ole} \\
+    \midrule
+    1 & Transport s\'ecuris\'e
+        & HTTPS / TLS 1.3
+        & Chiffrement des donn\'ees en transit entre le navigateur et le serveur. \\[4pt]
+    2 & Authentification
+        & JWT + Bcrypt
+        & V\'erification de l'identit\'e de l'utilisateur. Mots de passe hach\'es avec
+          un \textit{salt} al\'eatoire (Bcrypt, 10 rounds). \\[4pt]
+    3 & Autorisation
+        & Spring Security \newline \texttt{@PreAuthorize}
+        & Contr\^ole d'acc\`es bas\'e sur les r\^oles (\texttt{ROLE\_USER}, \texttt{ROLE\_ADMIN}).
+          Filtrage syst\'ematique par \texttt{userId}. \\[4pt]
+    4 & Protection CORS
+        & \texttt{CorsConfigurationSource}
+        & Politique CORS restrictive : seule l'URL exacte du frontend est autoris\'ee
+          en production. Bloque les requ\^etes cross-origin non autoris\'ees. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Flux d'authentification JWT complet}
+
+Le sch\'ema ci-dessous d\'etaille le flux complet d'une requ\^ete authentifi\'ee,
+depuis le navigateur jusqu'\`a la base de donn\'ees et retour~:
+
+\begin{enumerate}[label=\textbf{\'Etape \arabic*~:}]
+    \item \textbf{Login initial :} Le client envoie \texttt{POST /api/auth/login}
+    avec email et mot de passe. Le \texttt{AuthService} v\'erifie les identifiants
+    via Bcrypt et g\'en\`ere un JWT sign\'e avec \texttt{HMAC-SHA256}.
+    \item \textbf{Stockage du token :} Le JWT est stock\'e dans le
+    \texttt{localStorage} du navigateur. Un intercepteur Axios l'ajoute
+    automatiquement \`a chaque requ\^ete sortante via l'en-t\^ete
+    \texttt{Authorization: Bearer <token>}.
+    \item \textbf{Validation c\^ot\'e serveur :} Le \texttt{JwtAuthFilter} (filtre
+    Spring Security ex\'ecut\'e avant chaque requ\^ete) extrait le token, v\'erifie
+    sa signature, son expiration et charge le \texttt{UserDetails} depuis la base.
+    \item \textbf{Contexte de s\'ecurit\'e :} Si le token est valide, le
+    \texttt{SecurityContextHolder} est peupl\'e avec les informations de
+    l'utilisateur, rendant disponible \texttt{getCurrentUser()} dans tous
+    les services m\'etier.
+    \item \textbf{Expiration et renouvellement :} Apr\`es 24~heures, le token
+    expire. Le frontend intercepte la r\'eponse \texttt{401 Unauthorized} et
+    redirige automatiquement vers la page de connexion.
+\end{enumerate}
+
+\section{Sch\'ema r\'eseau Docker Compose}
+
+L'infrastructure Docker Compose cr\'ee un r\'eseau Bridge isol\'e dans lequel les
+trois conteneurs communiquent. Seuls les ports n\'ecessaires sont expos\'es au
+r\'eseau h\^ote.
+
+\begin{table}[h!]
+\centering\small
+\caption{Matrice de communication r\'eseau entre les conteneurs}
+\label{tab:network-matrix}
+\begin{tabularx}{\linewidth}{@{} P{2.5cm} P{2.5cm} P{2.5cm} P{2.5cm} X @{}}
+    \toprule
+    \thead{Source} & \thead{Destination} & \thead{Port interne} & \thead{Port expos\'e} & \thead{Protocole} \\
+    \midrule
+    Navigateur     & Frontend  & 5173 & 5173 & HTTP \\
+    Frontend       & Backend   & 8080 & 8081 & HTTP/REST \\
+    Backend        & PostgreSQL & 5432 & 5432 & TCP/SQL \\
+    Navigateur     & PostgreSQL & --   & --   & \textit{Bloqu\'e} \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{infobox}[S\'ecurit\'e r\'eseau]
+La base de donn\'ees PostgreSQL n'est \textbf{jamais directement accessible}
+depuis l'ext\'erieur du r\'eseau Docker. Seul le conteneur \texttt{backend}
+peut s'y connecter, gr\^ace au DNS interne Docker (\texttt{db:5432}).
+En production, le port \texttt{5432} du h\^ote ne sera pas expos\'e.
+\end{infobox}

@@ -1,0 +1,60 @@
+% ======================================================
+% SECTION À INSÉRER dans le Chapitre 3
+% Pour les diagrammes UML manquants
+% ======================================================
+
+\subsection{Diagramme d'activité : Saisie d'une dépense et impact sur le ROI}
+
+Le diagramme d'activité illustre le flux de traitement lorsqu'un utilisateur
+enregistre une nouvelle dépense dans le système, et la manière dont cette action
+déclenche la mise à jour des indicateurs financiers.
+
+\begin{figure}[h!]
+    \centering
+    % Remplacez ce cadre par votre image exportée depuis draw.io
+    % \includegraphics[width=0.85\linewidth]{diagramme_activite.png}
+    \begin{tikzpicture}
+        \draw[emsigreen, thick, dashed] (0,0) rectangle (12,8);
+        \node[text=gray, font=\sffamily] at (6,4) {
+            [Insérer ici : diagramme\_activite.png]
+        };
+        \node[text=gray, font=\small\sffamily, align=center] at (6,3) {
+            Flux : Saisie formulaire $\rightarrow$ Validation API $\rightarrow$\\
+            Enregistrement BDD $\rightarrow$ Création Audit Log $\rightarrow$ Recalcul ROI
+        };
+    \end{tikzpicture}
+    \caption{Diagramme d'activité - Saisie d'une dépense et mise à jour des KPIs}
+    \label{fig:activity-diagram}
+\end{figure}
+
+Ce flux met en évidence l'interconnexion entre le module financier et le
+système d'Audit Trail, garantissant qu'aucune modification du budget n'est
+effectuée sans traçabilité.
+
+\subsection{Diagramme de déploiement}
+
+Le diagramme de déploiement montre l'architecture physique du système lors de
+son exécution. Il modélise les nœuds matériels, les environnements d'exécution
+(conteneurs Docker) et les protocoles de communication entre ces composants.
+
+\begin{figure}[h!]
+    \centering
+    % Remplacez ce cadre par votre image exportée depuis draw.io
+    % \includegraphics[width=0.9\linewidth]{diagramme_deploiement.png}
+    \begin{tikzpicture}
+        \draw[emsigreen, thick, dashed] (0,0) rectangle (12,8);
+        \node[text=gray, font=\sffamily] at (6,4) {
+            [Insérer ici : diagramme\_deploiement.png]
+        };
+        \node[text=gray, font=\small\sffamily, align=center] at (6,3) {
+            Nœuds : Navigateur Client (HTTP/REST) $\leftrightarrow$ \\
+            Serveur Hôte [ Conteneur Frontend $|$ Conteneur Backend $|$ Conteneur DB ]
+        };
+    \end{tikzpicture}
+    \caption{Diagramme de déploiement - Architecture conteneurisée}
+    \label{fig:deployment-diagram}
+\end{figure}
+
+L'utilisation de Docker Compose permet de regrouper logiquement ces nœuds sur
+un même réseau virtuel interne (Network Bridge), où seul le backend expose son
+port 8080 au réseau hôte, la base de données restant isolée et sécurisée.

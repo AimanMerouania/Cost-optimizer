@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>*{margin:0;padding:0}body{background:#fff;font-family:'Segoe UI',Arial,sans-serif}</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1100" viewBox="0 0 1800 1100">
+<rect width="1800" height="1100" fill="#fff"/>
+<text x="900" y="32" text-anchor="middle" style="font-size:22px;font-weight:bold;fill:#1a1a2e">Diagramme de Classes — Modèle du Domaine Métier</text>
+<text x="900" y="52" text-anchor="middle" style="font-size:12px;fill:#555;font-style:italic">Rivulis Cost Optimizer — Entités JPA et relations métier agricoles</text>
+
+<!-- CLASS: Utilisateur -->
+<g transform="translate(700,75)">
+<rect x="0" y="0" width="260" height="175" rx="4" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+<rect x="0" y="0" width="260" height="28" rx="4" fill="#2c3e50"/>
+<text x="130" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">Utilisateur</text>
+<line x1="0" y1="28" x2="260" y2="28" stroke="#2c3e50" stroke-width="1.5"/>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- email : String</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- password : String (BCrypt)</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- prenom, nom : String</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- roles : Set&lt;String&gt;</text>
+<text x="10" y="116" style="font-size:11px;fill:#333">- tauxCNSS : Double</text>
+<text x="10" y="130" style="font-size:11px;fill:#333">- budgetAnnuel : Double</text>
+<line x1="0" y1="138" x2="260" y2="138" stroke="#2c3e50" stroke-width="1"/>
+<text x="10" y="155" style="font-size:11px;fill:#1a6b3c">+ authentifier() : AuthResponse</text>
+<text x="10" y="169" style="font-size:11px;fill:#1a6b3c">+ inscrire() : AuthResponse</text>
+</g>
+
+<!-- CLASS: Culture -->
+<g transform="translate(100,370)">
+<rect x="0" y="0" width="280" height="195" rx="4" fill="#fff" stroke="#27ae60" stroke-width="2"/>
+<rect x="0" y="0" width="280" height="28" rx="4" fill="#27ae60"/>
+<text x="140" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">Culture (Parcelle)</text>
+<line x1="0" y1="28" x2="280" y2="28" stroke="#27ae60" stroke-width="1.5"/>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- nom : String</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- variete : String</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- surfaceHectares : BigDecimal</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- datePlantation : LocalDate</text>
+<text x="10" y="116" style="font-size:11px;fill:#333">- statut : CropStatus</text>
+<text x="10" y="130" style="font-size:11px;fill:#333">- coordonneesGPS : String</text>
+<line x1="0" y1="140" x2="280" y2="140" stroke="#27ae60" stroke-width="1"/>
+<text x="10" y="158" style="font-size:11px;fill:#1a6b3c">+ calculerRendement() : BigDecimal</text>
+<text x="10" y="172" style="font-size:11px;fill:#1a6b3c">+ getCoutTotal() : BigDecimal</text>
+<text x="10" y="186" style="font-size:11px;fill:#1a6b3c">+ getRevenuTotal() : BigDecimal</text>
+</g>
+
+<!-- CLASS: Coût -->
+<g transform="translate(100,640)">
+<rect x="0" y="0" width="280" height="210" rx="4" fill="#fff" stroke="#e67e22" stroke-width="2"/>
+<rect x="0" y="0" width="280" height="28" rx="4" fill="#e67e22"/>
+<text x="140" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">Coût (Charge/Dépense)</text>
+<line x1="0" y1="28" x2="280" y2="28" stroke="#e67e22" stroke-width="1.5"/>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- categorie : CostCategory</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- typeCout : CostType (OPEX/CAPEX)</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- montant : BigDecimal</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- description : String</text>
+<text x="10" y="116" style="font-size:11px;fill:#333">- fournisseur : String</text>
+<text x="10" y="130" style="font-size:11px;fill:#333">- anneesAmortissement : Integer</text>
+<text x="10" y="144" style="font-size:11px;fill:#333">- typeMO : LaborType</text>
+<line x1="0" y1="155" x2="280" y2="155" stroke="#e67e22" stroke-width="1"/>
+<text x="10" y="173" style="font-size:11px;fill:#1a6b3c">+ calculerMontantMO() : BigDecimal</text>
+<text x="10" y="187" style="font-size:11px;fill:#1a6b3c">+ getMontantAmorti() : BigDecimal</text>
+<text x="10" y="201" style="font-size:11px;fill:#1a6b3c">+ estCAPEX() : boolean</text>
+</g>
+
+<!-- CLASS: Récolte -->
+<g transform="translate(460,640)">
+<rect x="0" y="0" width="260" height="175" rx="4" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+<rect x="0" y="0" width="260" height="28" rx="4" fill="#c0392b"/>
+<text x="130" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">Récolte (Production)</text>
+<line x1="0" y1="28" x2="260" y2="28" stroke="#c0392b" stroke-width="1.5"/>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- date : LocalDate</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- quantite : BigDecimal</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- prixUnitaire : BigDecimal (MAD/kg)</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- revenu : BigDecimal</text>
+<text x="10" y="116" style="font-size:11px;fill:#333">- client : String</text>
+<text x="10" y="130" style="font-size:11px;fill:#333">- qualite : String (A/B/C)</text>
+<line x1="0" y1="140" x2="260" y2="140" stroke="#c0392b" stroke-width="1"/>
+<text x="10" y="158" style="font-size:11px;fill:#1a6b3c">+ calculerRevenu() : BigDecimal</text>
+<text x="10" y="172" style="font-size:11px;fill:#1a6b3c">  «@PrePersist» quantity × price</text>
+</g>
+
+<!-- CLASS: Ouvrier -->
+<g transform="translate(1120,75)">
+<rect x="0" y="0" width="230" height="140" rx="4" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+<rect x="0" y="0" width="230" height="28" rx="4" fill="#2c3e50"/>
+<text x="115" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">Ouvrier</text>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- nom : String</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- telephone : String</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- role : String</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- actif : Boolean</text>
+<line x1="0" y1="112" x2="230" y2="112" stroke="#2c3e50" stroke-width="1"/>
+<text x="10" y="130" style="font-size:11px;fill:#1a6b3c">+ estDisponible() : boolean</text>
+</g>
+
+<!-- CLASS: Irrigation -->
+<g transform="translate(460,370)">
+<rect x="0" y="0" width="260" height="155" rx="4" fill="#fff" stroke="#1abc9c" stroke-width="2"/>
+<rect x="0" y="0" width="260" height="28" rx="4" fill="#1abc9c"/>
+<text x="130" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">Irrigation (Session)</text>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- date : LocalDate</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- volumeEauM3 : Double</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- dureeMinutes : Integer</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- coutEnergie : BigDecimal</text>
+<text x="10" y="116" style="font-size:11px;fill:#333">- operateur : String</text>
+<line x1="0" y1="126" x2="260" y2="126" stroke="#1abc9c" stroke-width="1"/>
+<text x="10" y="144" style="font-size:11px;fill:#1a6b3c">+ getCoutSession() : BigDecimal</text>
+</g>
+
+<!-- CLASS: Budget -->
+<g transform="translate(820,370)">
+<rect x="0" y="0" width="260" height="155" rx="4" fill="#fff" stroke="#e67e22" stroke-width="2"/>
+<rect x="0" y="0" width="260" height="28" rx="4" fill="#e67e22"/>
+<text x="130" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">Budget (Enveloppe)</text>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- annee : Integer</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- mois : Integer</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- categorie : CostCategory</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- montantLimite : Double</text>
+<line x1="0" y1="112" x2="260" y2="112" stroke="#e67e22" stroke-width="1"/>
+<text x="10" y="130" style="font-size:11px;fill:#1a6b3c">+ verifierDepassement() : boolean</text>
+<text x="10" y="144" style="font-size:11px;fill:#1a6b3c">+ getConsomme() : Double</text>
+</g>
+
+<!-- CLASS: ArticleInventaire -->
+<g transform="translate(1150,370)">
+<rect x="0" y="0" width="260" height="175" rx="4" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+<rect x="0" y="0" width="260" height="28" rx="4" fill="#2c3e50"/>
+<text x="130" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">ArticleInventaire (Stock)</text>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- nom : String</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- categorie : InventoryCategory</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- quantite : Double</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- seuilMinimum : Double</text>
+<text x="10" y="116" style="font-size:11px;fill:#333">- dateExpiration : LocalDate</text>
+<line x1="0" y1="126" x2="260" y2="126" stroke="#2c3e50" stroke-width="1"/>
+<text x="10" y="144" style="font-size:11px;fill:#1a6b3c">+ isLowStock() : boolean</text>
+<text x="10" y="158" style="font-size:11px;fill:#1a6b3c">+ isExpired() : boolean</text>
+<text x="10" y="172" style="font-size:11px;fill:#1a6b3c">+ getTotalValue() : Double</text>
+</g>
+
+<!-- CLASS: Tâche -->
+<g transform="translate(820,640)">
+<rect x="0" y="0" width="250" height="155" rx="4" fill="#fff" stroke="#2c3e50" stroke-width="2"/>
+<rect x="0" y="0" width="250" height="28" rx="4" fill="#2c3e50"/>
+<text x="125" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">Tâche (Opération)</text>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- titre : String</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- statut : TaskStatus (Kanban)</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- categorie : TaskCategory</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- dateEcheance : LocalDate</text>
+<line x1="0" y1="112" x2="250" y2="112" stroke="#2c3e50" stroke-width="1"/>
+<text x="10" y="130" style="font-size:11px;fill:#1a6b3c">+ estEnRetard() : boolean</text>
+<text x="10" y="144" style="font-size:11px;fill:#1a6b3c">+ changerStatut() : void</text>
+</g>
+
+<!-- CLASS: JournalAudit -->
+<g transform="translate(1150,640)">
+<rect x="0" y="0" width="240" height="140" rx="4" fill="#fff" stroke="#8e44ad" stroke-width="2"/>
+<rect x="0" y="0" width="240" height="28" rx="4" fill="#8e44ad"/>
+<text x="120" y="20" text-anchor="middle" style="font-size:13px;fill:#fff;font-weight:bold">JournalAudit</text>
+<text x="10" y="46" style="font-size:11px;fill:#333">- id : Long</text>
+<text x="10" y="60" style="font-size:11px;fill:#333">- action : String (CRUD)</text>
+<text x="10" y="74" style="font-size:11px;fill:#333">- nomEntite : String</text>
+<text x="10" y="88" style="font-size:11px;fill:#333">- idEntite : Long</text>
+<text x="10" y="102" style="font-size:11px;fill:#333">- horodatage : LocalDateTime</text>
+<line x1="0" y1="112" x2="240" y2="112" stroke="#8e44ad" stroke-width="1"/>
+<text x="10" y="130" style="font-size:11px;fill:#1a6b3c">+ getDescription() : String</text>
+</g>
+
+<!-- ENUM: CostType -->
+<g transform="translate(100,900)">
+<rect x="0" y="0" width="180" height="75" rx="4" fill="#fff9e6" stroke="#e67e22" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="90" y="18" text-anchor="middle" style="font-size:11px;fill:#e67e22;font-weight:bold">«enumération» TypeCoût</text>
+<line x1="0" y1="24" x2="180" y2="24" stroke="#e67e22" stroke-width="1"/>
+<text x="10" y="42" style="font-size:10px;fill:#333">OPERATIONAL (OPEX)</text>
+<text x="10" y="56" style="font-size:10px;fill:#333">FIXED (CAPEX)</text>
+</g>
+
+<!-- ENUM: CropStatus -->
+<g transform="translate(320,900)">
+<rect x="0" y="0" width="200" height="90" rx="4" fill="#d5f5e3" stroke="#27ae60" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="100" y="18" text-anchor="middle" style="font-size:11px;fill:#27ae60;font-weight:bold">«enumération» StatutCulture</text>
+<line x1="0" y1="24" x2="200" y2="24" stroke="#27ae60" stroke-width="1"/>
+<text x="10" y="42" style="font-size:10px;fill:#333">PLANNED | PLANTED</text>
+<text x="10" y="56" style="font-size:10px;fill:#333">GROWING | HARVESTED</text>
+<text x="10" y="70" style="font-size:10px;fill:#333">ARCHIVED</text>
+</g>
+
+<!-- ENUM: LaborType -->
+<g transform="translate(560,900)">
+<rect x="0" y="0" width="200" height="90" rx="4" fill="#fff9e6" stroke="#e67e22" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="100" y="18" text-anchor="middle" style="font-size:11px;fill:#e67e22;font-weight:bold">«enumération» TypeMO</text>
+<line x1="0" y1="24" x2="200" y2="24" stroke="#e67e22" stroke-width="1"/>
+<text x="10" y="42" style="font-size:10px;fill:#333">SEASONAL | CDD | CDI</text>
+<text x="10" y="56" style="font-size:10px;fill:#333">CONTRACTOR | FAMILY</text>
+</g>
+
+<!-- RELATIONSHIPS -->
+<!-- Utilisateur 1--* Culture -->
+<line x1="700" y1="200" x2="240" y2="370" stroke="#2c3e50" stroke-width="1.8"/>
+<text x="440" y="270" text-anchor="middle" style="font-size:10px;fill:#2c3e50;font-weight:bold">1</text>
+<text x="280" y="360" style="font-size:10px;fill:#2c3e50;font-weight:bold">*</text>
+<text x="460" y="285" text-anchor="middle" style="font-size:9px;fill:#888;font-style:italic">possède</text>
+<!-- Diamond for composition -->
+<polygon points="700,200 710,190 720,200 710,210" fill="#2c3e50"/>
+
+<!-- Utilisateur 1--* Ouvrier -->
+<line x1="960" y1="145" x2="1120" y2="145" stroke="#2c3e50" stroke-width="1.8"/>
+<polygon points="960,145 970,135 980,145 970,155" fill="#2c3e50"/>
+<text x="985" y="138" style="font-size:10px;fill:#2c3e50;font-weight:bold">1</text>
+<text x="1110" y="138" style="font-size:10px;fill:#2c3e50;font-weight:bold">*</text>
+<text x="1040" y="160" text-anchor="middle" style="font-size:9px;fill:#888;font-style:italic">emploie</text>
+
+<!-- Utilisateur 1--* Budget -->
+<line x1="830" y1="250" x2="900" y2="370" stroke="#2c3e50" stroke-width="1.8"/>
+<polygon points="830,250 840,240 850,250 840,260" fill="#2c3e50"/>
+<text x="850" y="245" style="font-size:10px;fill:#2c3e50;font-weight:bold">1</text>
+<text x="895" y="363" style="font-size:10px;fill:#2c3e50;font-weight:bold">*</text>
+
+<!-- Utilisateur 1--* ArticleInventaire -->
+<line x1="960" y1="200" x2="1280" y2="370" stroke="#2c3e50" stroke-width="1.8"/>
+<polygon points="960,200 970,190 980,200 970,210" fill="#2c3e50"/>
+<text x="1270" y="363" style="font-size:10px;fill:#2c3e50;font-weight:bold">*</text>
+
+<!-- Utilisateur 1--* JournalAudit -->
+<line x1="960" y1="230" x2="1270" y2="640" stroke="#8e44ad" stroke-width="1.5"/>
+<text x="1260" y="635" style="font-size:10px;fill:#8e44ad;font-weight:bold">*</text>
+
+<!-- Culture 1--* Coût -->
+<line x1="240" y1="565" x2="240" y2="640" stroke="#e67e22" stroke-width="1.8"/>
+<polygon points="240,565 250,555 260,565 250,575" fill="#27ae60"/>
+<text x="255" y="560" style="font-size:10px;fill:#27ae60;font-weight:bold">1</text>
+<text x="255" y="638" style="font-size:10px;fill:#e67e22;font-weight:bold">*</text>
+<text x="265" y="600" style="font-size:9px;fill:#888;font-style:italic">engendre</text>
+
+<!-- Culture 1--* Récolte -->
+<line x1="380" y1="500" x2="460" y2="640" stroke="#c0392b" stroke-width="1.8"/>
+<text x="370" y="493" style="font-size:10px;fill:#27ae60;font-weight:bold">1</text>
+<text x="465" y="635" style="font-size:10px;fill:#c0392b;font-weight:bold">*</text>
+<text x="430" y="560" style="font-size:9px;fill:#888;font-style:italic">produit</text>
+
+<!-- Culture 1--* Irrigation -->
+<line x1="380" y1="447" x2="460" y2="447" stroke="#1abc9c" stroke-width="1.8"/>
+<text x="375" y="440" style="font-size:10px;fill:#27ae60;font-weight:bold">1</text>
+<text x="455" y="440" style="font-size:10px;fill:#1abc9c;font-weight:bold">*</text>
+<text x="420" y="462" text-anchor="middle" style="font-size:9px;fill:#888;font-style:italic">reçoit</text>
+
+<!-- Culture 1--* Tâche -->
+<line x1="340" y1="565" x2="820" y2="700" stroke="#2c3e50" stroke-width="1.5"/>
+<text x="815" y="695" style="font-size:10px;fill:#2c3e50;font-weight:bold">*</text>
+
+<!-- Legend -->
+<g transform="translate(820,920)">
+<rect x="0" y="0" width="570" height="70" rx="8" fill="#f8f9fa" stroke="#ddd" stroke-width="1.5"/>
+<text x="15" y="20" style="font-size:12px;font-weight:bold;fill:#2c3e50">Légende</text>
+<polygon points="20,40 30,30 40,40 30,50" fill="#2c3e50"/><text x="50" y="44" style="font-size:10px;fill:#555">Composition (1 → *)</text>
+<line x1="180" y1="40" x2="230" y2="40" stroke="#2c3e50" stroke-width="1.8"/><text x="240" y="44" style="font-size:10px;fill:#555">Association</text>
+<rect x="340" y="30" width="40" height="20" rx="3" fill="#fff9e6" stroke="#e67e22" stroke-width="1" stroke-dasharray="4,2"/><text x="390" y="44" style="font-size:10px;fill:#555">Énumération</text>
+</g>
+
+</svg></body></html>

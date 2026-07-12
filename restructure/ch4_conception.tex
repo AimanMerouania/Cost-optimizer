@@ -1,0 +1,293 @@
+% ==================== CHAPITRE 4 ====================
+\chapter{Conception du syst\`eme : Mod\'elisation UML et Logique M\'etier}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Apr\`es avoir identifi\'e et sp\'ecifi\'e les besoins de l'application \textit{Rivulis Cost Optimizer}, ce quatri\`eme chapitre est consacr\'e \`a la \textbf{conception d\'etaill\'ee}. Nous utiliserons le \textbf{langage UML} pour mod\'eliser le syst\`eme, en mettant un accent particulier sur la \textbf{logique m\'etier agricole et financi\`ere}. L'objectif est de traduire les exigences en une architecture robuste, en utilisant une terminologie propre au domaine de l'irrigation et de la gestion d'exploitation.
+
+\section{Mod\'elisation des processus m\'etier : Cas d'utilisation}
+
+\subsection{Diagramme de cas d'utilisation global}
+
+Le diagramme de cas d'utilisation d\'efinit les fronti\`eres du syst\`eme et les interactions possibles pour notre acteur principal, le \textbf{G\'erant d'exploitation}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{diagramme_use_case.png}
+    \caption{Diagramme de cas d'utilisation global du syst\`eme}
+    \label{fig:use-case-global}
+\end{figure}
+
+Le diagramme identifie onze cas d'utilisation (UC1 \`a UC11), organis\'es autour de l'acteur principal \textbf{Administrateur (Agriculteur / G\'erant)}. L'ensemble des UCs requiert une authentification pr\'ealable (UC1), mod\'elis\'ee par une relation \texttt{<<include>>}.
+
+\begin{table}[h!]
+\centering\small
+\caption{R\'ecapitulatif des cas d'utilisation du syst\`eme}
+\label{tab:uc-list}
+\begin{tabularx}{\linewidth}{@{} P{1.8cm} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{R\'ef.} & \thead{Cas d'utilisation} & \thead{Description m\'etier} \\
+    \midrule
+    \textbf{UC1}  & S'authentifier           & Inscription et connexion s\'ecuris\'ee par JWT. \\[3pt]
+    \textbf{UC2}  & G\'erer les Cultures      & CRUD des parcelles, coordonn\'ees GPS, statut du cycle cultural. \\[3pt]
+    \textbf{UC3}  & G\'erer les Co\^uts        & Saisie des charges OPEX / CAPEX et main-d'\oe{}uvre. \\[3pt]
+    \textbf{UC4}  & Enregistrer les R\'ecoltes & D\'eclaration de la production (quantit\'e, prix, qualit\'e). \\[3pt]
+    \textbf{UC5}  & G\'erer les Ouvriers      & Gestion des profils, contrats et salaires. \\[3pt]
+    \textbf{UC6}  & G\'erer l'Inventaire      & Suivi du stock d'intrants, alertes et expiration. \\[3pt]
+    \textbf{UC7}  & Suivre l'Irrigation      & Enregistrement des sessions (volume, dur\'ee, \'energie). \\[3pt]
+    \textbf{UC8}  & G\'erer les Budgets       & D\'efinition d'enveloppes annuelles, mensuelles ou par cat\'egorie. \\[3pt]
+    \textbf{UC9}  & Consulter le Tableau de Bord & Visualisation du ROI, b\'en\'efice et tendances. \\[3pt]
+    \textbf{UC10} & Planifier les T\^aches    & Affectation et suivi des t\^aches op\'erationnelles (Kanban). \\[3pt]
+    \textbf{UC11} & Consulter le Journal d'Audit & Tra\c{c}abilit\'e compl\`ete de toutes les actions. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+Les relations \texttt{<<extend>>} entre UC8 (Budgets) et UC3 (Co\^uts) mod\'elisent le d\'eclenchement conditionnel d'alertes de d\'epassement budg\'etaire lors de la saisie d'une charge.
+
+\subsection{D\'etail des cas d'utilisation m\'etier (UCs principaux)}
+
+Afin de mieux comprendre la logique de l'application, nous d\'etaillons ici les flux des op\'erations les plus critiques.
+
+\subsubsection{Cas d'utilisation : Enregistrer une charge financi\`ere (D\'epense)}
+
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle -- Enregistrer une charge}
+\label{tab:uc-cost}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Attribut} & \thead{Description} \\
+    \midrule
+    \textbf{Acteur}              & G\'erant d'exploitation \\
+    \textbf{Objectif m\'etier}   & Imputer un co\^ut sp\'ecifique (ex: engrais, eau) \`a une parcelle donn\'ee pour affiner le calcul de rentabilit\'e. \\
+    \textbf{Pr\'e-conditions}    & La culture cible doit exister dans le syst\`eme. \\
+    \midrule
+    \textbf{Sc\'enario nominal}  &
+    1. Le g\'erant s\'electionne la culture et la cat\'egorie de charge (ex: Irrigation). \newline
+    2. Il saisit le montant op\'erationnel (OPEX) ou d'investissement (CAPEX). \newline
+    3. S'il s'agit d'un CAPEX, il d\'efinit la dur\'ee d'amortissement en ann\'ees. \newline
+    4. Le syst\`eme enregistre l'op\'eration et met \`a jour le budget consomm\'e. \newline
+    5. Le syst\`eme recalcule instantan\'ement le co\^ut total de la culture et son ROI. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Cas d'utilisation : Enregistrer une r\'ecolte}
+
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle -- Enregistrer une r\'ecolte}
+\label{tab:uc-harvest}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Attribut} & \thead{Description} \\
+    \midrule
+    \textbf{Acteur}              & G\'erant d'exploitation \\
+    \textbf{Objectif m\'etier}   & D\'eclarer la production r\'ealis\'ee pour calculer les revenus g\'en\'er\'es par une parcelle. \\
+    \midrule
+    \textbf{Sc\'enario nominal}  &
+    1. Le g\'erant s\'electionne une culture arriv\'ee \`a maturit\'e. \newline
+    2. Il saisit le tonnage r\'ecolt\'e (quantit\'e) et le prix de vente unitaire (MAD/kg). \newline
+    3. Le syst\`eme calcule le revenu brut ($\text{Quantit\'e} \times \text{Prix}$). \newline
+    4. Le syst\`eme met \`a jour le chiffre d'affaires global et recalcule le ROI de l'exploitation. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mod\'elisation dynamique : Diagrammes de s\'equence et d'activit\'e}
+
+Les diagrammes de s\'equence et d'activit\'e illustrent la chronologie des \'echanges entre le navigateur de l'agriculteur (Frontend), le serveur de traitement (Backend Spring Boot) et la base de donn\'ees PostgreSQL, et d\'etaillent le d\'eroulement des processus m\'etiers.
+
+\subsection{Activit\'e : Flux m\'etier de saisie d'une d\'epense}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.95\linewidth]{diagramme_activite.png}
+    \caption{Diagramme d'activit\'e -- Saisie d'une d\'epense et mise \`a jour des KPIs}
+    \label{fig:activity-diagram}
+\end{figure}
+
+Ce diagramme d'activit\'e d\'ecrit l'encha\^inement des actions de bout en bout lorsqu'un agriculteur d\'eclare une nouvelle charge. Il met en \'evidence l'interconnexion entre le module de saisie financi\`ere, la v\'erification des budgets allou\'es, et le d\'eclenchement automatique du recalcul de rentabilit\'e globale (ROI).
+
+\subsection{S\'equence : Authentification s\'ecuris\'ee (JWT)}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{diagramme_sequence_auth.png}
+    \caption{Flux d'authentification et d\'elivrance du token JWT}
+    \label{fig:seq-auth}
+\end{figure}
+
+Pour garantir la confidentialit\'e des donn\'ees financi\`eres, chaque connexion g\'en\`ere un jeton cryptographique (JWT) apr\`es v\'erification du mot de passe hach\'e. Ce jeton agira comme un passeport pour toutes les op\'erations futures, assurant que le g\'erant n'acc\`ede qu'\`a ses propres parcelles (isolation Multi-tenant).
+
+\subsection{S\'equence : Enregistrement d'une charge financi\`ere (OPEX/CAPEX)}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{diagramme_sequence_cost.png}
+    \caption{S\'equence d'enregistrement d'une d\'epense m\'etier}
+    \label{fig:seq-cost}
+\end{figure}
+
+Ce diagramme compl\`ete la vue d'activit\'e en d\'etaillant les appels syst\`emes r\'eels pour ce cas d'utilisation (UC) fondamental. 
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Le G\'erant saisit les d\'etails de la charge (montant, cat\'egorie, dur\'ee d'amortissement si CAPEX).
+    \item Le Frontend transmet ces donn\'ees au \texttt{CostController} via une requ\^ete s\'ecuris\'ee.
+    \item Le \texttt{CostService} ex\'ecute la logique m\'etier, v\'erifie les r\`egles comptables, et persiste la d\'epense dans la base de donn\'ees.
+    \item Le syst\`eme met \`a jour le budget consomm\'e et retourne le statut de succ\`es pour rafra\^ichir l'interface de l'agriculteur.
+\end{enumerate}
+
+\subsection{S\'equence : D\'efinition d'une enveloppe budg\'etaire}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{diagramme_sequence_budget.png}
+    \caption{S\'equence de cr\'eation d'un budget analytique}
+    \label{fig:seq-budget}
+\end{figure}
+
+Ce diagramme illustre le flux de cr\'eation d'un budget. Le g\'erant d\'efinit une enveloppe (ann\'ee, mois, cat\'egorie, montant plafond). Le \texttt{BudgetService} r\'ecup\`ere l'utilisateur courant via le \texttt{SecurityContext}, persiste le budget dans PostgreSQL, puis retourne une confirmation au Frontend.
+
+\subsection{S\'equence : Analyse de Rentabilit\'e (Calcul du ROI)}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{diagramme_sequence_roi.png}
+    \caption{S\'equence d'agr\'egation financi\`ere pour le calcul du ROI}
+    \label{fig:seq-roi}
+\end{figure}
+
+Le calcul de rentabilit\'e est l'op\'eration la plus complexe du syst\`eme. Le \texttt{StatisticsService} ex\'ecute en parall\`ele plusieurs requ\^etes vers les repositories :\texttt{sumByUserId} (total d\'epens\'e), \texttt{sumOpex}, \texttt{sumCapex}, \texttt{sumRevenue} (chiffre d'affaires des r\'ecoltes), et \texttt{sumAmortizedCapex}. Il calcule ensuite~:
+\begin{itemize}[label=--]
+    \item \textbf{B\'en\'efice brut} = Revenu $-$ OPEX $-$ CAPEX amorti
+    \item \textbf{ROI} = (B\'en\'efice brut / (OPEX + CAPEX amorti)) $\times$ 100
+    \item \textbf{Utilisation budget} = (Total d\'epens\'e / Total budg\'et\'e) $\times$ 100
+\end{itemize}
+L'ensemble est retourn\'e en un seul objet JSON \texttt{Summary} affich\'e sur le tableau de bord.
+
+\section{Le mod\`ele du domaine : Diagramme de classes en termes m\'etiers}
+
+Le diagramme de classes est l'\'epine dorsale de notre syst\`eme. Il a \'et\'e mod\'elis\'e en s'appuyant strictement sur le vocabulaire m\'etier de l'agriculture et de la comptabilit\'e analytique.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{diagramme_classes.png}
+    \caption{Diagramme de classes du domaine (Vue M\'etier)}
+    \label{fig:class-diagram}
+\end{figure}
+
+\subsection{Explication du diagramme et applicabilit\'e m\'etier}
+
+Ce diagramme de classes ne se contente pas de lister de simples tables~; il mod\'elise fid\`element les v\'eritables processus de la ferme. \textbf{Son applicabilit\'e est imm\'ediate et directe dans le syst\`eme~:}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Suivi Financier et Tra\c{c}abilit\'e~:} Chaque entit\'e de d\'epense (\texttt{Cout}) et de revenu (\texttt{Recolte}) est irr\'em\'ediablement rattach\'ee \`a une parcelle sp\'ecifique (\texttt{Culture}). Cela r\'epond directement \`a la question m\'etier fondamentale~: \og{}Cette culture particuli\`ere est-elle rentable~?\fg{}
+    \item \textbf{Classification des Co\^uts~:} La s\'eparation native entre OPEX (consommable imm\'ediat, ex~: semences) et CAPEX (amortissement sur plusieurs ann\'ees, ex~: pompe d'irrigation), mat\'erialis\'ee par les \'enum\'erations \texttt{TypeCout} et \texttt{CategorieCout}, prouve que le mod\`ele respecte et applique les r\`egles strictes de la comptabilit\'e analytique agricole.
+    \item \textbf{Ressources et Op\'erations~:} Les entit\'es op\'erationnelles comme \texttt{Ouvrier} et \texttt{Irrigation} permettent de convertir automatiquement les heures travaill\'ees et le pompage d'eau en charges financi\`eres impactant le co\^ut global de la ferme.
+    \item \textbf{M\'ethodes m\'etier embarqu\'ees~:} Les classes ne sont pas de simples conteneurs de donn\'ees. \texttt{Culture} expose \texttt{calculerRendement()}, \texttt{Cout} expose \texttt{calculerMontantVO()} (calcul de la ventilation op\'erationnelle), et \texttt{Recolte} expose \texttt{calculerRevenu()} -- traduisant en code la logique de gestion.
+\end{itemize}
+
+Ce diagramme constitue le socle m\'etier absolu traduit par la suite en entit\'es JPA dans le chapitre suivant.
+
+\subsection{Dictionnaire et d\'efinition des entit\'es m\'etiers}
+
+Afin d'ancrer techniquement les exigences formul\'ees pr\'ec\'edemment, nous d\'efinissons ci-dessous chaque concept du mod\`ele de donn\'ees sous l'angle de sa r\'ealit\'e terrain :
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Exploitant (\texttt{Utilisateur})} : Repr\'esente le propri\'etaire ou g\'erant du domaine agricole. Il d\'etient l'ensemble des parcelles, des ouvriers et des budgets. C'est l'entit\'e racine qui garantit la s\'eparation des donn\'ees entre diff\'erents clients SaaS.
+    
+    \item \textbf{Parcelle / Culture (\texttt{Culture})} : C'est l'unit\'e de production de base. Une culture est d\'efinie par sa vari\'et\'e (ex: Tomate, Olivier), sa surface exploitable en hectares, et son cycle de vie m\'etier (semis, croissance, r\'ecolte). C'est le centre de co\^ut principal : toutes les d\'epenses et tous les revenus lui sont affect\'es.
+    
+    \item \textbf{Charge / D\'epense (\texttt{Cout})} : Mod\'elise un d\'ecaissement financier imput\'e \`a une parcelle. Pour refl\'eter la r\'ealit\'e comptable, le mod\`ele distingue deux cat\'egories de charges :
+    \begin{itemize}
+        \item \textit{Les charges op\'erationnelles (OPEX)} : Engrais, eau, carburant. Ce sont des d\'epenses de fonctionnement imm\'ediatement consomm\'ees au cours de la saison agricole.
+        \item \textit{Les d\'epenses d'investissement (CAPEX)} : Achat de mat\'eriel lourd (tracteur) ou d'infrastructure (r\'eseau goutte-\`a-goutte). Leur co\^ut est d\'epr\'eci\'e comptablement sur plusieurs ann\'ees via un attribut d'amortissement, afin de ne pas fausser le calcul de rentabilit\'e de la premi\`ere ann\'ee.
+    \end{itemize}
+    
+    \item \textbf{Production / R\'ecolte (\texttt{Recolte})} : Repr\'esente le fruit du travail agricole. Elle permet de d\'eclarer un tonnage r\'ecolt\'e associ\'e \`a son prix de vente sur le march\'e. Cette entit\'e g\'en\`ere de facto le Chiffre d'Affaires du domaine.
+    
+    \item \textbf{Ouvrier Agricole (\texttt{Ouvrier})} : Mod\'elise la main-d'\oe{}uvre. Le syst\`eme int\`egre la notion de diff\'erents types de contrats (journalier saisonnier ou permanent mensualis\'e), ce qui impacte directement le moteur de calcul de la paie et des cotisations CNSS.
+    
+    \item \textbf{Session d'Irrigation (\texttt{Irrigation})} : Acte cl\'e pour un projet li\'e \`a Rivulis, cette entit\'e trace pr\'ecis\'ement les apports en eau : volume d\'elivr\'e en m\`etres cubes, dur\'ee de la session, et surtout le co\^ut en \'energie du pompage.
+    
+    \item \textbf{Stock d'Intrants (\texttt{ArticleInventaire})} : Repr\'esente les r\'eserves physiques stock\'ees dans les hangars du domaine (produits phytosanitaires, sacs d'engrais). Un syst\`eme de seuil de s\'ecurit\'e permet d'alerter le g\'erant d'un risque de p\'enurie.
+    
+    \item \textbf{Enveloppe Budg\'etaire (\texttt{Budget})} : Un m\'ecanisme de contr\^ole de gestion analytique permettant d'allouer des plafonds financiers (ex~: budget maximum mensuel autoris\'e pour les traitements chimiques). La m\'ethode \texttt{verifierDepassement()} d\'eclenche une alerte lorsque le seuil est atteint.
+    
+    \item \textbf{Journal d'Audit (\texttt{JournalAudit})} : Trace m\'etier garantissant la transparence et la tra\c{c}abilit\'e de chaque action critique (cr\'eation, modification, suppression) au sein de la ferme.
+    
+    \item \textbf{T\^ache Op\'erationnelle (\texttt{Tache})} : Repr\'esente une op\'eration planifi\'ee sur le terrain (labour, traitement, r\'ecolte). Chaque t\^ache poss\`ede un statut Kanban (\texttt{A\_FAIRE}, \texttt{EN\_COURS}, \texttt{TERMINEE}) et est assign\'ee \`a un ouvrier et une culture.
+    
+    \item \textbf{Avance sur Salaire (\texttt{AvanceSalaire})} : Mod\'elise les acomptes vers\'es aux ouvriers avant la fin du mois, avec un indicateur de d\'eduction automatique lors du calcul de la paie.
+\end{itemize}
+
+\subsection{Associations s\'emantiques et relations m\'etiers}
+
+La structuration du diagramme traduit fid\`element la r\'ealit\'e des r\`egles de gestion de l'exploitation sur le terrain :
+
+\begin{table}[h!]
+\centering\small
+\caption{Lecture m\'etier des relations structurelles entre classes}
+\label{tab:associations}
+\begin{tabularx}{\linewidth}{@{} P{4cm} C{1.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Relation} & \thead{Type} & \thead{S\'emantique M\'etier} \\
+    \midrule
+    Utilisateur $\rightarrow$ Culture & \texttt{1..*} & Un g\'erant \textit{poss\`ede} un domaine constitu\'e de multiples parcelles. \\[3pt]
+    Utilisateur $\rightarrow$ Ouvrier & \texttt{1..*} & Un exploitant \textit{emploie} des ouvriers (saisonniers ou permanents). \\[3pt]
+    Culture $\rightarrow$ Cout & \texttt{1..*} & Une parcelle \textit{engendre} des charges (labour, traitement, arrosage). \\[3pt]
+    Culture $\rightarrow$ Recolte & \texttt{1..*} & Une culture \textit{produit} plusieurs passages de r\'ecoltes \'echelonn\'es. \\[3pt]
+    Culture $\rightarrow$ Irrigation & \texttt{1..*} & Une plantation \textit{re\c{c}oit} des arrosages cibl\'es et r\'ep\'et\'es. \\[3pt]
+    Culture $\rightarrow$ Tache & \texttt{1..*} & Des t\^aches op\'erationnelles \textit{concernent} chaque culture. \\[3pt]
+    Utilisateur $\rightarrow$ ArticleInventaire & \texttt{1..*} & Le g\'erant \textit{g\`ere} un stock d'intrants agricoles. \\[3pt]
+    JournalAudit $\rightarrow$ Utilisateur & \texttt{*.1} & Chaque trace d'audit \textit{est effectu\'ee par} un utilisateur identifi\'e. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Architecture des Donn\'ees : Mod\`ele Logique (MLD)}
+
+Pour persister et sauvegarder ces entit\'es m\'etiers, elles sont traduites m\'ecaniquement en tables au sein du SGBDR PostgreSQL. L'int\'egrit\'e des liens m\'etiers est garantie par des contraintes de cl\'es \'etrang\`eres (mat\'erialis\'ees ci-dessous par le signe \texttt{\#}).
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{utilisateurs} (\underline{id}, email, password\_hash, prenom, nom, telephone, roles, taux\_cnss, salaire\_journalier\_defaut, actif, date\_creation)
+    \item \textbf{cultures} (\underline{id}, nom, variete, surface\_hectares, date\_plantation, date\_recolte\_estimee, rendement\_estime, production\_prevue, statut, coordonnees\_gps, \textbf{\#user\_id})
+    \item \textbf{couts} (\underline{id}, categorie, type\_cout, montant, montant\_estime, date, description, fournisseur, quantite, unite, type\_mo, salaire\_journalier, jours\_ouvres, nb\_personnes, charges\_sociales, avantages, montant\_contrat, annees\_amortissement, \textbf{\#crop\_id}, \textbf{\#user\_id})
+    \item \textbf{recoltes} (\underline{id}, date, quantite, unite, prix\_unitaire, revenu, client, qualite, notes, \textbf{\#crop\_id})
+    \item \textbf{ouvriers} (\underline{id}, nom, telephone, role, \textbf{\#user\_id})
+    \item \textbf{irrigations} (\underline{id}, date, volume\_eau\_m3, duree\_minutes, cout\_energie, nom\_operateur, notes, \textbf{\#crop\_id}, \textbf{\#user\_id})
+    \item \textbf{budgets} (\underline{id}, annee, mois, categorie, montant\_limite, \textbf{\#user\_id})
+    \item \textbf{articles\_inventaire} (\underline{id}, nom, categorie, quantite, unite, prix\_unitaire, seuil\_minimum, date\_achat, date\_expiration, fournisseur, notes, \textbf{\#user\_id})
+    \item \textbf{taches} (\underline{id}, titre, description, statut, priorite, date\_echeance, categorie, assignee, \textbf{\#crop\_id}, \textbf{\#worker\_id}, \textbf{\#user\_id})
+    \item \textbf{journal\_audit} (\underline{id}, action, nom\_entite, id\_entite, description, horodatage, \textbf{\#user\_id})
+    \item \textbf{avances\_salaire} (\underline{id}, nom\_ouvrier, montant, date, notes, deduite, \textbf{\#user\_id})
+\end{itemize}
+
+\textit{Note op\'erationnelle : La pr\'esence r\'ep\'et\'ee du champ \texttt{\#user\_id} sur presque toutes les tables est le m\'ecanisme cl\'e d\'efini pour cloisonner herm\'etiquement les donn\'ees d'une ferme par rapport \`a une autre.}
+
+\section{Topologie de D\'eploiement}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\linewidth]{diagramme_deploiement.png}
+    \caption{Topologie d'h\'ebergement et architecture conteneuris\'ee}
+    \label{fig:deployment-diagram}
+\end{figure}
+
+Le diagramme de d\'eploiement (Figure~\ref{fig:deployment-diagram}) d\'emontre une approche infrastructurelle r\'esiliente via l'utilisation de \textbf{Docker}. Le syst\`eme m\'etier est distribu\'e dans des conteneurs isol\'es (l'interface Web, le moteur de calcul Java, et l'espace de stockage PostgreSQL). Ces composants \'echangent des flux via un r\'eseau virtuel interne s\'ecuris\'e (Network Bridge), rendant la solution extr\^emement modulaire et pr\^ete \`a \^etre d\'eploy\'ee sur n'importe quel environnement Cloud.
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Ce chapitre a fermement pos\'e les fondations architecturales de l'application. En adoptant une \textbf{mod\'elisation UML profond\'ement ancr\'ee dans la terminologie m\'etier agricole et comptable}, nous avons combl\'e l'\'ecart s\'emantique entre les imp\'eratifs de l'exploitant sur le terrain et la conception des bases de donn\'ees en arri\`ere-plan. Les entit\'es mod\'elis\'ees, telles que les parcelles, les charges et les r\'ecoltes, serviront de squelette direct \`a l'impl\'ementation logicielle d\'etaill\'ee dans le chapitre suivant.

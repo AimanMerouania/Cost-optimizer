@@ -1,0 +1,146 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6] [cursor=pointer]:
+          - img [ref=e8]
+          - generic [ref=e11]:
+            - heading "AgriCoste" [level=2] [ref=e12]
+            - paragraph [ref=e13]: Intelligence Agricole
+        - navigation [ref=e14]:
+          - link "Audit" [ref=e15] [cursor=pointer]:
+            - /url: /
+          - link "Tâches" [ref=e16] [cursor=pointer]:
+            - /url: /tasks
+          - link "Carte" [ref=e17] [cursor=pointer]:
+            - /url: /map
+          - link "Cultures" [active] [ref=e18] [cursor=pointer]:
+            - /url: /crops
+            - text: Cultures
+          - link "Récoltes" [ref=e20] [cursor=pointer]:
+            - /url: /harvests
+          - link "Dépenses" [ref=e21] [cursor=pointer]:
+            - /url: /costs
+          - link "Budgets" [ref=e22] [cursor=pointer]:
+            - /url: /budgets
+          - link "Main-d'oeuvre" [ref=e23] [cursor=pointer]:
+            - /url: /labor
+          - link "Irrigation" [ref=e24] [cursor=pointer]:
+            - /url: /irrigation
+          - link "Inventaire" [ref=e25] [cursor=pointer]:
+            - /url: /inventory
+          - link "Analyse" [ref=e26] [cursor=pointer]:
+            - /url: /analysis
+          - link "Paramètres" [ref=e27] [cursor=pointer]:
+            - /url: /settings
+          - link "Aide" [ref=e28] [cursor=pointer]:
+            - /url: /help
+        - generic [ref=e29]:
+          - button [ref=e32] [cursor=pointer]:
+            - img [ref=e33]
+          - button "Nouvelle Saisie" [ref=e36] [cursor=pointer]
+          - generic [ref=e37]:
+            - generic [ref=e38]:
+              - generic [ref=e39]: Admin
+              - generic [ref=e40]: Ayman
+            - generic [ref=e41] [cursor=pointer]: AM
+            - button [ref=e42] [cursor=pointer]:
+              - img [ref=e43]
+    - main [ref=e46]:
+      - generic [ref=e49]:
+        - generic [ref=e50]:
+          - generic [ref=e51]:
+            - heading "Mes Cultures" [level=2] [ref=e52]:
+              - img [ref=e53]
+              - text: Mes Cultures
+            - paragraph [ref=e56]: Gérez vos parcelles et suivez l'évolution de vos cycles de production
+          - button "Nouvelle Culture" [ref=e57] [cursor=pointer]:
+            - img [ref=e58]
+            - text: Nouvelle Culture
+        - generic [ref=e59]:
+          - generic [ref=e63]:
+            - paragraph [ref=e64]: Cultures Actives
+            - paragraph [ref=e65]: "1"
+          - generic [ref=e69]:
+            - paragraph [ref=e70]: Surface Totale
+            - paragraph [ref=e71]: 200.0 Ha
+          - generic [ref=e75]:
+            - paragraph [ref=e76]: Coût Total Engagé
+            - paragraph [ref=e77]: 0 MAD
+        - generic [ref=e78]:
+          - generic [ref=e79]:
+            - generic [ref=e80]:
+              - img [ref=e81]
+              - textbox "Rechercher par nom ou variété..." [ref=e84]
+            - generic [ref=e85]:
+              - img
+              - combobox [ref=e86] [cursor=pointer]:
+                - option "Plus récent" [selected]
+                - option "Nom A→Z"
+                - option "Surface ↓"
+                - option "Surface ↑"
+                - option "Coût ↓"
+          - generic [ref=e87]:
+            - generic [ref=e88]:
+              - button "Toutes" [ref=e89] [cursor=pointer]
+              - button "Planté" [ref=e90] [cursor=pointer]
+              - button "Planification" [ref=e91] [cursor=pointer]
+              - button "Planifié" [ref=e92] [cursor=pointer]
+              - button "En croissance" [ref=e93] [cursor=pointer]
+              - button "Récolté" [ref=e94] [cursor=pointer]
+              - button "Archivé" [ref=e95] [cursor=pointer]
+            - generic [ref=e97]: 1 résultat
+        - generic [ref=e100]:
+          - generic [ref=e101] [cursor=pointer]:
+            - img [ref=e103]
+            - generic [ref=e107]: Planifié
+            - generic [ref=e108]:
+              - button "Consulter" [ref=e109]:
+                - img [ref=e110]
+              - button "Modifier" [ref=e113]:
+                - img [ref=e114]
+              - button "Enregistrer une récolte" [ref=e116]:
+                - img [ref=e117]
+              - button "Supprimer" [ref=e122]:
+                - img [ref=e123]
+          - generic [ref=e126]:
+            - generic [ref=e127] [cursor=pointer]:
+              - heading "ble" [level=3] [ref=e128]
+              - paragraph [ref=e129]: tendre
+            - generic [ref=e130]:
+              - generic [ref=e131]:
+                - paragraph [ref=e132]:
+                  - img [ref=e133]
+                  - text: Surface
+                - paragraph [ref=e137]: 200 Ha
+              - generic [ref=e138]:
+                - paragraph [ref=e139]:
+                  - img [ref=e140]
+                  - text: Rendement
+                - paragraph [ref=e143]: 200000 Kg
+            - generic [ref=e144]:
+              - img [ref=e145]
+              - generic [ref=e147]: Planté le 06/05/2026
+            - generic [ref=e148]:
+              - generic [ref=e149]:
+                - paragraph [ref=e150]: Coût Total
+                - paragraph [ref=e151]: 0 MAD
+              - button [ref=e152] [cursor=pointer]:
+                - img [ref=e153]
+    - generic [ref=e157]:
+      - button [ref=e160] [cursor=pointer]:
+        - img [ref=e161]
+      - generic [ref=e164]:
+        - img [ref=e166]
+        - heading "1. Créez vos Cultures" [level=3] [ref=e169]
+        - paragraph [ref=e170]: Dans la section "Cultures", commencez par déclarer vos parcelles, les variétés plantées et les rendements espérés.
+        - generic [ref=e171]:
+          - button "Retour" [ref=e172] [cursor=pointer]
+          - button "Suivant" [ref=e173] [cursor=pointer]:
+            - text: Suivant
+            - img [ref=e174]
+  - generic [ref=e176]: "0"
+```

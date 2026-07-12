@@ -1,0 +1,159 @@
+% ==============================================================================
+% CHAPITRE 4 : CONCEPTION ET MODÉLISATION UML
+% ==============================================================================
+
+\chapter{Conception et Mod\'elisation UML}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+La phase de conception constitue une \'etape charni\`ere du cycle de d\'eveloppement. Elle permet
+de traduire les sp\'ecifications d\'efinies pr\'ec\'edemment en solutions techniques et structurelles.
+Pour mod\'eliser cette transition, nous avons adopt\'e le langage UML (Unified Modeling Language).
+Ce chapitre pr\'esente la conception statique (Diagramme de classes) d\'ecrivant les entit\'es de
+donn\'ees, ainsi que la conception dynamique (Diagrammes de s\'equence, d'\'etats et d'activit\'es)
+illustrant les comportements m\'etiers.
+
+\section{Conception Statique}
+
+La conception statique vise \`a structurer les donn\'ees de l'application et \`a d\'efinir les
+relations s\'emantiques entre les diff\'erents objets m\'etiers.
+
+\subsection{Diagramme de Classes M\'etier}
+
+Le diagramme de classes est le pilier central de notre architecture. Il repr\'esente le
+Mod\`ele Conceptuel de Donn\'ees (MCD) qui sera par la suite impl\'ement\'e sous forme d'entit\'es JPA
+(Java Persistence API) dans la base de donn\'ees PostgreSQL.
+
+\begin{figure}[h!]
+    \centering
+    % Option pour ajuster la taille si l'image est grande
+    \includegraphics[width=\linewidth, keepaspectratio]{diagrammes_staruml/Diagramme_Classes_Metier.png}
+    \caption{Diagramme de Classes M\'etier global}
+    \label{fig:class-diagram}
+\end{figure}
+
+Comme montr\'e sur la \textbf{Figure \ref{fig:class-diagram}}, notre mod\`ele relationnel s'articule
+autour de \textbf{14 classes (entit\'es)} principales et de plusieurs \'enum\'erations garantissant
+l'int\'egrit\'e des typages.
+
+\subsubsection{Analyse des principales entit\'es et associations}
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{L'entit\'e centrale \texttt{Culture} (Crop) :}
+    Elle constitue le c\oe{}ur du mod\`ele. Une culture d\'efinit une vari\'et\'e plant\'ee sur une
+    superficie donn\'ee, et poss\`ede un statut \'evolutif (via l'\'enum\'eration \texttt{StatutCulture}).
+    
+    \item \textbf{La relation \texttt{Culture} $\leftrightarrow$ \texttt{Charge} (Cost) :}
+    L'association est caract\'eris\'ee par les multiplicit\'es \texttt{1} c\^ot\'e Culture et \texttt{0..*}
+    c\^ot\'e Charge. Une culture peut engendrer un nombre illimit\'e de charges au cours de sa saison
+    (irrigation, pesticides, salaires), mais chaque charge est imput\'ee \`a une et une seule culture.
+    C'est cette association forte qui permet au backend de calculer pr\'ecis\'ement le co\^ut de revient.
+    
+    \item \textbf{L'entit\'e \texttt{R\'ecolte} (Harvest) et le calcul automatis\'e :}
+    Une r\'ecolte est rattach\'ee \`a une culture. On y retrouve une m\'ethode m\'etier interne
+    \texttt{calculerRevenu()} qui, lors de l'enregistrement, multiplie de mani\`ere d\'eclarative
+    la \texttt{quantite} par le \texttt{prixUnitaire} pour obtenir le \texttt{revenu} total.
+    
+    \item \textbf{Tra\c{c}abilit\'e via l'entit\'e \texttt{JournalAudit} (AuditLog) :}
+    Ind\'ependante fonctionnellement mais cruciale pour la s\'ecurit\'e, cette entit\'e stocke chaque
+    action r\'ealis\'ee par un utilisateur (horodatage, description, identifiant de l'entit\'e impact\'ee),
+    r\'epondant ainsi \`a notre exigence non-fonctionnelle d'auditabilit\'e.
+\end{itemize}
+
+\section{Conception Dynamique}
+
+Si le diagramme de classes explique \textit{comment les donn\'ees sont structur\'ees}, la conception
+dynamique montre \textit{comment elles interagissent dans le temps}.
+
+\subsection{Diagrammes de S\'equence}
+
+Les diagrammes de s\'equence mod\'elisent les \'echanges chronologiques de messages entre les objets
+(ou les couches architecturales) pour accomplir une t\^ache pr\'ecise. L'architecture \'etant
+en 3-tiers (Frontend, Controllers, Services, Repositories), ces diagrammes traduisent
+parfaitement cette d\'el\'egation de responsabilit\'es.
+
+\subsubsection{S\'equence : Authentification s\'ecuris\'ee (JWT)}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\linewidth]{diagrammes_staruml/Sequence_Authentification.png}
+    \caption{Diagramme de S\'equence : Processus d'Authentification}
+    \label{fig:seq-auth}
+\end{figure}
+
+La \textbf{Figure \ref{fig:seq-auth}} illustre le processus de connexion. Le navigateur envoie une
+requ\^ete \texttt{POST /api/auth/login}. Le \texttt{AuthController} d\'el\`egue la v\'erification au
+service, qui interroge la base via le \texttt{UserRepository}. Si le hash du mot de passe
+correspond (\texttt{Bcrypt}), l'utilitaire \texttt{JwtUtil} g\'en\`ere un token asym\'etrique qui est
+renvoy\'e au client. Ce token devra \^etre inclus dans les en-t\^etes de toutes les requ\^etes futures.
+
+\subsubsection{S\'equence : Ajout complexe d'une charge}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\linewidth]{diagrammes_staruml/Sequence_Gestion_Charges.png}
+    \caption{Diagramme de S\'equence : Gestion et Ajout des Charges}
+    \label{fig:seq-charges}
+\end{figure}
+
+L'ajout d'une charge est le processus m\'etier le plus complexe de l'application (cf. \textbf{Figure \ref{fig:seq-charges}}).
+Le \texttt{CostService} doit v\'erifier le type de la d\'epense. S'il s'agit d'une charge de
+type "Intrant" (engrais, semences), un appel inter-service est effectu\'e vers l'\texttt{InventoryService}
+afin de s'assurer que le stock physique est suffisant, et de le d\'eduire en cons\'equence.
+Cette op\'eration est ex\'ecut\'ee au sein d'une transaction \texttt{@Transactional} pour garantir
+la consistance des donn\'ees en cas d'erreur.
+
+\subsubsection{S\'equence : Agr\'egation des donn\'ees du Dashboard}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\linewidth]{diagrammes_staruml/Sequence_Dashboard_ROI.png}
+    \caption{Diagramme de S\'equence : Calcul du Dashboard et du ROI}
+    \label{fig:seq-dashboard}
+\end{figure}
+
+Le Dashboard (cf. \textbf{Figure \ref{fig:seq-dashboard}}) n\'ecessite l'agr\'egation asynchrone de multiples sources de
+donn\'ees. Le \texttt{StatisticsController} sollicite le service des statistiques qui ex\'ecute
+des requ\^etes optimis\'ees pour r\'ecup\'erer le sum des OPEX, des CAPEX, et des Revenus, afin de
+retourner un objet DTO calculant math\'ematiquement la marge nette et le ROI.
+
+\subsection{Diagramme d'\'Etats-Transitions : Le cycle de vie d'une culture}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.65\linewidth]{diagrammes_staruml/Diagramme_Etats_Culture.png}
+    \caption{Diagramme d'\'Etats-Transitions : Cycle de vie d'une Culture}
+    \label{fig:etat-culture}
+\end{figure}
+
+La gestion agricole suit un calendrier strict. La \textbf{Figure \ref{fig:etat-culture}}
+montre qu'une culture na\^it avec l'\'etat \texttt{PLANIFIEE}. Une fois les travaux lanc\'es,
+elle passe \texttt{EN CROISSANCE}. \`A l'issue du cycle, l'enregistrement de la r\'ecolte modifie
+l'\'etat en \texttt{RECOLTEE}. Enfin, pour emp\^echer de futures alt\'erations comptables,
+la culture est bascul\'ee dans un \'etat terminal \texttt{ARCHIVEE}.
+
+\subsection{Diagramme d'Activit\'e : Workflow m\'etier de l'ajout d'une charge}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth, keepaspectratio]{diagrammes_staruml/Diagramme_Activite_Ajout_Charge.png}
+    \caption{Diagramme d'Activit\'e : Ajout d'une charge (avec Swimlanes)}
+    \label{fig:act-charge}
+\end{figure}
+
+Pour mod\'eliser visuellement l'algorithmique d\'ecisionnelle sous-jacente \`a la gestion des co\^uts,
+le diagramme d'activit\'e (\textbf{Figure \ref{fig:act-charge}}) r\'epartit les actions dans trois
+couloirs (\textit{swimlanes}) : l'Exploitant, le Frontend et le Backend.
+On y observe clairement les branchements logiques : si la charge concerne la "Main d'\oe{}uvre",
+le calcul automatique des cotisations s'applique ; s'il s'agit d'un achat de mat\'eriel, le module
+d'amortissement (CAPEX) est d\'eclench\'e.
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Cette phase de mod\'elisation UML nous a permis de structurer rigoureusement notre application
+avant l'\'ecriture de la premi\`ere ligne de code. Les bases de donn\'ees sont d\'esormais clairement
+identifi\'ees, et la cin\'ematique complexe entre nos diff\'erents services web est fiabilis\'ee.
+Le prochain chapitre d\'etaillera l'architecture logicielle, les choix technologiques et les
+d\'etails de la r\'ealisation.

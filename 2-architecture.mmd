@@ -1,0 +1,36 @@
+graph TD
+    subgraph "Environnement Client (Navigateur Web)"
+        UI["Frontend React.js (Vite)"]
+        UI_Tools["Tailwind CSS + Recharts + Leaflet"]
+        UI --- UI_Tools
+    end
+
+    subgraph "Serveur / Hôte Docker"
+        subgraph "Conteneur : rivulis-frontend"
+            NGINX["Serveur Web Nginx"]
+        end
+
+        subgraph "Conteneur : rivulis-backend"
+            API["Backend Spring Boot 3 (Java 17)"]
+            Security["Spring Security + JWT"]
+            JPA["Spring Data JPA (Hibernate)"]
+            API --- Security
+            API --- JPA
+        end
+
+        subgraph "Conteneur : rivulis-db"
+            DB[("Base de données PostgreSQL 15")]
+        end
+    end
+
+    UI -- "Requêtes HTTP/REST (JSON)" --> API
+    NGINX -. "Sert les fichiers statiques" .-> UI
+    JPA -- "Connexion JDBC / Requêtes SQL" --> DB
+    
+    classDef frontend fill:#3b82f6,stroke:#1e40af,stroke-width:2px,color:#fff;
+    classDef backend fill:#10b981,stroke:#047857,stroke-width:2px,color:#fff;
+    classDef database fill:#8b5cf6,stroke:#5b21b6,stroke-width:2px,color:#fff;
+    
+    class UI,NGINX frontend;
+    class API,JPA,Security backend;
+    class DB database;

@@ -1,0 +1,441 @@
+% ========================
+% BIBLIOGRAPHIE
+% ========================
+\begin{thebibliography}{9}
+
+\bibitem{rivulis-web}
+Rivulis.
+\textit{Site officiel Rivulis Irrigation} [en ligne].
+Disponible sur~: \url{https://www.rivulis.com}
+[consult\'e en 2025].
+
+\bibitem{rivulis-driptape}
+Rivulis.
+\textit{Drip Tape \& Drip Line Product Catalogue}.
+Rivulis Irrigation Ltd., 2024.
+
+\bibitem{springboot}
+Walls, C.
+\textit{Spring Boot in Action}, 3\textsuperscript{e} \'ed.
+Manning Publications, 2023.
+
+\bibitem{react}
+Dodds, K.
+\textit{Epic React} [en ligne].
+Self-published, 2022.
+Disponible sur~: \url{https://epicreact.dev}
+
+\bibitem{jwt}
+Jones, M. \textit{et al.}
+\textit{JSON Web Token (JWT) -- RFC 7519} [en ligne].
+IETF, mai 2015.
+Disponible sur~: \url{https://tools.ietf.org/html/rfc7519}
+
+\bibitem{docker}
+Matthias, K. \& Kane, S.
+\textit{Docker: Up \& Running}, 3\textsuperscript{e} \'ed.
+O'Reilly Media, 2023.
+
+\bibitem{agile}
+Schwaber, K. \& Sutherland, J.
+\textit{The Scrum Guide} [en ligne].
+Scrum.org, novembre 2020.
+Disponible sur~: \url{https://scrumguides.org}
+
+\bibitem{postgresql}
+Momjian, B.
+\textit{PostgreSQL: Introduction and Concepts}.
+Addison-Wesley, 2021.
+
+\bibitem{owasp}
+OWASP Foundation.
+\textit{OWASP Top Ten 2021} [en ligne].
+Disponible sur~: \url{https://owasp.org/Top10/}
+
+\end{thebibliography}
+
+\section*{Webographie}
+\addcontentsline{toc}{section}{Webographie}
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{Spring Boot Documentation :} \url{https://spring.io/projects/spring-boot}
+    \item \textbf{React Official Documentation :} \url{https://react.dev/}
+    \item \textbf{PostgreSQL Documentation :} \url{https://www.postgresql.org/docs/}
+    \item \textbf{Tailwind CSS Documentation :} \url{https://tailwindcss.com/docs}
+    \item \textbf{Docker Documentation :} \url{https://docs.docker.com/}
+    \item \textbf{Leaflet.js Documentation :} \url{https://leafletjs.com/reference.html}
+    \item \textbf{Playwright Documentation :} \url{https://playwright.dev/docs/intro}
+\end{itemize}
+
+% ==================== ANNEXES ====================
+\appendix
+
+\chapter{Annexe A -- Fichiers de configuration}
+
+\section{Fichier docker-compose.yml}
+
+\begin{lstlisting}[language=bash, caption={Fichier docker-compose.yml du projet}]
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: agriecoste-db
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - agriecoste_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: agriecoste-backend
+    env_file: .env
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  agriecoste_data:
+\end{lstlisting}
+
+\section{Configuration Spring Boot (application.properties)}
+
+\begin{lstlisting}[caption={Fichier application.properties}]
+spring.application.name=cost-optimizer
+server.port=8080
+spring.datasource.url=jdbc:postgresql://localhost:5432/agriecoste_db
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.properties.hibernate.dialect=
+    org.hibernate.dialect.PostgreSQLDialect
+jwt.secret=${JWT_SECRET}
+jwt.expiration=86400000
+app.cors.allowed-origins=${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+\end{lstlisting}
+
+\section{Configuration de s\'ecurit\'e (SecurityConfig.java)}
+
+\begin{lstlisting}[language=Java, caption={Extrait de SecurityConfig.java}]
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    @Value("${app.cors.allowed-origins:http://localhost:5173}")
+    private String allowedOrigins;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
+        http
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(cors -> cors.configurationSource(
+                corsConfigurationSource()))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .anyRequest().authenticated())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS))
+            .addFilterBefore(jwtAuthFilter,
+                UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+\end{lstlisting}
+
+\section{Commandes de d\'eploiement}
+
+\begin{lstlisting}[language=bash, caption={Commandes de d\'eploiement Docker}]
+# Construire les images et demarrer tous les conteneurs
+docker-compose up -d --build
+
+# Verifier l'etat des conteneurs
+docker-compose ps
+
+# Consulter les logs du backend
+docker-compose logs -f backend
+\end{lstlisting}
+
+% ==================== ANNEXE B ====================
+\chapter{Annexe B -- Extraits de code Backend}
+
+\section{B.1 -- Validation du token JWT (JwtService.java)}
+
+\begin{lstlisting}[language=Java, caption={Logique de validation du token JWT}]
+public boolean isTokenValid(String token, UserDetails userDetails) {
+    final String username = extractUsername(token);
+    return (username.equals(userDetails.getUsername()))
+            && !isTokenExpired(token);
+}
+\end{lstlisting}
+
+\section{B.2 -- Calcul de la quote-part CAPEX amortie (StatisticsService.java)}
+
+\begin{lstlisting}[language=Java, caption={Calcul de l'amortissement CAPEX (RG6)}]
+BigDecimal amortizedCapex = costs.stream()
+    .filter(c -> c.getCostType() == CostType.CAPEX)
+    .map(c -> c.getAmount()
+        .divide(BigDecimal.valueOf(c.getAmortizationYears()),
+                2, RoundingMode.HALF_UP))
+    .reduce(BigDecimal.ZERO, BigDecimal::add);
+\end{lstlisting}
+
+\section{B.3 -- V\'erification du stock bas (InventoryItem.java)}
+
+\begin{lstlisting}[language=Java, caption={V\'erification alerte stock bas (RG7)}]
+public boolean isLowStock() {
+    return minThreshold != null && quantity <= minThreshold;
+}
+
+public Double getTotalValue() {
+    return unitPrice != null ? quantity * unitPrice : 0.0;
+}
+\end{lstlisting}
+
+\section{B.4 -- Calcul automatique du revenu (Harvest.java)}
+
+\begin{lstlisting}[language=Java, caption={Calcul automatique du revenu de r\'ecolte (RG3)}]
+@PrePersist
+@PreUpdate
+public void calculateRevenue() {
+    if (quantity != null && unitPrice != null) {
+        this.revenue = quantity.multiply(unitPrice);
+    } else if (revenue == null) {
+        this.revenue = BigDecimal.ZERO;
+    }
+}
+\end{lstlisting}
+
+\section{B.5 -- Entit\'e Irrigation}
+
+\begin{lstlisting}[language=Java, caption={Mod\'elisation de l'entit\'e Irrigation}]
+@Entity
+@Table(name = "irrigations")
+public class Irrigation {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "crop_id", nullable = false)
+    private Crop crop;
+
+    private LocalDate date;
+    private Double waterVolume;       // en m3
+    private Integer durationMinutes;
+    private BigDecimal energyCost;
+    private String operatorName;
+}
+\end{lstlisting}
+
+\section{B.6 -- Service de journalisation d'audit (AuditLogService.java)}
+
+\begin{lstlisting}[language=Java, caption={Service d'audit (tra\c{c}abilit\'e)}]
+@Service
+@RequiredArgsConstructor
+public class AuditLogService {
+
+    private final AuditLogRepository auditLogRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public void log(String action, String entity,
+                    Long entityId, String description) {
+        User user = getCurrentUser();
+        AuditLog log = AuditLog.builder()
+            .action(action)
+            .entityName(entity)
+            .entityId(entityId)
+            .description(description)
+            .user(user)
+            .build();
+        auditLogRepository.save(log);
+    }
+}
+\end{lstlisting}
+
+% ==================== ANNEXE C ====================
+\chapter{Annexe C -- Extraits de code Tests}
+
+\section{C.1 -- Test unitaire du calcul de main-d'\oe{}uvre (CostServiceTest.java)}
+
+\begin{lstlisting}[language=Java, caption={Test unitaire -- Calcul main-d'\oe{}uvre saisonni\`ere (RG4)}]
+@ExtendWith(MockitoExtension.class)
+public class CostServiceTest {
+
+    @Mock private CostRepository costRepository;
+    @Mock private CropRepository cropRepository;
+    @Mock private UserRepository userRepository;
+    @Mock private AuditLogRepository auditLogRepository;
+    @InjectMocks private CostService costService;
+
+    @Test
+    @DisplayName("SEASONAL : dailyWage x daysWorked x numberOfPeople")
+    void shouldCalculateSeasonalCorrectly() {
+        // GIVEN
+        when(cropRepository.findById(10L))
+            .thenReturn(Optional.of(testCrop));
+        when(costRepository.save(any(Cost.class)))
+            .thenAnswer(inv -> {
+                Cost c = inv.getArgument(0);
+                c.setId(100L); return c;
+            });
+
+        CostRequest request = buildBaseLaborRequest(
+            Cost.CostCategory.LABOR, LaborType.SEASONAL);
+        request.setDailyWage(BigDecimal.valueOf(150));
+        request.setDaysWorked(BigDecimal.valueOf(20));
+        request.setNumberOfPeople(3);
+
+        // WHEN
+        CostResponse response = costService.createCost(request);
+
+        // THEN -- 150 * 20 * 3 = 9000
+        assertEquals(0, BigDecimal.valueOf(9000)
+            .compareTo(response.getAmount()));
+    }
+}
+\end{lstlisting}
+
+\section{C.2 -- Test d'int\'egration API d'authentification}
+
+\begin{lstlisting}[language=Java, caption={Test d'int\'egration -- Endpoint d'authentification}]
+@SpringBootTest
+@AutoConfigureMockMvc
+class AuthControllerIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void testLogin_withValidCredentials_returnsJwtToken()
+            throws Exception {
+        String loginJson = """
+            { "email": "test@rivulis.com",
+              "password": "password123" }
+        """;
+        mockMvc.perform(post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(loginJson))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+}
+\end{lstlisting}
+
+\section{C.3 -- Test E2E avec Playwright}
+
+\begin{lstlisting}[language=Java, caption={Test E2E -- Cr\'eation de culture (TypeScript)}]
+test('should create a new crop successfully', async ({ page }) => {
+  await page.goto('/login');
+  await page.fill('#email', 'test@rivulis.com');
+  await page.fill('#password', 'password123');
+  await page.click('#login-button');
+
+  await page.click('[data-testid="nav-crops"]');
+  await page.click('[data-testid="add-crop-button"]');
+
+  await page.fill('#crop-name', 'Tomates Cerises');
+  await page.fill('#crop-variety', 'Cherry');
+  await page.click('#crop-submit');
+
+  await expect(page.getByText('Tomates Cerises')).toBeVisible();
+});
+\end{lstlisting}
+
+% ==================== ANNEXE D ====================
+\chapter{Annexe D -- Arborescence du projet}
+
+\begin{lstlisting}[caption={Structure des r\'epertoires du projet}]
+rivulis-cost-optimizer/
+|-- docker-compose.yml
+|-- .env
+|-- backend/
+|   |-- pom.xml
+|   |-- Dockerfile
+|   +-- src/main/java/com/rivulis/costoptimizer/
+|       |-- CostOptimizerApplication.java
+|       |-- config/      (SecurityConfig, OpenApiConfig)
+|       |-- controller/  (14 controllers)
+|       |-- dto/         (20 DTOs)
+|       |-- entity/      (14 entites)
+|       |-- exception/   (GlobalExceptionHandler)
+|       |-- repository/  (11 repositories)
+|       |-- security/    (JwtUtil, JwtAuthFilter)
+|       +-- service/     (12 services)
+|-- frontend/
+|   |-- package.json
+|   |-- vite.config.ts
+|   +-- src/
+|       |-- App.tsx, main.tsx
+|       |-- components/  (12 composants)
+|       |-- pages/       (16 pages)
+|       |-- api/, context/, hooks/
+|       +-- services/, types/, utils/
+\end{lstlisting}
+
+% ==================== ANNEXE E ====================
+\chapter{Annexe E -- Manuel utilisateur}
+
+\section{Guide d'installation rapide (Docker)}
+
+\subsection{Pr\'erequis}
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item Un serveur Linux (Ubuntu 22.04 recommand\'e) ou Windows avec WSL2.
+    \item \textbf{Docker} (v24+) et \textbf{Docker Compose} (v2+) install\'es.
+    \item Les ports \texttt{8080} et \texttt{5432} disponibles.
+\end{itemize}
+
+\subsection{Proc\'edure de d\'eploiement}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Cloner le d\'ep\^ot source et acc\'eder au r\'epertoire.
+    \item Configurer les variables d'environnement via le fichier \texttt{.env}.
+    \item Lancer les conteneurs avec \texttt{docker-compose up -d --build}.
+    \item V\'erifier avec \texttt{docker-compose ps}. L'application est accessible sur \url{http://localhost:5173}.
+\end{enumerate}
+
+\section{Manuel utilisateur basique}
+
+\subsection{Connexion et premier acc\`es}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Acc\'edez \`a l'URL de l'application via votre navigateur web.
+    \item Saisissez votre adresse email et votre mot de passe.
+    \item Lors de la premi\`ere connexion, le tableau de bord sera vide.
+    Il faut d'abord cr\'eer une culture.
+\end{enumerate}
+
+\subsection{Cr\'eer sa premi\`ere culture}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Dans le menu lat\'eral, cliquez sur \textbf{Cultures}.
+    \item Cliquez sur \textbf{+ Nouvelle Culture}.
+    \item Remplissez les informations : Nom, Vari\'et\'e, Superficie (ha).
+    \item S\'electionnez la date de plantation pr\'evue.
+    \item Cliquez sur la carte interactive pour positionner un marqueur.
+    \item Cliquez sur \textbf{Enregistrer}.
+\end{enumerate}
+
+\subsection{Saisir une d\'epense}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item Dans le menu lat\'eral, cliquez sur \textbf{D\'epenses}.
+    \item Cliquez sur \textbf{+ Ajouter D\'epense}.
+    \item S\'electionnez la \textbf{Culture} et la \textbf{Cat\'egorie}.
+    \item Saisissez le \textbf{Montant} et la \textbf{Date}.
+    \item Cliquez sur \textbf{Enregistrer}. Le ROI est mis \`a jour automatiquement.
+\end{enumerate}

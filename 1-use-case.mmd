@@ -1,0 +1,27 @@
+flowchart TD
+    User(["👤 Agriculteur / Gérant"])
+
+    subgraph RCO ["🌿 Rivulis Cost Optimizer"]
+        UC1["🔐 S'authentifier\n(Login / Register)"]
+        UC2["🌱 Gérer les Cultures\n(Création, Carte GPS)"]
+        UC3["💰 Gérer les Dépenses\n(Intrants, Eau, OPEX/CAPEX)"]
+        UC4["👷 Suivre la Main-d'œuvre\n(Contrats, Heures, Salaires)"]
+        UC5["📦 Consulter l'Inventaire\n(Alertes Stock)"]
+        UC6["📊 Analyser le ROI\net le Tableau de Bord"]
+        UC7["🗂️ Journal d'Audit\n(Traçabilité complète)"]
+        UC8["💼 Gérer les Budgets\n(Annuel, Mensuel, Catégorie)"]
+    end
+
+    User --> UC1
+    User --> UC2
+    User --> UC3
+    User --> UC4
+    User --> UC5
+    User --> UC6
+    User --> UC7
+    User --> UC8
+
+    UC2 -.->|include| UC1
+    UC3 -.->|include| UC1
+    UC6 -.->|include| UC2
+    UC6 -.->|include| UC3

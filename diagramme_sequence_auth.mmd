@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor Gerant as Gérant
+    participant Front as Frontend (React)
+    participant AuthCtrl as AuthController
+    participant AuthSvc as AuthService
+    participant UserDet as CustomUserDetailsService
+    participant JWT as JwtUtil
+    participant DB as PostgreSQL
+    
+    Gerant->>Front: Saisir Email & Mot de Passe
+    Front->>AuthCtrl: POST /api/auth/login (LoginRequest)
+    AuthCtrl->>AuthSvc: authenticate(email, password)
+    AuthSvc->>UserDet: loadUserByUsername(email)
+    UserDet->>DB: findByEmail(email)
+    DB-->>UserDet: User Entity
+    UserDet-->>AuthSvc: UserDetails
+    AuthSvc->>AuthSvc: Vérifier Mot de passe (BCrypt)
+    AuthSvc->>JWT: generateToken(user)
+    JWT-->>AuthSvc: Token String (JWT)
+    AuthSvc-->>AuthCtrl: AuthResponse(token, user)
+    AuthCtrl-->>Front: 200 OK + AuthResponse
+    Front->>Front: Stocker JWT (LocalStorage)
+    Front-->>Gerant: Redirection vers Dashboard

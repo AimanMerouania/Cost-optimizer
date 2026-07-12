@@ -1,0 +1,87 @@
+% ================================================================
+% RAPPORT PFE COMPLET — Rivulis Cost Optimizer
+% Fichier maître : compile les 3 parties en un seul PDF
+%
+% Pour compiler : copiez rapport_part1.tex, rapport_part2.tex,
+% rapport_part3.tex dans le même répertoire que ce fichier,
+% puis fusionnez-les en un seul .tex comme indiqué ci-dessous.
+%
+% OU compilez directement rapport_part1.tex + rapport_part2.tex
+% + rapport_part3.tex en les concaténant manuellement :
+%   - rapport_part1.tex contient : préambule → Chapitre 2
+%   - rapport_part2.tex contient : Chapitre 3 (Méthodologie) → Chapitre 5
+%   - rapport_part3.tex contient : Chapitre 6 → \end{document}
+%
+% INSTRUCTIONS DE FUSION :
+% 1. Ouvrez rapport_part1.tex (il contient le \documentclass et le préambule)
+% 2. Supprimez la DERNIÈRE LIGNE de rapport_part1.tex (pas de \end{document})
+% 3. Collez le contenu COMPLET de rapport_part2.tex à la suite
+% 4. Collez le contenu COMPLET de rapport_part3.tex à la suite
+%    (rapport_part3.tex contient le \end{document} final)
+% 5. Compilez avec pdflatex ou votre éditeur LaTeX préféré
+% ================================================================
+%
+% STRUCTURE DU RAPPORT CORRIGÉ (7 chapitres au lieu de 6) :
+%
+%   Pages préliminaires :
+%     - Page de garde
+%     - Dédicaces
+%     - Remerciements
+%     - Résumé (FR)
+%     - Abstract (EN)
+%     - Liste des abréviations
+%     - Table des matières
+%     - Liste des figures
+%     - Liste des tableaux
+%
+%   Introduction Générale
+%
+%   Chapitre 1 : Organisme d'accueil — Rivulis Irrigation
+%   Chapitre 2 : Analyse et étude de l'existant
+%                 ✅ NOUVEAU : Section "Analyse des risques" ajoutée
+%   Chapitre 3 : Méthodologie de développement — Agile Scrum  ← NOUVEAU CHAPITRE
+%                 ✅ Rôles Scrum, Product Backlog, Sprints, Gantt, Outils
+%   Chapitre 4 : Conception du système — Modélisation UML
+%                 ✅ NOUVEAU : Diagramme d'activité (placeholder)
+%                 ✅ NOUVEAU : Diagramme de déploiement (placeholder)
+%   Chapitre 5 : Architecture technique et choix technologiques
+%   Chapitre 6 : Mise en œuvre et réalisation (11 modules)
+%   Chapitre 7 : Tests, validation et déploiement
+%                 ✅ NOUVEAU : Résultats JaCoCo (couverture de code)
+%                 ✅ NOUVEAU : Bilan des tests E2E Playwright
+%
+%   Conclusion Générale et Perspectives
+%   Bibliographie + Webographie
+%
+%   Annexe A : Annexes techniques (Docker, Spring Boot, SecurityConfig, Arborescence)
+%   Annexe B : Manuel utilisateur et Guide d'installation  ← NOUVEAU
+%              ✅ Guide d'installation Docker
+%              ✅ Manuel utilisateur basique (3 scénarios)
+%
+% ================================================================
+% RAPPEL : Les fichiers images suivants doivent être présents
+% dans le même répertoire que le .tex pour la compilation :
+%
+%   Emsi_Logo.png
+%   Rivulis.jpg
+%   diagramme_use_case.png
+%   diagramme_classes.png
+%   diagramme_sequence_auth.png
+%   diagramme_sequence_roi.png
+%   diagramme_architecture.png
+%   screen_login.png
+%   screen_dashboard.png
+%   screen_crops.png
+%   screen_costs.png
+%   iventaire.png
+%   recolte.png
+%   irrigation.png
+%   screen_workers.png
+%   screen_budgets.png
+%   screen_tasks.png
+%   screen_audit.png
+%
+% OPTIONNEL (nouveaux diagrammes à créer sur draw.io) :
+%   diagramme_activite.png
+%   diagramme_deploiement.png
+% ================================================================

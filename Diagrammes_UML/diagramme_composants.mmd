@@ -1,0 +1,25 @@
+﻿flowchart TD
+    App[App.tsx] --> Router[React Router]
+    Router --> Auth[AuthModule]
+    Router --> Layout[MainLayout]
+    
+    Auth --> Login[LoginPage]
+    Auth --> Register[RegisterPage]
+    
+    Layout --> Sidebar[SidebarComponent]
+    Layout --> Navbar[NavbarComponent]
+    Layout --> Main[Main Content Area]
+    
+    Main --> Dash[DashboardModule]
+    Main --> Crop[CropsModule]
+    Main --> Fin[FinanceModule]
+    
+    Dash --> StatCard[StatCard]
+    Dash --> Chart[Recharts ROI Chart]
+    
+    Crop --> CropList[CropList]
+    Crop --> CropForm[CropForm]
+    
+    Fin --> CostList[CostList]
+    Fin --> CostForm[CostForm]
+    Fin --> BudgetAlert[BudgetAlert]

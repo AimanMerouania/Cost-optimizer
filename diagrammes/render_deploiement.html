@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>*{margin:0;padding:0}body{background:#fff;font-family:'Segoe UI',Arial,sans-serif}</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="750" viewBox="0 0 1400 750">
+<rect width="1400" height="750" fill="#fff"/>
+<text x="700" y="32" text-anchor="middle" style="font-size:22px;font-weight:bold;fill:#1a1a2e">Diagramme de Déploiement — Architecture Conteneurisée</text>
+<text x="700" y="52" text-anchor="middle" style="font-size:12px;fill:#555;font-style:italic">Docker Compose · Infrastructure multi-conteneurs</text>
+
+<!-- Client Node -->
+<rect x="50" y="100" width="300" height="200" rx="8" fill="none" stroke="#2c3e50" stroke-width="2.5"/>
+<rect x="55" y="78" width="160" height="22" rx="4" fill="#2c3e50"/>
+<text x="135" y="94" text-anchor="middle" style="font-size:11px;fill:#fff;font-weight:bold">«device» Poste Client</text>
+<rect x="80" y="130" width="240" height="50" rx="6" fill="#eef4fb" stroke="#2980b9" stroke-width="1.8"/>
+<text x="200" y="155" text-anchor="middle" style="font-size:13px;fill:#2c3e50;font-weight:bold">🌐 Navigateur Web</text>
+<text x="200" y="170" text-anchor="middle" style="font-size:10px;fill:#888">Chrome / Firefox / Edge</text>
+<rect x="80" y="200" width="240" height="40" rx="6" fill="#d6eaf8" stroke="#2980b9" stroke-width="1.5"/>
+<text x="200" y="225" text-anchor="middle" style="font-size:12px;fill:#2c3e50;font-weight:bold">React SPA (Vite)</text>
+
+<!-- Docker Host -->
+<rect x="450" y="80" width="900" height="600" rx="10" fill="none" stroke="#2c3e50" stroke-width="3"/>
+<rect x="455" y="58" width="240" height="22" rx="4" fill="#2c3e50"/>
+<text x="575" y="74" text-anchor="middle" style="font-size:11px;fill:#fff;font-weight:bold">«execution environment» Docker Host</text>
+
+<!-- Frontend Container -->
+<rect x="490" y="120" width="340" height="180" rx="8" fill="none" stroke="#2980b9" stroke-width="2"/>
+<rect x="495" y="103" width="200" height="18" rx="3" fill="#2980b9"/>
+<text x="595" y="117" text-anchor="middle" style="font-size:10px;fill:#fff;font-weight:bold">«container» agriecoste-frontend</text>
+<rect x="520" y="145" width="280" height="40" rx="5" fill="#d6eaf8" stroke="#2980b9" stroke-width="1.5"/>
+<text x="660" y="165" text-anchor="middle" style="font-size:12px;fill:#2c3e50;font-weight:bold">NGINX (Serveur Web)</text>
+<text x="660" y="178" text-anchor="middle" style="font-size:9px;fill:#888">Port exposé: 80</text>
+<rect x="520" y="205" width="280" height="40" rx="5" fill="#eef4fb" stroke="#2980b9" stroke-width="1.2"/>
+<text x="660" y="225" text-anchor="middle" style="font-size:11px;fill:#2c3e50">Fichiers statiques JS/CSS/HTML</text>
+<text x="660" y="238" text-anchor="middle" style="font-size:9px;fill:#888">Build Vite optimisé</text>
+<rect x="520" y="260" width="280" height="25" rx="4" fill="#fff9e6" stroke="#e6c300" stroke-width="1"/>
+<text x="660" y="277" text-anchor="middle" style="font-size:9px;fill:#555">proxy_pass → backend:8080</text>
+
+<!-- Backend Container -->
+<rect x="490" y="340" width="340" height="200" rx="8" fill="none" stroke="#27ae60" stroke-width="2"/>
+<rect x="495" y="323" width="200" height="18" rx="3" fill="#27ae60"/>
+<text x="595" y="337" text-anchor="middle" style="font-size:10px;fill:#fff;font-weight:bold">«container» agriecoste-backend</text>
+<rect x="520" y="365" width="280" height="40" rx="5" fill="#d5f5e3" stroke="#27ae60" stroke-width="1.5"/>
+<text x="660" y="385" text-anchor="middle" style="font-size:12px;fill:#2c3e50;font-weight:bold">Spring Boot 3.x (Java 17)</text>
+<text x="660" y="398" text-anchor="middle" style="font-size:9px;fill:#888">Port: 8080 → Exposé: 8081</text>
+<rect x="520" y="415" width="130" height="30" rx="4" fill="#eef4fb" stroke="#2980b9" stroke-width="1"/>
+<text x="585" y="434" text-anchor="middle" style="font-size:10px;fill:#333">REST API</text>
+<rect x="670" y="415" width="130" height="30" rx="4" fill="#fef0f0" stroke="#c0392b" stroke-width="1"/>
+<text x="735" y="434" text-anchor="middle" style="font-size:10px;fill:#333">Spring Security</text>
+<rect x="520" y="460" width="130" height="30" rx="4" fill="#e8daef" stroke="#8e44ad" stroke-width="1"/>
+<text x="585" y="479" text-anchor="middle" style="font-size:10px;fill:#333">Hibernate/JPA</text>
+<rect x="670" y="460" width="130" height="30" rx="4" fill="#fff9e6" stroke="#e67e22" stroke-width="1"/>
+<text x="735" y="479" text-anchor="middle" style="font-size:10px;fill:#333">JWT (HMAC)</text>
+<rect x="520" y="500" width="280" height="25" rx="4" fill="#fffce6" stroke="#e6c300" stroke-width="1"/>
+<text x="660" y="517" text-anchor="middle" style="font-size:9px;fill:#555">SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432</text>
+
+<!-- Database Container -->
+<rect x="920" y="250" width="380" height="230" rx="8" fill="none" stroke="#8e44ad" stroke-width="2"/>
+<rect x="925" y="233" width="200" height="18" rx="3" fill="#8e44ad"/>
+<text x="1025" y="247" text-anchor="middle" style="font-size:10px;fill:#fff;font-weight:bold">«container» agriecoste-db</text>
+<rect x="960" y="275" width="300" height="45" rx="5" fill="#e8daef" stroke="#8e44ad" stroke-width="1.5"/>
+<text x="1110" y="295" text-anchor="middle" style="font-size:13px;fill:#2c3e50;font-weight:bold">PostgreSQL 15 Alpine</text>
+<text x="1110" y="312" text-anchor="middle" style="font-size:9px;fill:#888">Port: 5432</text>
+
+<!-- DB icon -->
+<ellipse cx="1110" cy="345" rx="40" ry="12" fill="#e8daef" stroke="#8e44ad" stroke-width="1.5"/>
+<rect x="1070" y="345" width="80" height="40" fill="#e8daef" stroke="none"/>
+<ellipse cx="1110" cy="385" rx="40" ry="12" fill="#e8daef" stroke="#8e44ad" stroke-width="1.5"/>
+<line x1="1070" y1="345" x2="1070" y2="385" stroke="#8e44ad" stroke-width="1.5"/>
+<line x1="1150" y1="345" x2="1150" y2="385" stroke="#8e44ad" stroke-width="1.5"/>
+<text x="1110" y="370" text-anchor="middle" style="font-size:11px;fill:#333;font-weight:bold">agriecoste_db</text>
+
+<!-- Volume -->
+<rect x="960" y="410" width="300" height="35" rx="5" fill="#f0e6ff" stroke="#8e44ad" stroke-width="1" stroke-dasharray="5,3"/>
+<text x="1110" y="432" text-anchor="middle" style="font-size:10px;fill:#8e44ad;font-style:italic">📦 Volume: agriecoste_data (persistant)</text>
+
+<!-- Healthcheck -->
+<rect x="960" y="455" width="300" height="20" rx="4" fill="#d5f5e3" stroke="#27ae60" stroke-width="1"/>
+<text x="1110" y="469" text-anchor="middle" style="font-size:9px;fill:#27ae60">healthcheck: pg_isready (5s interval)</text>
+
+<!-- Connections -->
+<!-- Client -> Frontend HTTPS -->
+<line x1="350" y1="200" x2="490" y2="200" stroke="#2980b9" stroke-width="2.5"/>
+<rect x="370" y="185" width="100" height="18" rx="3" fill="#2980b9"/>
+<text x="420" y="198" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">HTTPS :443</text>
+
+<!-- Frontend -> Backend -->
+<line x1="660" y1="300" x2="660" y2="340" stroke="#27ae60" stroke-width="2"/>
+<rect x="610" y="305" width="100" height="18" rx="3" fill="#27ae60"/>
+<text x="660" y="318" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">REST / JSON</text>
+
+<!-- Backend -> Database -->
+<line x1="830" y1="440" x2="920" y2="365" stroke="#8e44ad" stroke-width="2"/>
+<rect x="840" y="385" width="90" height="18" rx="3" fill="#8e44ad"/>
+<text x="885" y="398" text-anchor="middle" style="font-size:9px;fill:#fff;font-weight:bold">JDBC :5432</text>
+
+<!-- Network bridge label -->
+<rect x="600" y="600" width="300" height="35" rx="6" fill="#f8f9fa" stroke="#ddd" stroke-width="1.5"/>
+<text x="750" y="622" text-anchor="middle" style="font-size:11px;fill:#2c3e50;font-weight:bold">🔒 Réseau Docker Bridge (interne isolé)</text>
+
+<!-- depends_on arrow -->
+<rect x="840" y="540" width="140" height="18" rx="3" fill="#fff9e6" stroke="#e6c300" stroke-width="1"/>
+<text x="910" y="553" text-anchor="middle" style="font-size:9px;fill:#555">depends_on: db ✓</text>
+
+</svg></body></html>

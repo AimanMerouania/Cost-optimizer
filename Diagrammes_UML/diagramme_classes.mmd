@@ -1,0 +1,74 @@
+classDiagram
+    class Utilisateur {
+        +Long id
+        +String email
+        +String nom
+        +Role role
+        +authentifier()
+    }
+    class Culture {
+        +Long id
+        +String variete
+        +Double surface
+        +Statut statut
+        +calculerRendement()
+    }
+    class Cout {
+        +Long id
+        +TypeCout type
+        +Double montant
+        +Categorie categorie
+        +Integer amortissement
+        +calculerMontantVO()
+    }
+    class Recolte {
+        +Long id
+        +Double quantite
+        +Double prixUnitaire
+        +calculerRevenu()
+    }
+    class Ouvrier {
+        +Long id
+        +String nom
+        +TypeContrat type
+    }
+    class Irrigation {
+        +Long id
+        +Double volumeEauM3
+        +Double coutEnergie
+    }
+    class Budget {
+        +Long id
+        +Categorie categorie
+        +Double montantLimite
+        +verifierDepassement()
+    }
+    class ArticleInventaire {
+        +Long id
+        +String nom
+        +Double quantite
+        +Double seuilMinimum
+    }
+    class Tache {
+        +Long id
+        +String titre
+        +Statut statut
+    }
+    class JournalAudit {
+        +Long id
+        +String action
+        +LocalDateTime date
+    }
+    
+    Utilisateur "1" *-- "*" Culture
+    Utilisateur "1" *-- "*" Ouvrier
+    Utilisateur "1" *-- "*" Budget
+    Utilisateur "1" *-- "*" ArticleInventaire
+    Utilisateur "1" *-- "*" JournalAudit
+    
+    Culture "1" *-- "*" Cout
+    Culture "1" *-- "*" Recolte
+    Culture "1" *-- "*" Irrigation
+    Culture "1" *-- "*" Tache
+    
+    Ouvrier "1" -- "*" Tache

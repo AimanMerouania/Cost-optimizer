@@ -1,0 +1,908 @@
+% =====================================================================================================================
+% CHAPITRES MANQUANTS À COLLER DANS VOTRE RAPPORT OVERLEAF
+% Collez ce contenu APRÈS la fin du Chapitre 3 (Méthodologie Scrum) et AVANT \end{document}
+% N'oubliez pas d'uploader le dossier "diagrammes_staruml/" contenant les 9 PNG sur Overleaf.
+% =====================================================================================================================
+
+
+% ==================== CHAPITRE 4 ====================
+\chapter{Conception du syst\`eme : Mod\'elisation UML}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+La phase de conception constitue une \'etape charni\`ere dans le cycle de d\'eveloppement
+logiciel. Elle permet de traduire les sp\'ecifications fonctionnelles et techniques,
+d\'efinies lors de la phase d'analyse, en mod\`eles structurels et comportementaux
+exploitables par l'\'equipe de d\'eveloppement. Pour formaliser cette transition, nous
+avons adopt\'e le langage de mod\'elisation unifi\'e \textbf{UML} (\textit{Unified Modeling
+Language}), standard international de facto pour la mod\'elisation orient\'ee objet.
+
+Ce chapitre pr\'esente successivement~:
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item La \textbf{mod\'elisation des besoins} \`a travers le diagramme de cas d'utilisation global,
+    accompagn\'e des descriptions textuelles d\'etaill\'ees de chaque cas d'utilisation.
+    \item La \textbf{conception statique} via le diagramme de classes m\'etier, constituant le
+    Mod\`ele Conceptuel de Donn\'ees (MCD) de l'application.
+    \item La \textbf{conception dynamique} illustr\'ee par les diagrammes de s\'equence, le
+    diagramme d'\'etats-transitions et le diagramme d'activit\'e.
+\end{itemize}
+
+L'ensemble de ces diagrammes a \'et\'e r\'ealis\'e en utilisant l'outil de conception
+\textbf{PlantUML}, g\'en\'erant des rendus professionnels de qualit\'e publi\'ee.
+
+
+% -------------------------------------------------------
+% 4.1 DIAGRAMME DE CAS D'UTILISATION
+% -------------------------------------------------------
+\section{Mod\'elisation des besoins : Diagramme de Cas d'Utilisation}
+
+Le diagramme de cas d'utilisation permet de d\'ecrire, de mani\`ere synth\'etique et
+normalis\'ee, les interactions entre les acteurs externes et le syst\`eme \'etudi\'e. Il
+offre une vue d'ensemble des fonctionnalit\'es offertes par l'application et met en
+\'evidence les d\'ependances fonctionnelles entre les diff\'erents modules.
+
+\subsection{Identification des acteurs}
+
+Un acteur repr\'esente toute entit\'e --- utilisateur humain ou syst\`eme externe --- qui
+interagit directement avec le syst\`eme. Dans le cadre de \textit{Rivulis Cost Optimizer},
+nous avons identifi\'e un acteur principal centralisant l'essentiel des responsabilit\'es~:
+
+\begin{table}[h!]
+\centering\small
+\caption{Identification et description de l'acteur principal}
+\label{tab:acteurs}
+\begin{tabularx}{\linewidth}{@{} P{3.5cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Acteur} & \thead{Description et responsabilit\'es} \\
+    \midrule
+    \textbf{Administrateur \newline (G\'erant)}
+        & C'est l'acteur principal du syst\`eme. Il s'agit g\'en\'eralement du
+        propri\'etaire de l'exploitation agricole ou du chef de projet agronomique.
+        Il dispose d'un acc\`es complet (CRUD) \`a l'ensemble des modules du syst\`eme~:
+        Cultures, Charges financi\`eres, Budget, Ressources Humaines, Inventaire et
+        Tableau de bord. Il est le seul habilit\'e \`a consulter les tableaux de bord
+        strat\'egiques pour prendre les d\'ecisions financi\`eres ad\'equates. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Diagramme de Cas d'Utilisation global}
+
+La figure ci-dessous pr\'esente le diagramme de cas d'utilisation global du syst\`eme
+\textit{Rivulis Cost Optimizer}. Il recense l'ensemble des cas d'utilisation identifi\'es
+lors de la phase d'analyse, ainsi que les relations de d\'ependance (\texttt{<<include>>}
+et \texttt{<<extend>>}) qui les relient.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.92\linewidth]{diagrammes_staruml/Diagramme_Cas_Utilisation.png}
+    \caption{Diagramme de Cas d'Utilisation global du syst\`eme Rivulis Cost Optimizer}
+    \label{fig:usecase-global}
+\end{figure}
+
+Comme l'illustre la \textbf{Figure~\ref{fig:usecase-global}}, l'acteur
+\og Administrateur \fg{} interagit avec \textbf{onze (11)} cas d'utilisation
+principaux, regroup\'es au sein du syst\`eme. La complexit\'e m\'etier r\'eside dans les
+d\'ependances fonctionnelles entre ces diff\'erents modules, mod\'elis\'ees par les
+st\'er\'eotypes \texttt{<<include>>} (inclusion obligatoire) et \texttt{<<extend>>}
+(extension conditionnelle).
+
+\subsection{Analyse des relations \texttt{<<include>>} et \texttt{<<extend>>}}
+
+Les relations identifi\'ees dans le diagramme traduisent des r\`egles m\'etier fondamentales~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{\texttt{UC1 -- S'authentifier} $\rightarrow$ tous les UC :}
+    L'authentification est un pr\'erequis obligatoire \`a toute interaction avec le
+    syst\`eme. Sans jeton JWT valide, aucune op\'eration n'est autoris\'ee. Cette
+    relation est implicitement de type \texttt{<<include>>} pour l'ensemble des
+    cas d'utilisation.
+
+    \item \textbf{\texttt{UC3 -- G\'erer les Co\^uts} \textit{<<include>>} \texttt{UC6 -- G\'erer l'Inventaire} :}
+    Lorsqu'une d\'epense concerne l'achat ou la consommation d'un produit
+    phytosanitaire (engrais, pesticide), le syst\`eme doit \textbf{imp\'erativement}
+    d\'eduire la quantit\'e correspondante du stock physique. La gestion de
+    l'inventaire est donc une composante \textbf{obligatoire} du processus
+    d'enregistrement d'une charge de type \og Intrant \fg{}.
+
+    \item \textbf{\texttt{UC3 -- G\'erer les Co\^uts} \textit{<<extend>>} \texttt{UC8 -- G\'erer les Budgets} :}
+    Chaque nouvelle charge enregistr\'ee \textit{peut} optionnellement impacter une
+    enveloppe budg\'etaire annuelle ou mensuelle pr\'ed\'efinie. Si le cumul des
+    d\'epenses d\'epasse le seuil configur\'e, le syst\`eme d\'eclenche une alerte de
+    d\'epassement budg\'etaire. Cette v\'erification est \textbf{conditionnelle}~: elle
+    ne s'applique que si un budget a \'et\'e pr\'ealablement d\'efini pour la cat\'egorie
+    concern\'ee.
+
+    \item \textbf{\texttt{UC4 -- G\'erer les R\'ecoltes} \textit{<<include>>} \texttt{UC9 -- Tableau de Bord} :}
+    Le calcul du revenu g\'en\'er\'e par les r\'ecoltes (\texttt{quantit\'e $\times$
+    prixUnitaire}) est \textbf{indispensable} pour alimenter le calcul du Retour
+    sur Investissement (ROI) affich\'e sur le tableau de bord. Sans donn\'ees de
+    r\'ecolte, le ROI ne peut \^etre calcul\'e.
+\end{itemize}
+
+
+\subsection{Description textuelle d\'etaill\'ee des cas d'utilisation}
+
+Conform\'ement aux bonnes pratiques de l'ing\'enierie logicielle, chaque cas d'utilisation
+est d\'ecrit de mani\`ere textuelle structur\'ee, pr\'ecisant les sc\'enarios nominaux et
+alternatifs.
+
+% --- CU 1 : Authentification ---
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle du cas d'utilisation \og S'authentifier \fg{}}
+\label{tab:cu-auth}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Identifiant}     & UC1 \\
+    \textbf{Titre}           & S'authentifier \\
+    \textbf{Acteur principal}& Administrateur (G\'erant) \\
+    \textbf{Pr\'econdition}  & L'utilisateur poss\`ede un compte actif dans le syst\`eme. \\
+    \textbf{Postcondition}   & Un jeton JWT valide est g\'en\'er\'e et stock\'e c\^ot\'e client. \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario nominal :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \begin{enumerate}[label=\arabic*., leftmargin=1.5em, nosep]
+            \item L'utilisateur acc\`ede \`a la page de connexion.
+            \item Il saisit son adresse email et son mot de passe.
+            \item Le syst\`eme v\'erifie les identifiants via le \texttt{AuthController}.
+            \item Le \texttt{AuthService} interroge le \texttt{UserRepository} pour r\'ecup\'erer l'utilisateur.
+            \item Le mot de passe saisi est compar\'e au hash Bcrypt stock\'e en base.
+            \item Si la correspondance est valide, le \texttt{JwtUtil} g\'en\`ere un token sign\'e (HS256).
+            \item Le token est renvoy\'e au client dans le corps de la r\'eponse HTTP 200.
+            \item Le frontend stocke le token et redirige vers le Dashboard.
+        \end{enumerate}
+    } \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario alternatif :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \textbf{3a.} Les identifiants sont invalides~: le syst\`eme retourne une erreur
+        HTTP 401 (\textit{Unauthorized}) avec un message \og Identifiants incorrects \fg{}.
+        L'utilisateur reste sur la page de connexion.
+    } \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+% --- CU 2 : Gérer les Cultures ---
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle du cas d'utilisation \og G\'erer les Cultures \fg{}}
+\label{tab:cu-cultures}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Identifiant}     & UC2 \\
+    \textbf{Titre}           & G\'erer les Cultures \\
+    \textbf{Acteur principal}& Administrateur \\
+    \textbf{Pr\'econdition}  & L'utilisateur est authentifi\'e (JWT valide). \\
+    \textbf{Postcondition}   & La culture est cr\'e\'ee/modifi\'ee/archiv\'ee dans la base de donn\'ees. \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario nominal (cr\'eation) :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \begin{enumerate}[label=\arabic*., leftmargin=1.5em, nosep]
+            \item L'utilisateur acc\`ede au module \og Cultures \fg{} depuis le menu lat\'eral.
+            \item Il clique sur le bouton \og Ajouter une culture \fg{}.
+            \item Un formulaire s'affiche avec les champs~: nom, vari\'et\'e, superficie (ha),
+            date de semis, date de r\'ecolte pr\'evue, coordonn\'ees GPS de la parcelle.
+            \item L'utilisateur remplit les champs et valide.
+            \item Le frontend envoie une requ\^ete \texttt{POST /api/crops} avec le DTO.
+            \item Le backend valide les donn\'ees, associe le \texttt{userId} extrait du JWT,
+            attribue le statut initial \texttt{PLANIFIEE} et persiste l'entit\'e.
+            \item La culture appara\^it dans la liste et sur la carte interactive.
+        \end{enumerate}
+    } \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario alternatif :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \textbf{4a.} Un champ obligatoire est manquant~: le frontend affiche un message
+        de validation en rouge sous le champ concern\'e. La soumission est bloqu\'ee.
+    } \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+% --- CU 3 : Gérer les Coûts ---
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle du cas d'utilisation \og G\'erer les Co\^uts \fg{}}
+\label{tab:cu-couts}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Identifiant}     & UC3 \\
+    \textbf{Titre}           & G\'erer les Co\^uts (Charges OPEX / CAPEX) \\
+    \textbf{Acteur principal}& Administrateur \\
+    \textbf{Pr\'econdition}  & L'utilisateur est authentifi\'e. Au moins une culture existe. \\
+    \textbf{Postcondition}   & La charge est enregistr\'ee et imput\'ee \`a la culture correspondante. \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario nominal :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \begin{enumerate}[label=\arabic*., leftmargin=1.5em, nosep]
+            \item L'utilisateur acc\`ede au module \og Co\^uts \fg{}.
+            \item Il s\'electionne la culture cible dans un menu d\'eroulant.
+            \item Il choisit le type de charge~: OPEX (charge variable) ou CAPEX (investissement).
+            \item Il s\'electionne la cat\'egorie~: Main d'\oe{}uvre, Semences, Engrais, Pesticides,
+            Irrigation, \'Equipement, Autre.
+            \item Il saisit le montant, la quantit\'e, la date et une description.
+            \item Le backend (\texttt{CostService}) v\'erifie le type~:
+            \begin{itemize}[label=--, nosep]
+                \item Si \textbf{Intrant}~: appel inter-service vers \texttt{InventoryService}
+                pour d\'eduire le stock. Si stock insuffisant $\rightarrow$ erreur 400.
+                \item Si \textbf{Main d'\oe{}uvre}~: calcul automatique des cotisations CNSS
+                (part patronale + part salariale).
+                \item Si \textbf{CAPEX}~: calcul de l'amortissement lin\'eaire annuel.
+            \end{itemize}
+            \item La charge est persist\'ee. Le \texttt{AuditLog} enregistre l'op\'eration.
+        \end{enumerate}
+    } \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario alternatif :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \textbf{6a.} Le stock est insuffisant~: le syst\`eme affiche \og Stock insuffisant pour
+        cet article. Quantit\'e disponible~: X \fg{}. La charge n'est pas enregistr\'ee.
+    } \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+% --- CU 4 : Gérer les Récoltes ---
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle du cas d'utilisation \og G\'erer les R\'ecoltes \fg{}}
+\label{tab:cu-recoltes}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Identifiant}     & UC4 \\
+    \textbf{Titre}           & G\'erer les R\'ecoltes \\
+    \textbf{Acteur principal}& Administrateur \\
+    \textbf{Pr\'econdition}  & La culture cible est au statut \texttt{EN\_CROISSANCE} ou \texttt{RECOLTEE}. \\
+    \textbf{Postcondition}   & La r\'ecolte est enregistr\'ee, le revenu est calcul\'e automatiquement. \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario nominal :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \begin{enumerate}[label=\arabic*., leftmargin=1.5em, nosep]
+            \item L'utilisateur acc\`ede au module \og R\'ecoltes \fg{}.
+            \item Il s\'electionne la culture concern\'ee.
+            \item Il saisit la quantit\'e r\'ecolt\'ee (en kg ou tonnes), le prix unitaire de vente
+            (MAD/kg), et la date de r\'ecolte.
+            \item Le backend calcule automatiquement~: \texttt{revenu = quantit\'e $\times$ prixUnitaire}.
+            \item Le statut de la culture passe \`a \texttt{RECOLTEE}.
+            \item Le \texttt{AuditLog} trace l'op\'eration.
+            \item Le Dashboard est mis \`a jour avec le nouveau revenu.
+        \end{enumerate}
+    } \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+% --- CU 5 : Gérer le Personnel ---
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle du cas d'utilisation \og G\'erer le Personnel \fg{}}
+\label{tab:cu-personnel}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Identifiant}     & UC5 \\
+    \textbf{Titre}           & G\'erer le Personnel (Main d'\oe{}uvre) \\
+    \textbf{Acteur principal}& Administrateur \\
+    \textbf{Pr\'econdition}  & L'utilisateur est authentifi\'e. \\
+    \textbf{Postcondition}   & Le personnel est cr\'e\'e/modifi\'e/archiv\'e. \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario nominal :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \begin{enumerate}[label=\arabic*., leftmargin=1.5em, nosep]
+            \item L'utilisateur acc\`ede au module \og Ressources Humaines \fg{}.
+            \item Il ajoute un ouvrier (nom, pr\'enom, type de contrat~: permanent ou saisonnier,
+            salaire journalier en MAD).
+            \item Pour chaque journ\'ee travaill\'ee, l'utilisateur enregistre les heures.
+            \item Le syst\`eme calcule automatiquement le salaire brut, puis applique les
+            taux CNSS~: part salariale (4,48\,\%) et part patronale (8,98\,\%).
+            \item Le co\^ut total (salaire net + charges patronales) est automatiquement
+            imputable comme charge de type \og Main d'\oe{}uvre \fg{} sur la culture concern\'ee.
+        \end{enumerate}
+    } \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+% --- CU 6 : Gérer l'Inventaire ---
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle du cas d'utilisation \og G\'erer l'Inventaire \fg{}}
+\label{tab:cu-inventaire}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Identifiant}     & UC6 \\
+    \textbf{Titre}           & G\'erer l'Inventaire des Intrants \\
+    \textbf{Acteur principal}& Administrateur \\
+    \textbf{Pr\'econdition}  & L'utilisateur est authentifi\'e. \\
+    \textbf{Postcondition}   & L'article est cr\'e\'e/modifi\'e ; le stock est mis \`a jour. \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario nominal :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \begin{enumerate}[label=\arabic*., leftmargin=1.5em, nosep]
+            \item L'utilisateur acc\`ede au module \og Inventaire \fg{}.
+            \item Il ajoute un article (nom, cat\'egorie, unit\'e de mesure, quantit\'e initiale,
+            prix unitaire d'achat, seuil d'alerte minimum).
+            \item Lors de l'enregistrement d'une charge de type \og Intrant \fg{} (UC3),
+            la quantit\'e utilis\'ee est automatiquement d\'eduite du stock.
+            \item Si le stock restant atteint le seuil minimum, une alerte visuelle
+            est affich\'ee dans le Dashboard.
+        \end{enumerate}
+    } \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario alternatif :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \textbf{3a.} La quantit\'e demand\'ee d\'epasse le stock disponible~: le syst\`eme
+        refuse l'op\'eration et affiche un message d'erreur.
+    } \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+% --- CU 9 : Consulter le Tableau de Bord ---
+\begin{table}[h!]
+\centering\small
+\caption{Description textuelle du cas d'utilisation \og Consulter le Tableau de Bord \fg{}}
+\label{tab:cu-dashboard}
+\begin{tabularx}{\linewidth}{@{} P{4cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Rubrique} & \thead{Description} \\
+    \midrule
+    \textbf{Identifiant}     & UC9 \\
+    \textbf{Titre}           & Consulter le Tableau de Bord et KPIs \\
+    \textbf{Acteur principal}& Administrateur \\
+    \textbf{Pr\'econdition}  & L'utilisateur est authentifi\'e. Au moins une culture existe. \\
+    \textbf{Postcondition}   & Les indicateurs financiers sont affich\'es en temps r\'eel. \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Sc\'enario nominal :}} \\
+    \midrule
+    \multicolumn{2}{@{}X@{}}{
+        \begin{enumerate}[label=\arabic*., leftmargin=1.5em, nosep]
+            \item L'utilisateur clique sur \og Dashboard \fg{} dans le menu.
+            \item Le frontend envoie une requ\^ete \texttt{GET /api/statistics/dashboard}.
+            \item Le \texttt{StatisticsService} agr\`ege les donn\'ees~:
+            \begin{itemize}[label=--, nosep]
+                \item Total des charges OPEX (somme des charges variables).
+                \item Total des charges CAPEX (somme des amortissements annuels).
+                \item Total des revenus g\'en\'er\'es par les r\'ecoltes.
+                \item B\'en\'efice net = Revenus $-$ (OPEX + CAPEX).
+                \item ROI = $\frac{\text{B\'en\'efice net}}{\text{Total des co\^uts}} \times 100$.
+            \end{itemize}
+            \item Les r\'esultats sont pr\'esent\'es sous forme de~:
+            \begin{itemize}[label=--, nosep]
+                \item Cartes KPI avec ic\^ones et couleurs (vert si positif, rouge si n\'egatif).
+                \item Graphique camembert (r\'epartition des charges par cat\'egorie).
+                \item Graphique en barres (charges par culture).
+                \item Courbe d'\'evolution mensuelle des d\'epenses.
+            \end{itemize}
+        \end{enumerate}
+    } \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+
+% -------------------------------------------------------
+% 4.2 CONCEPTION STATIQUE
+% -------------------------------------------------------
+\section{Conception Statique : Diagramme de Classes M\'etier}
+
+La conception statique vise \`a structurer les donn\'ees de l'application et \`a d\'efinir
+les relations s\'emantiques entre les diff\'erents objets m\'etiers. Le diagramme de classes
+constitue le \textbf{pilier central} de toute architecture orient\'ee objet. Il
+repr\'esente le Mod\`ele Conceptuel de Donn\'ees (MCD) qui sera par la suite mat\'erialis\'e
+en entit\'es JPA (\textit{Java Persistence API}) et mapp\'e vers les tables de la base de
+donn\'ees relationnelle PostgreSQL via l'ORM Hibernate.
+
+\subsection{Diagramme de Classes global}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth, keepaspectratio]{diagrammes_staruml/Diagramme_Classes_Metier.png}
+    \caption{Diagramme de Classes M\'etier global du syst\`eme Rivulis Cost Optimizer}
+    \label{fig:class-diagram}
+\end{figure}
+
+Comme le montre la \textbf{Figure~\ref{fig:class-diagram}}, notre mod\`ele de domaine
+s'articule autour de \textbf{14 classes (entit\'es) principales} et de plusieurs
+\'enum\'erations (\textit{enums}) garantissant l'int\'egrit\'e des typages m\'etiers.
+
+\subsection{Analyse d\'etaill\'ee des principales entit\'es et associations}
+
+\subsubsection{L'entit\'e centrale \texttt{Culture} (Crop)}
+
+La classe \texttt{Culture} constitue le c\oe{}ur n\'evralgique du mod\`ele. Chaque culture
+d\'efinit une vari\'et\'e agricole plant\'ee sur une superficie donn\'ee, et poss\`ede un
+statut \'evolutif g\'er\'e par l'\'enum\'eration \texttt{StatutCulture} (\texttt{PLANIFIEE},
+\texttt{EN\_CROISSANCE}, \texttt{RECOLTEE}, \texttt{ARCHIVEE}). Les attributs principaux
+sont~: \texttt{nom}, \texttt{variete}, \texttt{superficie} (en hectares), \texttt{dateSemis},
+\texttt{dateRecolte}, et \texttt{coordonneesGPS} (stock\'ees au format JSONB pour la
+cartographie).
+
+\subsubsection{La relation \texttt{Culture} $\leftrightarrow$ \texttt{Charge} (Cost)}
+
+L'association entre \texttt{Culture} et \texttt{Charge} est caract\'eris\'ee par les
+multiplicit\'es \texttt{1} c\^ot\'e Culture et \texttt{0..*} c\^ot\'e Charge. Cela signifie
+qu'une culture peut engendrer un nombre illimit\'e de charges au cours de sa saison
+(irrigation, pesticides, salaires, semences), mais que chaque charge est imput\'ee \`a
+\textbf{une et une seule} culture. C'est cette association forte et exclusive qui permet
+au backend de calculer pr\'ecis\'ement le co\^ut de revient de chaque culture.
+
+\subsubsection{L'entit\'e \texttt{R\'ecolte} (Harvest)}
+
+Une r\'ecolte est rattach\'ee \`a une culture via une relation \texttt{ManyToOne}. Elle
+contient les attributs \texttt{quantite}, \texttt{prixUnitaire} et \texttt{revenu}.
+La m\'ethode m\'etier interne \texttt{calculerRevenu()} effectue le calcul d\'eclaratif~:
+$\texttt{revenu} = \texttt{quantite} \times \texttt{prixUnitaire}$. Ce revenu est
+ensuite utilis\'e par le \texttt{StatisticsService} pour d\'eterminer le ROI global.
+
+\subsubsection{Tra\c{c}abilit\'e via l'entit\'e \texttt{JournalAudit} (AuditLog)}
+
+Ind\'ependante fonctionnellement mais cruciale pour la conformit\'e et la s\'ecurit\'e,
+cette entit\'e stocke chaque action r\'ealis\'ee par un utilisateur~: horodatage
+(\texttt{timestamp}), description de l'action (\texttt{action}), identifiant de
+l'entit\'e impact\'ee (\texttt{entityId}), et type d'entit\'e (\texttt{entityType}).
+Elle r\'epond directement \`a l'exigence non-fonctionnelle d'auditabilit\'e formul\'ee
+dans le cahier des charges.
+
+\subsection{Dictionnaire de donn\'ees}
+
+Le tableau ci-dessous pr\'esente un extrait du dictionnaire de donn\'ees, d\'ecrivant
+les principaux attributs des entit\'es cl\'es et leurs contraintes.
+
+\begin{table}[h!]
+\centering\small
+\caption{Dictionnaire de donn\'ees (extrait des entit\'es principales)}
+\label{tab:dictionnaire-donnees}
+\begin{tabularx}{\linewidth}{@{} P{2.2cm} P{2.5cm} P{2.2cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Entit\'e} & \thead{Attribut} & \thead{Type} & \thead{Contrainte / Description} \\
+    \midrule
+    \textbf{User}    & email       & VARCHAR(255)  & Unique, NOT NULL \\
+                     & password    & VARCHAR(255)  & Hach\'e Bcrypt, NOT NULL \\
+                     & role        & ENUM          & ADMIN, TECHNICIEN \\
+    \midrule
+    \textbf{Crop}    & nom         & VARCHAR(100)  & NOT NULL \\
+                     & variete     & VARCHAR(100)  & Optionnel \\
+                     & superficie  & DECIMAL(10,2) & En hectares, $>$ 0 \\
+                     & statut      & ENUM          & PLANIFIEE, EN\_CROISSANCE, RECOLTEE, ARCHIVEE \\
+                     & geoJSON     & JSONB         & Coordonn\'ees GPS de la parcelle \\
+    \midrule
+    \textbf{Cost}    & montant     & DECIMAL(12,2) & NOT NULL, $>$ 0 \\
+                     & typeCout    & ENUM          & OPEX, CAPEX \\
+                     & categorie   & ENUM          & MAIN\_OEUVRE, SEMENCES, ENGRAIS, etc. \\
+                     & dateCout    & DATE          & NOT NULL \\
+    \midrule
+    \textbf{Harvest} & quantite    & DECIMAL(10,2) & En kg, NOT NULL \\
+                     & prixUnitaire& DECIMAL(8,2)  & MAD/kg, NOT NULL \\
+                     & revenu      & DECIMAL(12,2) & Calcul\'e automatiquement \\
+    \midrule
+    \textbf{AuditLog}& action      & VARCHAR(500)  & Description de l'op\'eration \\
+                     & timestamp   & TIMESTAMP     & G\'en\'er\'e automatiquement \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+
+% -------------------------------------------------------
+% 4.3 CONCEPTION DYNAMIQUE
+% -------------------------------------------------------
+\section{Conception Dynamique}
+
+Si le diagramme de classes explique \textit{comment les donn\'ees sont structur\'ees},
+la conception dynamique montre \textit{comment elles interagissent dans le temps}.
+Nous pr\'esentons ici trois (3) diagrammes de s\'equence mod\'elisant les processus
+m\'etiers critiques, un diagramme d'\'etats-transitions et un diagramme d'activit\'e.
+
+\subsection{Diagrammes de S\'equence}
+
+Les diagrammes de s\'equence mod\'elisent les \'echanges chronologiques de messages
+entre les objets (ou les couches architecturales) pour accomplir une t\^ache pr\'ecise.
+L'architecture \'etant structur\'ee en 3-tiers (Frontend $\rightarrow$ Controllers
+$\rightarrow$ Services $\rightarrow$ Repositories $\rightarrow$ Base de donn\'ees),
+ces diagrammes traduisent parfaitement cette d\'el\'egation de responsabilit\'es.
+
+\subsubsection{S\'equence 1~: Authentification s\'ecuris\'ee (JWT)}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.88\linewidth]{diagrammes_staruml/Sequence_Authentification.png}
+    \caption{Diagramme de S\'equence~: Processus d'authentification s\'ecuris\'ee (JWT)}
+    \label{fig:seq-auth}
+\end{figure}
+
+La \textbf{Figure~\ref{fig:seq-auth}} illustre le processus complet de connexion.
+Le navigateur web de l'utilisateur envoie une requ\^ete \texttt{POST /api/auth/login}
+contenant les identifiants (email et mot de passe) au format JSON. Le
+\texttt{AuthController} re\c{c}oit cette requ\^ete et d\'el\`egue imm\'ediatement la
+v\'erification au \texttt{AuthService}. Ce dernier interroge la base de donn\'ees via
+le \texttt{UserRepository} pour r\'ecup\'erer l'utilisateur correspondant \`a l'email fourni.
+
+Si l'utilisateur est trouv\'e, le hash Bcrypt du mot de passe stock\'e en base est
+compar\'e au mot de passe saisi. En cas de correspondance valide, l'utilitaire
+\texttt{JwtUtil} g\'en\`ere un token JWT sign\'e avec l'algorithme HS256, contenant
+l'identifiant de l'utilisateur (\texttt{userId}), son r\^ole (\texttt{role}) et une
+dur\'ee d'expiration de 24 heures. Ce token est ensuite renvoy\'e au client dans le
+corps de la r\'eponse HTTP 200. Le frontend le stocke dans le \texttt{localStorage}
+et l'inclura dans l'en-t\^ete \texttt{Authorization: Bearer <token>} de toutes les
+requ\^etes futures.
+
+\subsubsection{S\'equence 2~: Ajout complexe d'une charge financi\`ere}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.88\linewidth]{diagrammes_staruml/Sequence_Gestion_Charges.png}
+    \caption{Diagramme de S\'equence~: Processus d'ajout d'une charge avec gestion d'inventaire}
+    \label{fig:seq-charges}
+\end{figure}
+
+L'ajout d'une charge constitue le \textbf{processus m\'etier le plus complexe} de
+l'application, car il implique des interactions transversales entre plusieurs services
+(cf.~\textbf{Figure~\ref{fig:seq-charges}}). Lorsque l'utilisateur soumet une nouvelle
+charge, le \texttt{CostController} re\c{c}oit la requ\^ete \texttt{POST /api/costs} et la
+transmet au \texttt{CostService}.
+
+Ce dernier doit d'abord v\'erifier le \textbf{type de la d\'epense}~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item Si la charge est de type \textbf{\og Intrant \fg{}} (engrais, semences,
+    produits phytosanitaires), un \textbf{appel inter-service} est effectu\'e vers
+    l'\texttt{InventoryService} afin de~: (a) v\'erifier que le stock physique est
+    suffisant pour couvrir la quantit\'e demand\'ee, et (b) d\'eduire automatiquement
+    cette quantit\'e du stock disponible. Si le stock est insuffisant, une exception
+    \texttt{InsufficientStockException} est lev\'ee et la transaction est annul\'ee.
+
+    \item Si la charge concerne la \textbf{\og Main d'\oe{}uvre \fg{}}, le service
+    applique automatiquement les taux de cotisations sociales CNSS (part salariale
+    de 4,48\,\% et part patronale de 8,98\,\%) pour calculer le co\^ut total de
+    l'emploi.
+
+    \item Si la charge est de type \textbf{CAPEX} (\'equipement lourd, infrastructure),
+    le module d'amortissement lin\'eaire est d\'eclench\'e pour r\'epartir le co\^ut sur
+    la dur\'ee de vie utile de l'actif.
+\end{itemize}
+
+L'ensemble de cette op\'eration est ex\'ecut\'e au sein d'une \textbf{transaction
+\texttt{@Transactional}} de Spring, garantissant l'atomicit\'e et la consistance
+des donn\'ees~: si une \'etape \'echoue, l'int\'egralit\'e de l'op\'eration est annul\'ee
+(\textit{rollback}).
+
+\subsubsection{S\'equence 3~: Agr\'egation des donn\'ees du Dashboard et calcul du ROI}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.88\linewidth]{diagrammes_staruml/Sequence_Dashboard_ROI.png}
+    \caption{Diagramme de S\'equence~: Agr\'egation des statistiques et calcul du ROI}
+    \label{fig:seq-dashboard}
+\end{figure}
+
+Le Dashboard (cf.~\textbf{Figure~\ref{fig:seq-dashboard}}) n\'ecessite l'agr\'egation
+de multiples sources de donn\'ees pour offrir une vision synth\'etique de la sant\'e
+financi\`ere de l'exploitation. Lorsque l'utilisateur acc\`ede \`a la page
+\og Tableau de bord \fg{}, le frontend envoie une requ\^ete
+\texttt{GET /api/statistics/dashboard}.
+
+Le \texttt{StatisticsController} sollicite le \texttt{StatisticsService}, qui ex\'ecute
+en parall\`ele plusieurs requ\^etes agr\'eg\'ees optimis\'ees (\texttt{SUM}, \texttt{GROUP BY})
+sur les tables \texttt{Cost} et \texttt{Harvest}. Il r\'ecup\`ere successivement~: la somme
+totale des charges OPEX, la somme des charges CAPEX (avec amortissements), et le
+total des revenus g\'en\'er\'es par les r\'ecoltes. Ces valeurs sont inject\'ees dans un
+objet DTO (\textit{Data Transfer Object}) qui calcule math\'ematiquement~:
+
+\begin{align}
+    \text{B\'en\'efice net} &= \text{Revenus} - (\text{OPEX} + \text{CAPEX}) \\
+    \text{ROI (\%)} &= \frac{\text{B\'en\'efice net}}{\text{Total des co\^uts}} \times 100
+\end{align}
+
+
+\subsection{Diagramme d'\'Etats-Transitions : Cycle de vie d'une culture}
+
+Le diagramme d'\'etats-transitions mod\'elise les diff\'erents \'etats qu'une entit\'e peut
+traverser au cours de son existence, ainsi que les \'ev\'enements qui provoquent les
+transitions d'un \'etat \`a un autre. Dans notre syst\`eme, l'entit\'e \texttt{Culture}
+poss\`ede un cycle de vie strictement d\'efini, refl\'etant les \'etapes r\'eelles du
+calendrier agricole.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.68\linewidth]{diagrammes_staruml/Diagramme_Etats_Culture.png}
+    \caption{Diagramme d'\'Etats-Transitions~: Cycle de vie d'une culture agricole}
+    \label{fig:etat-culture}
+\end{figure}
+
+La \textbf{Figure~\ref{fig:etat-culture}} montre qu'une culture na\^it avec l'\'etat
+initial \texttt{PLANIFIEE} lors de sa cr\'eation dans le syst\`eme. Lorsque les travaux
+de semis sont effectivement lanc\'es sur le terrain, l'utilisateur fait passer la
+culture \`a l'\'etat \texttt{EN\_CROISSANCE}. \`A l'issue du cycle v\'eg\'etatif,
+l'enregistrement d'une r\'ecolte (UC4) d\'eclenche automatiquement la transition
+vers l'\'etat \texttt{RECOLTEE}.
+
+Enfin, pour \textbf{emp\^echer toute alt\'eration comptable ult\'erieure} (modification
+ou suppression de charges apr\`es cl\^oture de saison), la culture peut \^etre bascul\'ee
+dans un \'etat terminal \texttt{ARCHIVEE}. Une fois archiv\'ee, la culture devient
+en \textbf{lecture seule}~: ses donn\'ees historiques sont consultables mais ne
+peuvent plus \^etre modifi\'ees, garantissant ainsi l'int\'egrit\'e des bilans financiers
+pass\'es.
+
+
+\subsection{Diagramme d'Activit\'e : Workflow m\'etier de l'ajout d'une charge}
+
+Le diagramme d'activit\'e permet de mod\'eliser visuellement l'algorithmique
+d\'ecisionnelle sous-jacente \`a un processus m\'etier complexe. Il est particuli\`erement
+adapt\'e pour repr\'esenter les branchements conditionnels et les actions parall\`eles.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth, keepaspectratio]{diagrammes_staruml/Diagramme_Activite_Ajout_Charge.png}
+    \caption{Diagramme d'Activit\'e~: Workflow complet de l'ajout d'une charge (avec Swimlanes)}
+    \label{fig:act-charge}
+\end{figure}
+
+La \textbf{Figure~\ref{fig:act-charge}} r\'epartit les actions dans trois couloirs
+(\textit{swimlanes}), correspondant aux trois couches de notre architecture~:
+\textbf{l'Exploitant} (utilisateur humain), le \textbf{Frontend} (application React)
+et le \textbf{Backend} (serveur Spring Boot).
+
+Le workflow d\'emarre lorsque l'exploitant d\'ecide d'enregistrer une d\'epense. Le
+Frontend affiche un formulaire dynamique dont les champs varient selon le type de
+charge s\'electionn\'e. Apr\`es validation c\^ot\'e client, la requ\^ete est transmise au
+Backend. On y observe clairement les \textbf{branchements logiques d\'ecisionnels}~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item Si la charge concerne la \og Main d'\oe{}uvre \fg{}, le calcul automatique
+    des cotisations CNSS s'applique.
+    \item Si la charge est li\'ee \`a un \og Intrant \fg{}, le module d'inventaire
+    v\'erifie et d\'eduit le stock.
+    \item Si la charge est de type \og CAPEX \fg{} (achat de mat\'eriel), le module
+    d'amortissement lin\'eaire est d\'eclench\'e pour r\'epartir le co\^ut sur plusieurs
+    exercices comptables.
+\end{itemize}
+
+Dans tous les cas, l'op\'eration se termine par la persistance de la charge en base
+de donn\'ees et l'\'ecriture d'une entr\'ee dans le journal d'audit (\texttt{AuditLog}).
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Ce chapitre de conception UML a permis de formaliser l'int\'egralit\'e de l'architecture
+applicative de \textit{Rivulis Cost Optimizer} avant l'\'ecriture de la premi\`ere ligne
+de code. Le diagramme de cas d'utilisation a clarifi\'e le p\'erim\`etre fonctionnel, les
+descriptions textuelles d\'etaill\'ees ont lev\'e toute ambigu\"it\'e sur les sc\'enarios
+m\'etiers, le diagramme de classes a structur\'e le mod\`ele de donn\'ees, et les diagrammes
+dynamiques (s\'equence, \'etats, activit\'e) ont s\'ecuris\'e la cin\'ematique complexe entre
+nos diff\'erents services. Le chapitre suivant d\'etaillera l'architecture logicielle,
+les choix technologiques et la mod\'elisation de l'infrastructure de d\'eploiement.
+
+
+% ==================== CHAPITRE 5 ====================
+\chapter{Architecture technique et choix technologiques}
+
+\vspace{-5mm}
+\begin{center}
+\textcolor{emsigold}{\rule{80mm}{1pt}}
+\end{center}
+\vspace{5mm}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Au terme de l'analyse et de la conception, la mat\'erialisation de notre solution
+n\'ecessite l'\'elaboration d'une architecture technique robuste et \'evolutive. Ce
+chapitre expose l'architecture logicielle adopt\'ee (les couches applicatives), d\'ecrit
+l'infrastructure de d\'eploiement, et justifie nos choix technologiques orient\'es vers
+des outils modernes, performants et s\'ecuris\'es.
+
+\section{Architecture Globale de l'Application}
+
+Afin de garantir une forte coh\'esion fonctionnelle, un couplage faible entre les
+modules et une grande facilit\'e de maintenance, nous avons opt\'e pour une
+\textbf{Architecture en 3-Tiers} (ou N-Tiers). Cette s\'eparation stricte entre
+l'interface utilisateur, la logique m\'etier et la persistance des donn\'ees est
+devenue le standard de l'industrie pour les applications web d'entreprise.
+
+\subsection{Diagramme de Composants}
+
+Le diagramme de composants illustre la fa\c{c}on dont les diff\'erentes couches
+logicielles interagissent entre elles via des interfaces bien d\'efinies (API REST).
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth, keepaspectratio]{diagrammes_staruml/Diagramme_Composants.png}
+    \caption{Diagramme de Composants de l'Architecture 3-Tiers}
+    \label{fig:composants}
+\end{figure}
+
+Comme l'illustre la \textbf{Figure~\ref{fig:composants}}, notre syst\`eme est divis\'e
+en trois grands blocs architecturaux~:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{La Couche Pr\'esentation (Frontend React / TypeScript) :}
+    Elle constitue le \textit{Client-Side} de l'application. B\^atie comme une
+    \textit{Single Page Application} (SPA), elle g\`ere l'affichage des interfaces
+    utilisateur, le routage c\^ot\'e client (\texttt{react-router-dom}), la validation
+    des formulaires en amont et la gestion de l'\'etat applicatif via les Hooks React.
+    Elle communique avec le serveur exclusivement via des requ\^etes HTTP asynchrones
+    (\texttt{Axios}).
+
+    \item \textbf{La Couche M\'etier (Backend Spring Boot / Java 17) :}
+    Elle constitue le \textit{Server-Side} et h\'eberge l'int\'egralit\'e de la logique
+    m\'etier. Elle est elle-m\^eme subdivis\'ee en sous-couches conform\'ement au pattern
+    \textit{MVC} (\textit{Model-View-Controller})~:
+    \begin{itemize}[label=--, nosep]
+        \item \textbf{Controllers :} Points d'entr\'ee de l'API REST.
+        \item \textbf{Services :} Logique m\'etier et orchestration des op\'erations.
+        \item \textbf{Repositories :} Acc\`es aux donn\'ees via Spring Data JPA.
+        \item \textbf{Security :} Filtre d'authentification JWT et configuration CORS.
+    \end{itemize}
+
+    \item \textbf{La Couche de Donn\'ees (SGBDR PostgreSQL 15) :}
+    Elle g\`ere la sauvegarde physique et l'int\'egrit\'e r\'ef\'erentielle des donn\'ees.
+    Le dialogue entre la couche M\'etier et cette base s'op\`ere via la sp\'ecification
+    JPA (\textit{Java Persistence API}) impl\'ement\'ee par l'ORM Hibernate.
+\end{enumerate}
+
+\section{Mod\'elisation de l'Infrastructure : Diagramme de D\'eploiement}
+
+L'\'etape finale du d\'eveloppement d'une application moderne est son industrialisation
+et son d\'eploiement sur un environnement de production. Nous avons adopt\'e une d\'emarche
+\textbf{DevOps} en conteneurisant l'ensemble des services via \textbf{Docker}, assurant
+ainsi la reproductibilit\'e de l'environnement.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth, keepaspectratio]{diagrammes_staruml/Diagramme_Deploiement.png}
+    \caption{Diagramme de D\'eploiement~: Infrastructure Docker de production}
+    \label{fig:deploiement}
+\end{figure}
+
+L'analyse du diagramme de d\'eploiement (\textbf{Figure~\ref{fig:deploiement}}) r\'ev\`ele
+la topologie physique du syst\`eme en phase de production~:
+
+\begin{itemize}[leftmargin=*, label={\textcolor{emsigreen}{\textbullet}}]
+    \item \textbf{N\oe{}ud Client (Navigateur Web) :} Correspond au poste de travail
+    de l'agriculteur (navigateur Chrome, Firefox ou Safari). Il ex\'ecute le code
+    JavaScript t\'el\'echarg\'e (l'application SPA React compil\'ee par Vite). Il acc\`ede
+    \'egalement \`a des n\oe{}uds externes via HTTPS pour r\'ecup\'erer les tuiles
+    cartographiques d'OpenStreetMap.
+
+    \item \textbf{N\oe{}ud Serveur (Docker Engine) :} Le serveur de production
+    h\'eberge le moteur d'ex\'ecution Docker qui orchestre deux conteneurs
+    compl\`etement isol\'es~:
+    \begin{itemize}[label=--]
+        \item \textit{Conteneur Backend (Eclipse Temurin JDK~17)} : Ex\'ecute le
+        fichier \texttt{.jar} g\'en\'er\'e par Spring Boot. Le serveur web Tomcat
+        embarqu\'e \'ecoute les connexions sur le port interne 8081.
+        \item \textit{Conteneur Base de donn\'ees (PostgreSQL~15 Alpine)} : Ex\'ecute
+        l'image officielle PostgreSQL. Les donn\'ees physiques sont stock\'ees dans un
+        \textit{Volume Docker} s\'epar\'e (\texttt{rivulis\_data}) afin de garantir
+        leur persistance m\^eme en cas d'arr\^et ou de destruction du conteneur.
+    \end{itemize}
+
+    \item \textbf{Protocoles de communication :} Les fl\`eches de liaison sp\'ecifient
+    explicitement les protocoles utilis\'es~: \texttt{HTTP/REST} (port 8081) pour la
+    communication Frontend-Backend, \texttt{TCP/JDBC} (port 5432) pour la communication
+    Backend-Base de donn\'ees, et \texttt{HTTPS} pour les tuiles cartographiques externes.
+\end{itemize}
+
+
+\section{Justification des choix technologiques}
+
+La r\'eussite technique du projet repose sur la robustesse et la coh\'erence de sa
+\textit{stack} technologique. Chaque outil a \'et\'e s\'electionn\'e selon des crit\`eres
+de performance, de maturit\'e, de communaut\'e et d'ad\'equation au contexte m\'etier.
+
+\subsection{Environnement et outils de d\'eveloppement}
+
+\begin{table}[h!]
+\centering\small
+\caption{Environnement technique et outils de d\'eveloppement}
+\label{tab:outils-dev}
+\begin{tabularx}{\linewidth}{@{} P{4cm} P{3cm} X @{}}
+    \toprule
+    \rowcolor{tableheadbg}
+    \thead{Cat\'egorie} & \thead{Outil / Technologie} & \thead{Justification du choix} \\
+    \midrule
+    \textbf{IDE Backend}
+        & IntelliJ IDEA
+        & Meilleur support Java/Spring Boot du march\'e. Autocompl\'etion, refactoring et
+          d\'ebogage int\'egr\'es. \\[4pt]
+    \textbf{IDE Frontend}
+        & Visual Studio Code
+        & L\'eger, extensible, support natif de TypeScript et int\'egration Git. \\[4pt]
+    \textbf{Outil de build}
+        & Maven (Backend) \newline Vite (Frontend)
+        & Maven pour la gestion des d\'ependances Java. Vite pour un \textit{Hot Module
+          Replacement} quasi-instantan\'e. \\[4pt]
+    \textbf{Versioning}
+        & Git + GitHub
+        & Gestion collaborative du code source, historique des modifications,
+          branches par sprint. \\[4pt]
+    \textbf{Conception UML}
+        & PlantUML
+        & G\'en\'eration de diagrammes UML \`a partir de code textuel, facilitant le
+          versioning des mod\`eles dans Git. \\[4pt]
+    \textbf{Tests API}
+        & Postman
+        & Test interactif des endpoints REST, gestion des collections de requ\^etes
+          et automatisation des tests d'int\'egration. \\[4pt]
+    \textbf{Conteneurisation}
+        & Docker + Docker Compose
+        & Isolation des services, reproductibilit\'e de l'environnement, d\'eploiement
+          en une commande. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Backend : L'\'ecosyst\`eme Spring Boot}
+
+Le framework \textbf{Spring Boot 3.2} a \'et\'e s\'electionn\'e pour d\'evelopper l'API
+RESTful. Ce choix est motiv\'e par la puissance de l'\'ecosyst\`eme Java pour les
+applications d'entreprise (\textit{Enterprise Edition}). L'injection de d\'ependances
+(\textit{Inversion of Control}) facilite l'\'ecriture d'un code modulaire et testable.
+L'utilisation de \textbf{Spring Data JPA} r\'eduit drastiquement le code n\'ecessaire
+(\textit{boilerplate}) pour cr\'eer les op\'erations CRUD. De plus, \textbf{Spring
+Security} est le standard incontournable pour s\'ecuriser l'API contre les failles
+CSRF, XSS et g\'erer la cryptographie JWT.
+
+\subsection{Frontend : React et Vite}
+
+\textbf{React 19} (initi\'e par Meta/Facebook) s'est impos\'e comme la biblioth\`eque
+JavaScript la plus r\'epandue pour la cr\'eation d'Interfaces Utilisateur Riches (SPA).
+Son mod\`ele orient\'e composants permet de r\'eutiliser le code et de maintenir une
+coh\'erence visuelle. Nous avons coupl\'e React avec \textbf{Vite.js}, un outil de
+\textit{build} de nouvelle g\'en\'eration offrant une compilation quasi-instantan\'ee.
+
+\subsection{Base de donn\'ees : PostgreSQL 15}
+
+\textbf{PostgreSQL} est consid\'er\'e comme l'un des SGBDR open-source les plus avanc\'es.
+Il supporte nativement le format \textbf{JSONB}, fondamental pour le stockage et
+l'interrogation de donn\'ees g\'eospatiales complexes (polygones des parcelles sur la
+carte interactive Leaflet).
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Cette architecture 3-tiers conteneuris\'ee nous dote d'une fondation solide, pr\^ete
+\`a supporter de fortes charges tout en \'etant facile \`a d\'eployer dans le Cloud.
+L'imbrication des technologies Spring Boot, React et Docker repr\'esente l'\'etat de
+l'art du d\'eveloppement logiciel moderne. Le chapitre suivant sera d\'edi\'e \`a la
+r\'ealisation concr\`ete de l'application et \`a la pr\'esentation des interfaces
+d\'evelopp\'ees.

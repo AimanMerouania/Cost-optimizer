@@ -1,0 +1,147 @@
+@startuml Sequence_Gestion_Charges
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam roundcorner 5
+
+skinparam sequence {
+    ArrowColor #555555
+    LifeLineBorderColor #999999
+    LifeLineBackgroundColor #F5F5F5
+    ParticipantBackgroundColor #FEFECE
+    ParticipantBorderColor #A08000
+    ParticipantFontStyle bold
+    ActorBackgroundColor #FEFECE
+    ActorBorderColor #A08000
+    DividerBackgroundColor #FCE4EC
+    DividerBorderColor #C62828
+}
+
+title
+<b>Rivulis Cost Optimizer</b>
+<i>Diagramme de Séquence — Gestion des Charges (Coûts)</i>
+end title
+
+actor "Agriculteur" as User #FEFECE
+participant "<<boundary>>\nPage Charges" as UI #DAE8FC
+participant "<<control>>\nCostController" as CostCtrl #FFE6CC
+participant "<<control>>\nJwtFilter" as JWT #F8CECC
+participant "<<control>>\nCostService" as CostSvc #FFE6CC
+participant "<<entity>>\nCropRepository" as CropRepo #D5E8D4
+participant "<<entity>>\nCostRepository" as CostRepo #D5E8D4
+participant "<<control>>\nInventoryService" as InvSvc #E8EAF6
+participant "<<entity>>\nAuditLogRepository" as AuditRepo #D5E8D4
+database "<<entity>>\nPostgreSQL" as DB #E6E6E6
+
+== AJOUT D'UNE CHARGE ==
+
+User -> UI : Remplit formulaire charge\n(culture, catégorie, montant, date...)
+activate UI
+
+UI -> CostCtrl : POST /api/costs\n{CostRequest + JWT Bearer}
+activate CostCtrl
+
+CostCtrl -> JWT : Valide token JWT
+activate JWT
+JWT --> CostCtrl : ✓ Authentifié (email)
+deactivate JWT
+
+CostCtrl -> CostSvc : createCost(request)
+activate CostSvc
+
+' Vérification propriété culture
+CostSvc -> CropRepo : findById(cropId)
+activate CropRepo
+CropRepo -> DB : SELECT * FROM crops WHERE id=?
+DB --> CropRepo : Culture trouvée
+CropRepo --> CostSvc : Crop
+deactivate CropRepo
+
+CostSvc -> CostSvc : Vérifie propriétaire :\ncrop.user == currentUser ?
+
+alt Culture appartient à l'utilisateur
+
+    CostSvc -> CostSvc : Classification automatique\ndu TypeCharge (CAPEX/OPEX)
+
+    opt Si catégorie = MAIN_OEUVRE
+        CostSvc -> CostSvc : <b>Calcul automatique montant</b>\n• Saisonnier : salaire × jours × personnes\n• CDD : salaire × mois + charges\n• CDI : (salaire + charges + avantages) × mois\n• Sous-traitant : montant contrat
+    end
+
+    opt Si inventoryItemId fourni
+        CostSvc -> InvSvc : consumeItem(itemId, quantité, user)
+        activate InvSvc
+        InvSvc -> DB : UPDATE inventory_items\nSET quantity = quantity - ?
+        InvSvc --> CostSvc : ✓ Stock consommé
+        deactivate InvSvc
+    end
+
+    CostSvc -> CostRepo : save(nouvelleCharge)
+    activate CostRepo
+    CostRepo -> DB : INSERT INTO costs (...)
+    DB --> CostRepo : OK
+    CostRepo --> CostSvc : Charge sauvegardée
+    deactivate CostRepo
+
+    CostSvc -> AuditRepo : save(auditLog)\n{action: "CREATE", entity: "Cost"}
+    activate AuditRepo
+    AuditRepo -> DB : INSERT INTO audit_logs (...)
+    AuditRepo --> CostSvc : OK
+    deactivate AuditRepo
+
+    CostSvc --> CostCtrl : CostResponse
+    deactivate CostSvc
+
+    CostCtrl --> UI : 200 OK {CostResponse}
+    deactivate CostCtrl
+
+    UI --> User : ✓ Charge ajoutée avec succès\nListe des charges rafraîchie
+
+else Culture n'appartient PAS à l'utilisateur
+
+    CostSvc --> CostCtrl : ❌ AccessDeniedException
+    deactivate CostSvc
+
+    CostCtrl --> UI : 403 Forbidden
+    deactivate CostCtrl
+
+    UI --> User : ❌ Accès refusé
+end
+
+deactivate UI
+
+== CONSULTATION DES CHARGES PAR CULTURE ==
+
+User -> UI : Sélectionne une culture
+activate UI
+
+UI -> CostCtrl : GET /api/costs/crop/{cropId}\n?page=0&size=20&sort=date
+activate CostCtrl
+
+CostCtrl -> CostSvc : getCostsByCropId(cropId, pageable)
+activate CostSvc
+
+CostSvc -> CropRepo : findById(cropId)
+activate CropRepo
+CropRepo --> CostSvc : Crop (vérifie propriétaire)
+deactivate CropRepo
+
+CostSvc -> CostRepo : findByCropId(cropId, pageable)
+activate CostRepo
+CostRepo -> DB : SELECT * FROM costs\nWHERE crop_id=?\nORDER BY date DESC\nLIMIT 20
+DB --> CostRepo : Page<Cost>
+CostRepo --> CostSvc : Page<Cost>
+deactivate CostRepo
+
+CostSvc --> CostCtrl : PageResponse<CostResponse>\n{content, pageNumber, totalPages...}
+deactivate CostSvc
+
+CostCtrl --> UI : 200 OK {PageResponse}
+deactivate CostCtrl
+
+UI --> User : Affiche tableau des charges\navec pagination et filtres
+deactivate UI
+
+footer <i>Rivulis Cost Optimizer — Séquence Gestion des Charges — %date("yyyy-MM-dd")</i>
+@enduml
