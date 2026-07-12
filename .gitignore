@@ -31,3 +31,48 @@ build_*.txt
 *.out
 *.toc
 *.tex~
+
+# Rapports et documentation
+rapport/
+rapport90p/
+rapport_latex/
+restructure/
+temp_zip/
+*.tex
+*.pdf
+cahier_des_charges.md
+INSTRUCTIONS_LOGIN.md
+pdf_content.txt
+
+# Diagrammes
+Diagrammes_UML/
+diagrammes/
+diagrammes_pro/
+diagrammes_staruml/
+ea_diagrams/
+*.mmd
+*.puml
+uml_style.css
+plantuml.jar
+
+# Captures et vidéos
+screen_*.png
+diagramme_*.png
+demo_soutenance.webm
+Rapport_PFE_Complet.zip
+
+# Scripts et dépendances racines
+generate_mmd.js
+take_screenshots.js
+create_pdf.js
+read_pdf.js
+read_pdf.py
+record_demo.js
+refactor.js
+refactor.py
+test-harvest-roi.js
+build_fixed.js
+generate_images.ps1
+package.json
+package-lock.json
+node_modules/

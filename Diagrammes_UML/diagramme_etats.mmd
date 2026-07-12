@@ -1,9 +1,0 @@
-﻿stateDiagram-v2
-    [*] --> BROUILLON : Création de la culture
-    BROUILLON --> PLANTEE : Date semis atteinte
-    PLANTEE --> EN_CROISSANCE : Première observation
-    EN_CROISSANCE --> RECOLTEE : Enregistrement d'une récolte
-    RECOLTEE --> RECOLTEE : Nouvelle récolte
-    RECOLTEE --> ARCHIVEE : Clôture de la saison
-    BROUILLON --> ARCHIVEE : Annulation
-    ARCHIVEE --> [*]
