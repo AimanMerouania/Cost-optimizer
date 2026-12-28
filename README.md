@@ -49,7 +49,7 @@ Suivi géographique et quantitatif des ressources hydriques avec intégration de
 - 💰 **Calculateur de ROI** : Algorithmes d'agrégation des coûts (fixes, variables, main-d'œuvre) vs revenus des récoltes.
 - 👥 **Module RH & Contrats** : Gestion de la paie, des contrats (Saisonnier, CDI) et des spécificités sociales (CNSS).
 - 📦 **Inventaire Proactif** : Gestion des stocks d'intrants avec alertes de péremption.
-- 📊 **Architecture Scalable** : Backend Java/Spring Boot robuste, prêt pour l'intégration de capteurs IoT (irrigation).
+- 🔐 **API sécurisée** : Backend Java / Spring Boot avec authentification JWT et droits distincts pour l'administrateur et les autres comptes.
 
 ## 🏗️ Architecture Technique
 

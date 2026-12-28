@@ -70,7 +70,7 @@ const DashboardPage: React.FC = () => {
                         Bonjour, <span className="text-gradient">{user?.firstName || 'Agriculteur'}</span> 👋
                     </h2>
                     <p className="text-slate-500 mt-3 font-medium text-lg max-w-xl leading-relaxed">
-                        Voici l'état actuel de votre exploitation. Les algorithmes d'analyse sont à jour.
+                        Voici l'état actuel de votre exploitation.
                     </p>
                 </div>
                 <div className="flex gap-4">
