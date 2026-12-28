@@ -19,7 +19,7 @@
 
 **Rivulis Cost Optimizer** est une plateforme Full Stack métier destinée aux exploitants agricoles modernes. L'objectif est d'offrir une vision à 360° sur la rentabilité des parcelles agricoles via le suivi granulaire des intrants (eau, engrais), de la main-d'œuvre et de la production.
 
-Ce projet a été développé en tant que **Projet de Fin d'Études (PFE)** avec des exigences de qualité d'architecture logicielle (Clean Architecture) et d'expérience utilisateur (UX/UI).
+Ce projet a été développé en tant que **Projet de Fin d'Études (PFE)** avec des exigences de qualité d'architecture logicielle (architecture en couches : contrôleurs, services, repositories) et d'expérience utilisateur (UX/UI).
 
 ## 📸 Aperçu de l'Application
 
