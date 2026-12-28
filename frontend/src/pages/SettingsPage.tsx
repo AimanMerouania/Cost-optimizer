@@ -530,9 +530,9 @@ const SettingsPage: React.FC = () => {
                                                 <Input
                                                     label="Budget annuel prévisionnel (MAD)"
                                                     type="number"
-                                                    value={localBusinessSettings.annualBudget}
-                                                    onChange={(e) => setLocalBusinessSettings({ ...localBusinessSettings, annualBudget: parseFloat(e.target.value) })}
-                                                    placeholder="50000"
+                                                    value={localBusinessSettings.annualBudget || ''}
+                                                    onChange={(e) => setLocalBusinessSettings({ ...localBusinessSettings, annualBudget: parseFloat(e.target.value) || 0 })}
+                                                    placeholder="Non renseigné"
                                                     className="bg-white/5 border-white/10 text-xl font-black"
                                                 />
                                             </div>

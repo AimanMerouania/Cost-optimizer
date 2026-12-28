@@ -52,7 +52,7 @@ public class StatisticsService {
         long activeCropsCount = cropRepository.countByUserIdAndStatus(userId, Crop.CropStatus.GROWING)
                 + cropRepository.countByUserIdAndStatus(userId, Crop.CropStatus.PLANTED);
 
-        // Budget Utilization — calculé à partir du module de budget (ou annualBudget par défaut)
+        // Budget Utilization — dépenses de l'année comparées au module de budget, sinon au budget annuel du profil
         double budgetUtil = 0.0;
         int currentYear = java.time.LocalDate.now().getYear();
         List<Budget> budgets = budgetRepository.findByUserAndYear(user, currentYear);
@@ -64,8 +64,12 @@ public class StatisticsService {
             totalBudgetForYear = user.getAnnualBudget();
         }
 
+        BigDecimal spentThisYear = costRepository.sumByUserIdAndPeriod(userId,
+                java.time.LocalDate.of(currentYear, 1, 1), java.time.LocalDate.of(currentYear, 12, 31));
+        if (spentThisYear == null) spentThisYear = BigDecimal.ZERO;
+
         if (totalBudgetForYear != null && totalBudgetForYear > 0) {
-            budgetUtil = totalSpent.doubleValue() / totalBudgetForYear * 100.0;
+            budgetUtil = spentThisYear.doubleValue() / totalBudgetForYear * 100.0;
             // Plafonner à 200% pour éviter des valeurs aberrantes en affichage
             budgetUtil = Math.min(budgetUtil, 200.0);
         }
@@ -95,6 +99,8 @@ public class StatisticsService {
         summary.put("totalRevenue", totalRevenue);
         summary.put("grossProfit", grossProfit);
         summary.put("activeCropsCount", activeCropsCount);
+        summary.put("spentThisYear", spentThisYear);
+        summary.put("annualBudget", totalBudgetForYear); // null si aucun budget n'est renseigné
         summary.put("budgetUtilization", budgetUtil);
         summary.put("roiEstimate", calculatedRoi.setScale(1, RoundingMode.HALF_UP));
 

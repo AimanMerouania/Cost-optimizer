@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -33,6 +34,9 @@ public interface CostRepository extends JpaRepository<Cost, Long> {
 
     @Query("SELECT SUM(c.amount) FROM Cost c WHERE c.crop.user.id = :userId")
     BigDecimal sumByUserId(Long userId);
+
+    @Query("SELECT SUM(c.amount) FROM Cost c WHERE c.crop.user.id = :userId AND c.date BETWEEN :start AND :end")
+    BigDecimal sumByUserIdAndPeriod(@Param("userId") Long userId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 
     @Query("SELECT SUM(c.amount) FROM Cost c WHERE c.crop.user.id = :userId AND (c.costType = 'OPERATIONAL' OR c.costType IS NULL)")
     BigDecimal sumOpexByUserId(@Param("userId") Long userId);

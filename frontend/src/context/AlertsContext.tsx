@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import api from '../api/api';
-import type { InventoryItem, Crop } from '../types';
+import type { InventoryItem } from '../types';
+import { useAuth } from './AuthContext';
 import { useSettings } from './SettingsContext';
 
 export interface Alert {
@@ -34,15 +35,21 @@ export const useAlerts = () => {
 };
 
 export const AlertsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const { currencySymbol } = useSettings();
+    const { currencySymbol, businessSettings } = useSettings();
+    const { token } = useAuth();
     const [alerts, setAlerts] = useState<Alert[]>([]);
 
     useEffect(() => {
+        // Sans connexion, rien à charger ; à la déconnexion, on efface les alertes du compte précédent
+        if (!token) {
+            setAlerts([]);
+            return;
+        }
         loadAlerts();
         // Rafraîchir les alertes toutes les 5 minutes
         const interval = setInterval(loadAlerts, 5 * 60 * 1000);
         return () => clearInterval(interval);
-    }, []);
+    }, [token, businessSettings.annualBudget]);
 
     const loadAlerts = async () => {
         try {
@@ -50,23 +57,18 @@ export const AlertsProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
             // 1. Alertes budget dépassé
             try {
-                const cropsResponse = await api.get<any>('/crops');
-                const rawCrops = cropsResponse.data;
-                const crops: Crop[] = Array.isArray(rawCrops) ? rawCrops :
-                    (rawCrops && Array.isArray(rawCrops.content)) ? rawCrops.content : [];
+                // Budget de l'année et dépenses de l'année, calculés par le serveur. Sans budget renseigné : pas d'alerte.
+                const { data } = await api.get<{ annualBudget: number | null, spentThisYear: number }>('/stats/summary');
+                const budget = data.annualBudget ?? 0;
+                const spent = data.spentThisYear;
 
-                // Note: On devrait avoir un budget global dans les settings
-                // Pour l'instant on simule avec un budget de 50000 MAD
-                const totalSpent = crops.reduce((sum: number, crop: Crop) => sum + (crop.totalCost || 0), 0);
-                const budget = 50000; // À remplacer par la vraie valeur des settings
-
-                if (totalSpent > budget * 0.9) {
+                if (budget > 0 && spent > budget * 0.9) {
                     newAlerts.push({
                         id: 'budget-alert',
                         type: 'budget',
-                        severity: totalSpent > budget ? 'high' : 'medium',
-                        title: 'Budget Dépassé',
-                        message: `Vous avez dépensé ${totalSpent.toFixed(2)} ${currencySymbol} sur un budget de ${budget} ${currencySymbol} (${((totalSpent / budget) * 100).toFixed(0)}%)`,
+                        severity: spent > budget ? 'high' : 'medium',
+                        title: spent > budget ? 'Budget Dépassé' : 'Budget Presque Atteint',
+                        message: `Vous avez dépensé ${spent.toFixed(2)} ${currencySymbol} cette année sur un budget de ${budget} ${currencySymbol} (${((spent / budget) * 100).toFixed(0)}%)`,
                         timestamp: Date.now(),
                         read: false,
                         actionUrl: '/costs'

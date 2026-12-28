@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import api from '../api/api';
+import { useAuth } from './AuthContext';
 
 interface Preferences {
     language: string;
@@ -12,7 +13,7 @@ interface Preferences {
 interface BusinessSettings {
     cnssRate: number;
     defaultDailyWage: number;
-    annualBudget: number;
+    annualBudget: number; // 0 = non renseigné
 }
 
 interface SettingsContextType {
@@ -54,9 +55,10 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     const [businessSettings, setBusinessSettings] = useState<BusinessSettings>({
         cnssRate: 26.0,
         defaultDailyWage: 150.0,
-        annualBudget: 50000.0
+        annualBudget: 0
     });
 
+    const { token } = useAuth();
     const [loading, setLoading] = useState(false);
     const [currentTheme, setCurrentTheme] = useState<'light' | 'dark'>('dark');
 
@@ -68,7 +70,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
                 setBusinessSettings({
                     cnssRate: response.data.cnssRate || 26.0,
                     defaultDailyWage: response.data.defaultDailyWage || 150.0,
-                    annualBudget: response.data.annualBudget || 50000.0
+                    annualBudget: response.data.annualBudget ?? 0
                 });
             }
         } catch (error) {
@@ -78,9 +80,10 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
     };
 
+    // Recharge les réglages à chaque connexion : avant, l'utilisateur n'est pas encore connu
     useEffect(() => {
-        refreshSettings();
-    }, []);
+        if (token) refreshSettings();
+    }, [token]);
 
     useEffect(() => {
         const updateTheme = () => {
@@ -123,7 +126,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
                 setBusinessSettings({
                     cnssRate: response.data.cnssRate,
                     defaultDailyWage: response.data.defaultDailyWage,
-                    annualBudget: response.data.annualBudget
+                    annualBudget: response.data.annualBudget ?? 0
                 });
             }
         } catch (error) {

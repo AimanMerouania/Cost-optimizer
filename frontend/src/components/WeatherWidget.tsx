@@ -84,7 +84,7 @@ const WeatherWidget: React.FC<WeatherWidgetProps> = ({
 
         } catch (err) {
             console.error('Erreur chargement météo:', err);
-            setError('Impossible de charger la météo');
+            setError('Météo indisponible pour le moment');
             setLoading(false);
         }
     };
@@ -101,7 +101,7 @@ const WeatherWidget: React.FC<WeatherWidgetProps> = ({
             setAlerts(weatherAlerts);
         } catch (err) {
             console.error('Erreur météo par ville:', err);
-            setError('Impossible de charger la météo');
+            setError('Météo indisponible pour le moment');
         } finally {
             setLoading(false);
         }
@@ -139,7 +139,7 @@ const WeatherWidget: React.FC<WeatherWidgetProps> = ({
     if (error || !weather) {
         return (
             <Card className={compact ? 'p-4' : ''}>
-                <div className="text-center py-4 text-red-400">
+                <div className="text-center py-4 text-slate-400">
                     {error || 'Données météo indisponibles'}
                 </div>
             </Card>

@@ -115,7 +115,9 @@ public class StatisticsServiceTest {
         @Test
         @DisplayName("Doit calculer l'utilisation budgétaire à partir du budget annuel")
         void shouldCalculateBudgetUtilization() {
-            when(costRepository.sumByUserId(1L)).thenReturn(BigDecimal.valueOf(50000));
+            // 80000 depuis le début, dont 50000 cette année : seule l'année en cours compte
+            when(costRepository.sumByUserId(1L)).thenReturn(BigDecimal.valueOf(80000));
+            when(costRepository.sumByUserIdAndPeriod(eq(1L), any(), any())).thenReturn(BigDecimal.valueOf(50000));
             when(costRepository.sumOpexByUserId(1L)).thenReturn(BigDecimal.valueOf(50000));
             when(costRepository.sumCapexByUserId(1L)).thenReturn(BigDecimal.ZERO);
             when(harvestRepository.sumRevenueByUserId(1L)).thenReturn(BigDecimal.ZERO);
@@ -126,9 +128,23 @@ public class StatisticsServiceTest {
 
             Map<String, Object> summary = statisticsService.getSummary();
 
-            // annualBudget = 100000, totalSpent = 50000 → 50%
+            // annualBudget = 100000, dépenses de l'année = 50000 → 50%
             double budgetUtil = (double) summary.get("budgetUtilization");
             assertEquals(50.0, budgetUtil, 0.1);
+        }
+
+        @Test
+        @DisplayName("Sans budget renseigné, ne doit pas en inventer un")
+        void shouldNotInventABudget() {
+            assertNull(new User().getAnnualBudget());
+
+            testUser.setAnnualBudget(null);
+            when(costRepository.sumByUserIdAndPeriod(eq(1L), any(), any())).thenReturn(BigDecimal.valueOf(50000));
+
+            Map<String, Object> summary = statisticsService.getSummary();
+
+            assertNull(summary.get("annualBudget"));
+            assertEquals(0.0, (double) summary.get("budgetUtilization"));
         }
 
         @Test

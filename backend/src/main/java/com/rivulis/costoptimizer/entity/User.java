@@ -43,7 +43,8 @@ public class User {
 
     private Double cnssRate = 26.0;
     private Double defaultDailyWage = 150.0;
-    private Double annualBudget = 50000.0;
+    // Vide tant que l'utilisateur ne l'a pas renseigné : aucun budget par défaut n'aurait de sens
+    private Double annualBudget;
 
     @Column(nullable = false)
     private Boolean active = true;

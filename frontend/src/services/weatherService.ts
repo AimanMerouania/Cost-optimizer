@@ -24,7 +24,6 @@ export interface DailyForecast {
     description: string;
     icon: string;
     pop: number; // Probability of precipitation
-    humidity: number;
 }
 
 export interface WeatherAlert {
@@ -81,8 +80,7 @@ class WeatherService {
             });
 
             if (!response.data.results || response.data.results.length === 0) {
-                // Return default (Marrakech) if not found
-                return { lat: 31.63, lon: -8.00, name: 'Marrakech', country: 'MA' };
+                throw new Error(`Ville introuvable : ${city}`);
             }
 
             const result = response.data.results[0];
@@ -94,7 +92,7 @@ class WeatherService {
             };
         } catch (error) {
             console.error('Erreur Geocoding:', error);
-            return { lat: 31.63, lon: -8.00, name: 'Marrakech', country: 'MA' };
+            throw error;
         }
     }
 
@@ -143,7 +141,7 @@ class WeatherService {
             return weather;
         } catch (error) {
             console.error('Erreur Météo Coords:', error);
-            return this.getMockWeather(cityName || 'Localisation');
+            throw error; // l'affichage indique que la météo est indisponible
         }
     }
 
@@ -186,8 +184,7 @@ class WeatherService {
                     tempMax: Math.round(daily.temperature_2m_max[i]),
                     description: wmo.desc,
                     icon: wmo.icon,
-                    pop: daily.precipitation_probability_max[i],
-                    humidity: 50 // Not provided in daily summary by Open-Meteo easily, using avg
+                    pop: daily.precipitation_probability_max[i]
                 });
             }
 
@@ -195,7 +192,7 @@ class WeatherService {
 
         } catch (error) {
             console.error('Erreur Prévisions:', error);
-            return this.getMockForecast();
+            throw error;
         }
     }
 
@@ -231,21 +228,6 @@ class WeatherService {
         return Math.round(speedMs * 3.6);
     }
 
-    getMockWeather(city: string = 'Marrakech'): SimpleWeather {
-        return {
-            temp: 25, feelsLike: 26, tempMin: 15, tempMax: 28, humidity: 40,
-            description: 'Ensoleillé (Mock)', icon: '01d', windSpeed: 3.5,
-            city: city, country: 'MA', timestamp: Date.now() / 1000,
-            et0: 4.5
-        };
-    }
-
-    getMockForecast(): DailyForecast[] {
-        return [
-            { date: '2024-01-01', dayName: 'Demain', tempMin: 14, tempMax: 24, description: 'Beau', icon: '01d', pop: 0, humidity: 40 },
-            { date: '2024-01-02', dayName: 'Après-demain', tempMin: 13, tempMax: 23, description: 'Nuageux', icon: '03d', pop: 10, humidity: 45 }
-        ];
-    }
 }
 
 export const weatherService = new WeatherService();

@@ -119,7 +119,6 @@ export interface DailyForecast {
     description: string;
     icon: string;
     pop: number; // Probabilité de pluie
-    humidity: number;
 }
 
 // Alerte météo
