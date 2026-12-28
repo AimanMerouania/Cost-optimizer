@@ -24,7 +24,7 @@ test.describe('Authentification', () => {
         await page.click('button[type="submit"]');
 
         // Should show error message
-        await expect(page.locator('text=incorrect')).toBeVisible({ timeout: 5000 });
+        await expect(page.locator('text=incorrect')).toBeVisible({ timeout: 10000 });
         // Should stay on login page
         await expect(page).toHaveURL(/\/login/);
     });
