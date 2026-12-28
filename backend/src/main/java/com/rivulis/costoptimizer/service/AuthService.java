@@ -40,13 +40,8 @@ public class AuthService {
         user.setPhoneNumber(request.getPhoneNumber());
         user.setActive(true);
 
-        Set<String> roles = new HashSet<>();
-        if ("aymanmerouania5@gmail.com".equals(user.getEmail())) {
-            roles.add("ADMIN");
-        } else {
-            roles.add("WORKER");
-        }
-        user.setRoles(roles);
+        // Une inscription ne donne jamais le rôle ADMIN : il est réservé au compte configuré au démarrage.
+        user.setRoles(new HashSet<>(Set.of("WORKER")));
 
         User savedUser = userRepository.save(user);
 

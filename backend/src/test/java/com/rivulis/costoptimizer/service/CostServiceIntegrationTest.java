@@ -51,6 +51,7 @@ class CostServiceIntegrationTest {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
+        registry.add("jwt.secret", () -> "Y2xlLWRlLXRlc3QtdW5pcXVlbWVudC1wb3VyLWxlcy10ZXN0cy1hdXRvbWF0aXF1ZXM=");
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "create-drop");
     }
 

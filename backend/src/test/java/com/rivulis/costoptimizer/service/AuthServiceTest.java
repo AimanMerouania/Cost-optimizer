@@ -107,15 +107,15 @@ public class AuthServiceTest {
         }
 
         @Test
-        @DisplayName("Doit attribuer le rôle ADMIN à l'email admin")
-        void shouldAssignAdminRoleToAdminEmail() {
+        @DisplayName("Ne doit jamais attribuer le rôle ADMIN à une inscription")
+        void shouldNeverAssignAdminRoleOnRegistration() {
             RegisterRequest request = new RegisterRequest();
-            request.setEmail("aymanmerouania5@gmail.com");
+            request.setEmail("admin@example.com");
             request.setPassword("password123");
             request.setFirstName("Ayman");
             request.setLastName("Merouani");
 
-            when(userRepository.existsByEmail("aymanmerouania5@gmail.com")).thenReturn(false);
+            when(userRepository.existsByEmail("admin@example.com")).thenReturn(false);
             when(passwordEncoder.encode(anyString())).thenReturn("$2a$10$encoded");
             when(userRepository.save(any(User.class))).thenAnswer(inv -> {
                 User u = inv.getArgument(0);
@@ -126,8 +126,7 @@ public class AuthServiceTest {
 
             AuthResponse response = authService.register(request);
 
-            assertTrue(response.getRoles().contains("ADMIN"),
-                    "L'email admin doit recevoir le rôle ADMIN");
+            assertEquals(Set.of("WORKER"), response.getRoles());
         }
 
         @Test
