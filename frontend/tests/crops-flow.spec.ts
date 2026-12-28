@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from './compte';
 
 /**
  * Tests E2E — Gestion des Cultures (CRUD)
@@ -7,8 +8,8 @@ import { test, expect, Page } from '@playwright/test';
 
 async function loginAsAdmin(page: Page) {
     await page.goto('/login');
-    await page.fill('input[type="email"]', 'aymanmerouania5@gmail.com');
-    await page.fill('input[type="password"]', 'password123');
+    await page.fill('input[type="email"]', ADMIN_EMAIL);
+    await page.fill('input[type="password"]', ADMIN_PASSWORD);
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL('/', { timeout: 10000 });
 }
@@ -24,7 +25,7 @@ test.describe('Cultures — Gestion CRUD', () => {
         await expect(page).toHaveURL(/\/crops/);
 
         // Should show the page title or "Cultures" heading
-        await expect(page.locator('text=Culture')).toBeVisible({ timeout: 5000 });
+        await expect(page.getByRole('heading', { name: 'Mes Cultures' })).toBeVisible({ timeout: 5000 });
     });
 
     test('Doit afficher le bouton "Nouvelle Culture"', async ({ page }) => {
@@ -39,10 +40,11 @@ test.describe('Cultures — Gestion CRUD', () => {
         await page.click('a[href="/crops"]');
         await expect(page).toHaveURL(/\/crops/);
 
+        // Le tableau de bord a le même bouton : on attend d'être sur la page des cultures.
+        await expect(page.getByRole('heading', { name: 'Mes Cultures' })).toBeVisible();
         await page.click('button:has-text("Nouvelle Culture")');
 
         // Wait for modal/form to appear
-        await expect(page.locator('input')).toHaveCount.greaterThanOrEqual;
         // Should have form fields for name, variety, surface
         await expect(page.getByLabel(/nom/i)).toBeVisible({ timeout: 5000 });
         await expect(page.getByLabel(/variété/i)).toBeVisible();
@@ -53,6 +55,8 @@ test.describe('Cultures — Gestion CRUD', () => {
         await page.click('a[href="/crops"]');
         await expect(page).toHaveURL(/\/crops/);
 
+        // Le tableau de bord a le même bouton : on attend d'être sur la page des cultures.
+        await expect(page.getByRole('heading', { name: 'Mes Cultures' })).toBeVisible();
         await page.click('button:has-text("Nouvelle Culture")');
 
         const uniqueName = `Test E2E ${Date.now()}`;

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -57,10 +57,16 @@ export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { lab
     error,
     className,
     icon,
+    id,
     ...props
-}) => (
+}) => {
+    // Relie le libellé au champ : un clic sur le libellé active le champ, et les lecteurs d'écran l'annoncent.
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+
+    return (
     <div className="space-y-2 w-full group">
-        {label && <label className="text-xs font-bold text-slate-500 uppercase tracking-[0.15em] ml-1 group-focus-within:text-[#00DDAA] transition-colors">{label}</label>}
+        {label && <label htmlFor={inputId} className="text-xs font-bold text-slate-500 uppercase tracking-[0.15em] ml-1 group-focus-within:text-[#00DDAA] transition-colors">{label}</label>}
         <div className="relative">
             {icon && (
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-[#00DDAA] transition-colors">
@@ -68,6 +74,7 @@ export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { lab
                 </div>
             )}
             <input
+                id={inputId}
                 className={cn(
                     'premium-input',
                     icon && 'pl-11',
@@ -79,4 +86,5 @@ export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { lab
         </div>
         {error && <p className="text-[10px] font-bold text-red-500 ml-1 uppercase tracking-wider">{error}</p>}
     </div>
-);
+    );
+};

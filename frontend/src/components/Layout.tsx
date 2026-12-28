@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import NotificationBell from './NotificationBell';
-import { Sprout, LayoutDashboard, Wallet, PenTool, Users, FileText, Settings, LogOut, Menu, X, HelpCircle, Map as MapIcon, Wheat, ListTodo } from 'lucide-react';
+import { Sprout, Settings, LogOut, Menu, X } from 'lucide-react';
 import { clsx } from 'clsx';
 import OnboardingWizard from './OnboardingWizard';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -49,7 +49,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
             {/* Top Navigation */}
             <header className="fixed top-0 left-0 right-0 z-50 bg-[#0B0E14]/40 backdrop-blur-2xl border-b border-white/[0.03]">
-                <div className="max-w-[1440px] mx-auto px-8 py-5 flex items-center justify-between">
+                <div className="max-w-[1840px] mx-auto px-8 py-5 flex items-center justify-between">
                     <div className="flex items-center gap-4 cursor-pointer group" onClick={() => navigate('/')}>
                         <div className="w-11 h-11 bg-gradient-to-br from-[#00DDAA] to-[#059669] rounded-2xl flex items-center justify-center shadow-xl shadow-[#00DDAA]/20 group-hover:scale-110 transition-transform duration-500">
                             <Sprout className="text-[#0B0E14] w-7 h-7" />
@@ -60,7 +60,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                         </div>
                     </div>
 
-                    <nav className="hidden xl:flex items-center">
+                    <nav className="hidden min-[1840px]:flex items-center">
                         <CustomNavLink to="/" label="Audit" />
                         <CustomNavLink to="/tasks" label="Tâches" />
                         <CustomNavLink to="/map" label="Carte" />
@@ -108,7 +108,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                         </div>
 
                         <button
-                            className="xl:hidden p-2 text-slate-400 hover:text-[#00DDAA] transition-colors"
+                            className="min-[1840px]:hidden p-2 text-slate-400 hover:text-[#00DDAA] transition-colors"
                             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                         >
                             {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
@@ -137,7 +137,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
             {/* Mobile Menu Overlay */}
             {isMobileMenuOpen && (
-                <div className="fixed inset-0 z-[60] xl:hidden overflow-hidden">
+                <div className="fixed inset-0 z-[60] min-[1840px]:hidden overflow-hidden">
                     <div className="fixed inset-0 bg-[#0B0E14]/95 backdrop-blur-2xl animate-fade-in" onClick={() => setIsMobileMenuOpen(false)} />
                     <nav className="fixed right-0 top-0 bottom-0 w-full sm:w-[400px] bg-[#0B0E14] border-l border-white/5 p-10 flex flex-col gap-8 shadow-2xl animate-slide-up">
                         <div className="flex justify-between items-center mb-10">
