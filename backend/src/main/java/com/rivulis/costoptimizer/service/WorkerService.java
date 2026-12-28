@@ -29,6 +29,8 @@ public class WorkerService {
     @Transactional
     public Worker createWorker(Worker worker) {
         User user = getCurrentUser();
+        // Un identifiant envoyé par le client ferait remplacer une fiche existante, même celle d'un autre compte.
+        worker.setId(null);
         worker.setUser(user);
         worker.setActive(true);
         return workerRepository.save(worker);

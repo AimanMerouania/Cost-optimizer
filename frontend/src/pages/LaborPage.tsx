@@ -295,7 +295,8 @@ const LaborPage: React.FC = () => {
             const [cropsRes, laborRes, advanceRes, workersRes] = await Promise.all([
                 api.get('/crops'),
                 api.get('/labor'),
-                api.get('/advances').catch(() => ({ data: [] })),
+                // Les avances sont réservées aux administrateurs, côté serveur aussi
+                isAdmin ? api.get('/advances').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
                 api.get('/workers').catch(() => ({ data: [] }))
             ]);
             
@@ -496,13 +497,15 @@ const LaborPage: React.FC = () => {
                             icon={Users}
                             color="text-amber-500"
                         />
-                        <TabButton
-                            active={activeTab === 'advances'}
-                            onClick={() => setActiveTab('advances')}
-                            label="Avances & Acomptes"
-                            icon={DollarSign}
-                            color="text-blue-500"
-                        />
+                        {isAdmin && (
+                            <TabButton
+                                active={activeTab === 'advances'}
+                                onClick={() => setActiveTab('advances')}
+                                label="Avances & Acomptes"
+                                icon={DollarSign}
+                                color="text-blue-500"
+                            />
+                        )}
                     </div>
                 </div>
 

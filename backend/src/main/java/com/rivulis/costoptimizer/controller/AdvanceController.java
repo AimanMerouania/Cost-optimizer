@@ -4,6 +4,7 @@ import com.rivulis.costoptimizer.entity.Advance;
 import com.rivulis.costoptimizer.repository.AdvanceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.util.List;
 @RequestMapping("/api/advances")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*", maxAge = 3600)
+@PreAuthorize("hasRole('ADMIN')")
 public class AdvanceController {
 
     private final AdvanceRepository advanceRepository;
