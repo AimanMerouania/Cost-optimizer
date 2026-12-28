@@ -21,11 +21,7 @@
       "type": "shell",
       "command": "mvn spring-boot:run -DskipTests",
       "options": {
-        "cwd": "${workspaceFolder}/backend",
-        "env": {
-          "JAVA_HOME": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\jdk-17\\jdk-17.0.10+7",
-          "PATH": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\jdk-17\\jdk-17.0.10+7\\bin;${env:PATH}"
-        }
+        "cwd": "${workspaceFolder}/backend"
       },
       "isBackground": true,
       "problemMatcher": [],
@@ -89,11 +85,7 @@
       "type": "shell",
       "command": "mvn clean package -DskipTests",
       "options": {
-        "cwd": "${workspaceFolder}/backend",
-        "env": {
-          "JAVA_HOME": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\jdk-17\\jdk-17.0.10+7",
-          "PATH": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\jdk-17\\jdk-17.0.10+7\\bin;${env:PATH}"
-        }
+        "cwd": "${workspaceFolder}/backend"
       },
       "problemMatcher": [],
       "group": "build",
