@@ -1,15 +1,11 @@
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
-// Extend jsPDF with autotable
-declare module 'jspdf' {
-    interface jsPDF {
-        autoTable: (options: any) => jsPDF;
-    }
-}
+// Les nombres au format français contiennent des espaces insécables, que les polices du PDF ne savent pas afficher.
+const pdfText = (value: any) => typeof value === 'string' ? value.replace(/[\u202F\u00A0]/g, ' ') : value;
 
 export const exportToPDF = (
     title: string,
@@ -36,10 +32,10 @@ export const exportToPDF = (
     doc.setFontSize(16);
     doc.text(title, 15, 55);
 
-    doc.autoTable({
+    autoTable(doc, {
         startY: 65,
         head: headers,
-        body: data,
+        body: data.map(row => row.map(pdfText)),
         theme: 'striped',
         headStyles: {
             fillColor: [0, 218, 170], // Rivulis Green/Cyan
