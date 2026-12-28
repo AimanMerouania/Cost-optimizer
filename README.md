@@ -23,10 +23,18 @@ Ce projet a été développé en tant que **Projet de Fin d'Études (PFE)** avec
 
 ## 📸 Aperçu de l'Application
 
+*Captures réalisées avec des données d'exemple.*
+
 ### Tableau de Bord & ROI
 Une vue globale sur les métriques clés de l'exploitation, avec un calcul automatisé du Retour sur Investissement (ROI) par parcelle.
 <p align="center">
   <img src=".github/assets/screen_dashboard.png" alt="Dashboard" width="800">
+</p>
+
+### Analyse de rentabilité
+Comparaison des coûts et des revenus par culture, avec export PDF et Excel.
+<p align="center">
+  <img src=".github/assets/screen_analyse.png" alt="Analyse de rentabilité" width="800">
 </p>
 
 ### Gestion Avancée de l'Irrigation & Cartographie
