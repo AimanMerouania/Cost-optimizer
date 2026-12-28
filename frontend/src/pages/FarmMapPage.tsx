@@ -4,7 +4,6 @@ import L from 'leaflet';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Map as MapIcon,
-    Droplets,
     Sprout,
     TrendingUp,
     Maximize2,
@@ -37,8 +36,6 @@ interface PlotData {
     name: string;
     variety: string;
     coordinates: [number, number][];
-    healthScore: number;
-    moisture: number;
     color: string;
     status: string;
 }
@@ -61,7 +58,7 @@ const CROP_COLORS = ['#00DDAA', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#10
 const FarmMapPage: React.FC = () => {
     const [crops, setCrops] = useState<Crop[]>([]);
     const [selectedPlot, setSelectedPlot] = useState<PlotData | null>(null);
-    const [viewMode, setViewMode] = useState<'standard' | 'sat' | 'health' | 'water'>('standard');
+    const [viewMode, setViewMode] = useState<'standard' | 'sat'>('standard');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -90,31 +87,15 @@ const FarmMapPage: React.FC = () => {
             name: c.name,
             variety: c.variety,
             coordinates: c.gpsCoordinates!,
-            healthScore: 85,
-            moisture: 60,
             color: CROP_COLORS[idx % CROP_COLORS.length],
             status: c.status
         }));
 
     const cropsWithoutGps = crops.filter(c => !c.gpsCoordinates || c.gpsCoordinates.length === 0);
 
-    const getHealthColor = (score: number) => {
-        if (score > 85) return '#00DDAA';
-        if (score > 60) return '#f59e0b';
-        return '#ef4444';
-    };
-
-    const getModeTile = () => {
-        switch (viewMode) {
-            case 'sat':
-                return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-            case 'health':
-            case 'water':
-            case 'standard':
-            default:
-                return "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-        }
-    };
+    const tileUrl = viewMode === 'sat'
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
     if (loading) {
         return <PageSkeleton />;
@@ -138,12 +119,10 @@ const FarmMapPage: React.FC = () => {
                     {[
                         { id: 'standard', label: 'Plan', icon: MapIcon },
                         { id: 'sat', label: 'Satellite', icon: Maximize2 },
-                        { id: 'health', label: 'Vigueur (NDVI)', icon: Sprout },
-                        { id: 'water', label: 'Stress Hydrique', icon: Droplets },
                     ].map((mode) => (
                         <button
                             key={mode.id}
-                            onClick={() => setViewMode(mode.id as any)}
+                            onClick={() => setViewMode(mode.id as 'standard' | 'sat')}
                             className={clsx(
                                 "flex items-center gap-2 px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap",
                                 viewMode === mode.id
@@ -190,8 +169,8 @@ const FarmMapPage: React.FC = () => {
                     >
                         {/* La mention de la source est obligatoire pour utiliser ces fonds de carte */}
                         <TileLayer
-                            key={getModeTile()}
-                            url={getModeTile()}
+                            key={tileUrl}
+                            url={tileUrl}
                             attribution={viewMode === 'sat'
                                 ? 'Images &copy; Esri'
                                 : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}
@@ -202,14 +181,10 @@ const FarmMapPage: React.FC = () => {
                         {displayPlots.length > 0 && <FitBounds plots={displayPlots} />}
 
                         {displayPlots.map((plot) => {
-                            const fillColor = viewMode === 'health' ? getHealthColor(plot.healthScore) :
-                                viewMode === 'water' ? (plot.moisture > 50 ? '#3b82f6' : '#ef4444') :
-                                    plot.color;
-
-                            const commonOptions = {
-                                fillColor,
+                                                        const commonOptions = {
+                                fillColor: plot.color,
                                 fillOpacity: 0.5,
-                                color: fillColor,
+                                color: plot.color,
                                 weight: selectedPlot?.id === plot.id ? 3 : 2,
                                 dashArray: selectedPlot?.id === plot.id ? '' : undefined
                             };
@@ -278,44 +253,16 @@ const FarmMapPage: React.FC = () => {
                         <div className="absolute bottom-6 left-6 z-[1000] p-5 bg-[#0B0E14]/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl">
                             <div className="space-y-4">
                                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest border-b border-white/5 pb-2 mb-3">
-                                    Indicateur {viewMode === 'health' ? 'NDVI' : viewMode === 'water' ? 'Hydrique' : 'Parcelles'}
+                                    Parcelles
                                 </p>
-                                {viewMode === 'health' ? (
-                                    <div className="space-y-2">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-3 h-3 rounded-full bg-[#00DDAA]" />
-                                            <span className="text-xs font-bold text-white">Vigueur Excellente</span>
+                                <div className="space-y-2">
+                                    {displayPlots.map(plot => (
+                                        <div key={plot.id} className="flex items-center gap-3">
+                                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: plot.color }} />
+                                            <span className="text-xs font-bold text-white truncate max-w-[120px]">{plot.name}</span>
                                         </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-3 h-3 rounded-full bg-[#f59e0b]" />
-                                            <span className="text-xs font-bold text-white">Stress Modéré</span>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-3 h-3 rounded-full bg-[#ef4444]" />
-                                            <span className="text-xs font-bold text-white">Alerte Santé</span>
-                                        </div>
-                                    </div>
-                                ) : viewMode === 'water' ? (
-                                    <div className="space-y-2">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-3 h-3 rounded-full bg-blue-500" />
-                                            <span className="text-xs font-bold text-white">Irrigation Optimale</span>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-3 h-3 rounded-full bg-[#ef4444]" />
-                                            <span className="text-xs font-bold text-white">Besoin d'eau critique</span>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="space-y-2">
-                                        {displayPlots.map(plot => (
-                                            <div key={plot.id} className="flex items-center gap-3">
-                                                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: plot.color }} />
-                                                <span className="text-xs font-bold text-white truncate max-w-[120px]">{plot.name}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     )}
@@ -402,7 +349,7 @@ const FarmMapPage: React.FC = () => {
                                     </div>
                                     <h3 className="text-xl font-bold text-white mb-2">Sélectionnez une parcelle</h3>
                                     <p className="text-slate-500 text-sm leading-relaxed max-w-[200px] mx-auto">
-                                        Cliquez sur une zone colorée de la carte pour afficher ses indicateurs.
+                                        Cliquez sur une zone colorée de la carte pour afficher ses détails.
                                     </p>
                                 </Card>
 
