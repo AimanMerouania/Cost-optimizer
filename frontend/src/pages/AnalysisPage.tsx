@@ -57,6 +57,9 @@ const AnalysisPage: React.FC = () => {
         'LABOR': 'Main-d\'œuvre',
         'ENERGY': 'Énergie',
         'EQUIPMENT': 'Équipement',
+        'INFRASTRUCTURE': 'Infrastructure',
+        'MACHINERY': 'Machinerie',
+        'LABOR_ADVANCE': 'Avances sur salaire',
         'PESTICIDES': 'Pesticides',
         'TREATMENT': 'Traitements',
         'OTHER': 'Autre'

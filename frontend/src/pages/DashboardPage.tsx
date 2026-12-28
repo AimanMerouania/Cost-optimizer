@@ -157,7 +157,7 @@ const DashboardPage: React.FC = () => {
                                     cursor={{ stroke: '#00DDAA', strokeWidth: 1, strokeDasharray: '5 5' }}
                                     itemStyle={{ color: '#00DDAA', fontWeight: 'bold' }}
                                 />
-                                <Area type="monotone" dataKey="cost" stroke="#00DDAA" strokeWidth={4} fillOpacity={1} fill="url(#colorCost)" />
+                                <Area type="monotone" dataKey="cost" name="Coûts" stroke="#00DDAA" strokeWidth={4} fillOpacity={1} fill="url(#colorCost)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>

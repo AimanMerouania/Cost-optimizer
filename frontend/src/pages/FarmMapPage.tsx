@@ -112,7 +112,7 @@ const FarmMapPage: React.FC = () => {
             case 'water':
             case 'standard':
             default:
-                return "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+                return "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
         }
     };
 
@@ -188,7 +188,14 @@ const FarmMapPage: React.FC = () => {
                         className="h-full w-full z-10"
                         zoomControl={false}
                     >
-                        <TileLayer url={getModeTile()} />
+                        {/* La mention de la source est obligatoire pour utiliser ces fonds de carte */}
+                        <TileLayer
+                            key={getModeTile()}
+                            url={getModeTile()}
+                            attribution={viewMode === 'sat'
+                                ? 'Images &copy; Esri'
+                                : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}
+                        />
                         <ZoomControl position="bottomright" />
 
                         {/* Auto-fit to real plots */}
