@@ -164,4 +164,54 @@ class AccessControlIntegrationTest {
     void anonymousIsRejected() throws Exception {
         mockMvc.perform(get("/api/users")).andExpect(status().is4xxClientError());
     }
+
+    private org.springframework.test.web.servlet.ResultActions login(String email, String password) throws Exception {
+        return mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"));
+    }
+
+    @Test
+    @DisplayName("S'inscrire avec un e-mail déjà utilisé donne un message clair, pas une erreur 500")
+    void duplicateEmailIsAConflict() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"ouvrier@example.com\",\"password\":\"mot-de-passe-de-test\",\"firstName\":\"A\",\"lastName\":\"B\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Un compte existe déjà avec cet e-mail"));
+    }
+
+    @Test
+    @DisplayName("Après 5 mauvais mots de passe, la connexion est bloquée un moment")
+    void loginIsBlockedAfterFiveFailures() throws Exception {
+        account("devine@example.com", "WORKER");
+        for (int i = 0; i < 5; i++) {
+            login("devine@example.com", "faux-mot-de-passe").andExpect(status().isUnauthorized());
+        }
+        login("devine@example.com", "mot-de-passe-de-test").andExpect(status().isTooManyRequests());
+        login("DEVINE@example.com", "faux-mot-de-passe").andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    @DisplayName("Une connexion réussie remet le compteur à zéro")
+    void successfulLoginResetsTheCounter() throws Exception {
+        account("distrait@example.com", "WORKER");
+        for (int round = 0; round < 2; round++) {
+            for (int i = 0; i < 4; i++) {
+                login("distrait@example.com", "faux-mot-de-passe").andExpect(status().isUnauthorized());
+            }
+            login("distrait@example.com", "mot-de-passe-de-test").andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    @DisplayName("Un compte désactivé reçoit la même réponse qu'un mauvais mot de passe")
+    void disabledAccountCannotLogIn() throws Exception {
+        User sleeper = account("parti@example.com", "WORKER");
+        sleeper.setActive(false);
+        userRepository.save(sleeper);
+        login("parti@example.com", "mot-de-passe-de-test")
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Email ou mot de passe incorrect"));
+    }
 }

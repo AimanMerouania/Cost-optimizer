@@ -4,6 +4,7 @@ import com.rivulis.costoptimizer.dto.AuthResponse;
 import com.rivulis.costoptimizer.dto.LoginRequest;
 import com.rivulis.costoptimizer.dto.RegisterRequest;
 import com.rivulis.costoptimizer.entity.User;
+import com.rivulis.costoptimizer.exception.EmailAlreadyUsedException;
 import com.rivulis.costoptimizer.repository.UserRepository;
 import com.rivulis.costoptimizer.exception.ResourceNotFoundException;
 import com.rivulis.costoptimizer.security.JwtUtil;
@@ -29,7 +30,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+            throw new EmailAlreadyUsedException();
         }
 
         User user = new User();
