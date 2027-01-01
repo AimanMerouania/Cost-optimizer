@@ -97,7 +97,7 @@ ADMIN_EMAIL=... ADMIN_PASSWORD=... npx playwright test
 
 ## Utilisation de l'IA
 
-En décembre 2026, j'ai nettoyé ce dépôt avec l'aide de Claude Code : tests des droits d'accès et des exports, mise à jour des bibliothèques, retrait des valeurs factices. Les commits concernés le mentionnent.
+En décembre 2026, j'ai nettoyé ce dépôt avec l'aide de Claude Code : tests des droits d'accès et des exports, mise à jour des bibliothèques, retrait des valeurs factices.
 
 ## Auteur
 
