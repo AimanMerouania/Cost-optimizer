@@ -149,6 +149,17 @@ class AccessControlIntegrationTest {
     }
 
     @Test
+    @DisplayName("Un compte désactivé perd l'accès, même avec un jeton encore valide")
+    void disabledAccountIsRejected() throws Exception {
+        String token = bearer(worker);
+        worker.setActive(false);
+        worker = userRepository.save(worker);
+
+        mockMvc.perform(get("/api/users/me").header("Authorization", token))
+                .andExpect(status().is4xxClientError());
+    }
+
+    @Test
     @DisplayName("Sans jeton, l'API refuse la requête")
     void anonymousIsRejected() throws Exception {
         mockMvc.perform(get("/api/users")).andExpect(status().is4xxClientError());
